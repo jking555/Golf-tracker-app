@@ -309,6 +309,40 @@ function saveSettings(){LS.set('gst-settings',S.settings);if(S.mode!=='db')retur
 function saveCourse(name,pars){const k=slug(name);S.courses[k]={name,pars};LS.set('gst-courses',S.courses);if(S.mode==='db')S.db.doc('courses/'+k).set({name,pars}).catch(()=>{})}
 async function delRound(id){delete S.map[id];const d=drafts();delete d[id];LS.set('gst-drafts',d);if(S.cur===id){S.cur=null;LS.set('gst-cur',null)}if(S.mode==='db')try{await S.db.doc('rounds/'+id).delete()}catch(e){}}
 
+/* ---------- backup ---------- */
+function backupBlock(){
+ if(!S.owner)return'';const last=LS.get('gst-lastbackup');const n=rounds().length;
+ return`<section class="band gut" style="border:0"><div class="narrow"><h2>Back up or move your rounds</h2>
+ <p class="note">Rounds are saved on this device only. Export a backup file before you switch phones or clear Safari data, then import it on the other device. Importing adds to what's already there and never deletes anything.</p>
+ <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" data-a="export">Export backup</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Import backup<input id="imp" type="file" accept=".json,application/json" hidden></label></div>
+ <p class="note" style="margin-top:10px">${n} round${n===1?'':'s'} on this device. ${last?'Last backup '+fmtDate(last)+'.':'No backup made yet.'}</p></div></section>`}
+async function exportBackup(){
+ const data={app:'golf-shot-tracker',version:1,exported:new Date().toISOString(),rounds:rounds().map(clone),courses:S.courses,settings:S.settings,hcp:S.hcp};
+ const name=`golf-backup-${today()}.json`;const file=new File([JSON.stringify(data)],name,{type:'application/json'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name})}
+  else{const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  LS.set('gst-lastbackup',today());toast('Backup ready. Keep the file somewhere safe, like iCloud Drive.');render();
+ }catch(e){if(e&&e.name!=='AbortError')toast('Couldn\'t create the backup file.')}
+}
+async function importBackup(f){
+ try{
+  const d=JSON.parse(await f.text());
+  if(!d||d.app!=='golf-shot-tracker'||!Array.isArray(d.rounds))throw 0;
+  let add=0,upd=0;
+  for(const r of d.rounds){if(!r||!r.id||!r.holes)continue;migrate(r);const ex=S.map[r.id];
+   if(!ex){S.map[r.id]=r;draftPut(r);add++}
+   else if((ex.updatedAt||0)<(r.updatedAt||0)){S.map[r.id]=r;draftPut(r);upd++}
+   if(S.mode==='db'&&S.owner&&(!ex||upd))flush(r.id)}
+  for(const [k,v] of Object.entries(d.courses||{}))if(!S.courses[k]){S.courses[k]=v;if(S.mode==='db')S.db.doc('courses/'+k).set(v).catch(()=>{})}
+  LS.set('gst-courses',S.courses);
+  for(const [k,v] of Object.entries(d.hcp||{}))if(!S.hcp[k])S.hcp[k]=v;
+  LS.set('gst-hcp',S.hcp);
+  S.settings={...(d.settings||{}),...S.settings};LS.set('gst-settings',S.settings);
+  toast(`Imported ${add} new round${add===1?'':'s'}${upd?` and updated ${upd}`:''}.`);render();
+ }catch(e){toast('That file isn\'t a golf tracker backup.')}
+}
+
 /* ---------- putting grid ---------- */
 function realPutt(p){return!!(p&&(p.d||p.sl||p.br||p.line||p.pace||p.holed||p.gx!=null))}
 const PCOL=['Well left','Just left','','Just right','Well right'];
@@ -767,7 +801,8 @@ function vCoach(){
  <section class="band gut"><div class="wrap">${blkLong(o)}</div></section>`:''}
  ${S.depth==='quick'?'':`<section class="band gut" style="border:0"><div class="wrap"><h2>Rounds</h2><div class="tbl"><table class="stack"><thead><tr><th>Date</th><th>Course</th><th>Conditions</th><th class="r">Score</th><th class="r">Putts</th><th class="r">Fairways</th><th class="r">Greens</th><th class="r">Dropped</th></tr></thead><tbody>${rows}</tbody></table></div></div></section>`}`;
 }
-function vRounds(){
+function vRounds(){return vRoundsList()+backupBlock()}
+function vRoundsList(){
  const rs=rounds();
  if(!rs.length)return`<section class="hero gut"><div class="wrap"><h1>No rounds yet</h1><p class="lede">Your rounds will list here, newest first.</p>${S.owner?'<div class="row"><button class="btn pri" data-a="tab" data-v="play">Start a round</button></div>':''}</div></section>`;
  return`<section class="band gut" style="border:0"><div class="narrow"><h2>Rounds</h2><div class="rl">${rs.map(r=>{const x=stats([r]);
@@ -821,6 +856,7 @@ function act(el){
  case'cond':S.condOpen=!S.condOpen;return render();
  case'undo':{const u=S.undo;if(u&&S.map[u.id]){S.map[u.id].holes[u.hi]=u.h;persist(S.map[u.id])}S.undo=null;hideToast();return render()}
  case'csv':return csv();
+ case'export':return exportBackup();
  }
  if(!r||!h)return;
  switch(a){
@@ -857,6 +893,7 @@ function act(el){
  {const lp=h.putts[h.putts.length-1];if(h.score==null&&lp&&lp.holed)h.score=logged(h)}
  persist(r);render();
 }
+document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];e.target.value='';if(f)importBackup(f)});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;act(el)});
 document.addEventListener('submit',e=>{if(e.target.id!=='hcpf')return;e.preventDefault();
  const raw=$('#h-idx').value.trim().replace(',','.'),v=parseFloat(raw),er=$('#h-err');
