@@ -702,6 +702,20 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .pgk i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hm{grid-template-columns:repeat(9,minmax(0,1fr))}.hm div{min-height:0;aspect-ratio:1;border-radius:7px;font-size:.85rem}
 .hm .cp small{font-size:.45rem}
+.cfsheet{max-height:calc(100dvh - 190px);overflow:auto}
+.cfh{font:700 .8rem var(--font);color:var(--mut);margin:2px 4px 8px}
+.cfs{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 10px}
+.cfpm{width:52px;height:52px;border-radius:50%;background:var(--fill);display:grid;place-items:center;color:var(--ink)}
+.cfv{text-align:center;min-width:80px}.cfv b{display:block;font:800 3rem/1 var(--fontd);letter-spacing:-.05em}.cfv span{font:700 .8rem var(--font);color:var(--mut)}
+.cfl{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cfl li{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line);font:700 .85rem var(--font)}
+.cfl li em{font-style:normal;font-weight:600;color:var(--mut);text-align:right}
+.cfe{margin:6px 4px;font:600 .85rem var(--font);color:var(--mut)}
+.cfw{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:16px;background:rgba(239,159,39,.2);font:700 .82rem/1.35 var(--font)}
+.cfw .ic{width:18px;height:18px;color:#ba7517}
+.cfb{display:flex;gap:8px;margin-top:14px}
+.cfb button{flex:1;min-height:52px;border-radius:26px;background:var(--fill);font:800 .95rem var(--fontd)}
+.cfb button.go{flex:2;background:var(--sel);color:var(--on-sel)}
 </style>
 
 <header class="top"><div class="gut"><div class="wrap"><div class="bar">
@@ -1160,8 +1174,34 @@ function vHole(r){
  <nav class="nav" aria-label="Holes"><button class="nb" data-a="prev" ${S.hi===0?'disabled':''} aria-label="Previous hole">${ic('back')}</button>
  <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:'<span>shots logged</span>'}</div>
  ${S.hi===n-1?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
- ${sheetHtml('hole',condRows('hole',r),S.sheet)}`;
+ ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}`;
 }
+const TEEN={TL:'Trees left',L:'Missed left',F:'Fairway',R:'Missed right',TR:'Trees right',FB:'Fairway bunker',P:'Penalty or OB',T:'Topped or mishit'};
+const APPN={G:'On the green',L:'Missed left',R:'Missed right',S:'Short',SL:'Short left',SR:'Short right',Lg:'Long',LgL:'Long left',LgR:'Long right',GB:'Greenside bunker',P:'Penalty',X:'Missed green'};
+const cfSig=h=>JSON.stringify({...h,cfk:undefined});
+const needCf=h=>!!h&&h.cfk!==cfSig(h);
+function cfShots(h){const L=[],lab=(a,b)=>(b||[]).find(x=>x[0]===a)?.[1];
+ if(h.par>3&&h.tee?.res)L.push(['Tee',TEEN[h.tee.res]||h.tee.res]);
+ for(const l of h.lay||[])L.push([LAYN[l.t]||'Layup',[lab(l.res,LAYR.map(x=>[x[0],x[2]])),l.mis?'mishit':''].filter(Boolean).join(', ')||'No result']);
+ if(h.app?.res)L.push([h.par===3?'Tee shot':'Approach',(APPN[h.app.res]||h.app.res)+(h.app.mis?', mishit':'')]);
+ for(const x of h.sg||[])L.push([x.kind==='pitch'?'Pitch':'Chip',lab(x.res,SGRES)||'No result']);
+ for(const b of h.bk||[])L.push(['Bunker',lab(b.res,BKRES)||'No result']);
+ for(const p of h.putts||[])L.push(['Putt',[p.d?lab(p.d,BANDS)+' ft':'',p.holed?'holed':realPutt(p)?'missed':''].filter(Boolean).join(', ')||'No detail']);
+ for(let i=0;i<(h.pen||0);i++)L.push(['Penalty','1 stroke']);
+ return L}
+function cfHtml(r,h){
+ const n=logged(h),v=h.score!=null?h.score:(n||null),num=S.hi+1+(r.start||0),last=S.hi===r.holes.length-1;
+ const W=[];
+ if(v==null)W.push('No score yet. Use + to set one.');
+ else if(n&&h.score!=null&&h.score!==n)W.push(`You scored ${h.score} but logged ${n} shot${n===1?'':'s'}. A shot or a penalty may be missing or extra.`);
+ if((h.putts||[]).length&&!holedOut(h))W.push("Last putt isn't marked holed.");
+ const L=cfShots(h);
+ return`<div class="sheetwrap open"><div class="sheet-bg" data-a="cfx"></div><div class="sheet cfsheet" role="dialog" aria-label="Confirm score for hole ${num}">
+ <div class="cfh">Hole ${num} · Par ${h.par} · confirm score</div>
+ <div class="cfs"><button class="cfpm" data-a="cfs" data-v="-1" aria-label="One less">${ic('minus')}</button><div class="cfv"><b>${v??'–'}</b><span>${v!=null?(NM[v-h.par]||(v-h.par>0?'+'+(v-h.par):v-h.par)):'No score'}</span></div><button class="cfpm" data-a="cfs" data-v="1" aria-label="One more">${ic('plus')}</button></div>
+ ${L.length?`<ol class="cfl">${L.map(([a,b],i)=>`<li><span>${i+1} · ${a}</span><em>${esc(b)}</em></li>`).join('')}</ol>`:'<p class="cfe">No shots logged on this hole.</p>'}
+ ${W.map(w=>`<p class="cfw" role="alert">${ic('bolt')}<span>${w}</span></p>`).join('')}
+ <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm · ${last?'finish':'hole '+(num+1)}</button></div></div></div>`}
 function secTee(h){const t=h.tee;
  const Z=[['TL','Trees left','tree',''],['L','Left','arr','rl'],['F','Fairway','arr',''],['R','Right','arr','rr'],['TR','Trees right','tree','']];
  return`<div class="sec"><div class="sech"><span class="ico">${ic('tee')}</span><h3>Tee</h3></div>
@@ -1506,7 +1546,7 @@ function render(){
  const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=h;
  if(S.view==='play'&&$('#startf'))wxAuto(false);
 }
-function go(view){S.view=view;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
+function go(view){S.view=view;S.cf=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function setPath(o,path,v){const ks=path.split('.');let t=o;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];const k=ks[ks.length-1];t[k]=t[k]===v?null:v;return t[k]}
@@ -1524,6 +1564,9 @@ function act(el){
  case'wx':return wxAuto(true);
  case'wxr':return wxRound();
  case'csheet':S.sheet=!S.sheet;return render();
+ case'cfx':S.cf=null;return render();
+ case'cfy':{const w=S.cf;if(h.score==null&&logged(h))h.score=logged(h);h.cfk=cfSig(h);persist(r);S.cf=null;S.cfgo=true;return act({dataset:{a:w}})}
+ case'cfs':{const b=h.score!=null?h.score:(logged(h)||h.par);h.score=h.score==null&&!logged(h)?h.par:Math.max(1,b+ +v);h.manual=holedOut(h);break}
  case'csopen':{const w=$('#csheet');if(w)w.classList.toggle('open');return}
  case'ac':S.ac=S.ac||{};S.ac[v]=!S.ac[v];return render();
  case'po':S.po=S.po===v?null:v;return render();
@@ -1570,9 +1613,9 @@ function act(el){
    if(!same&&i===h.putts.length-1)h.putts.push({d:leaveBand(p),sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
   break}
  case'go':S.hi=+v;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
- case'prev':if(S.hi>0){S.hi--;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
- case'next':if(S.hi<r.holes.length-1){S.hi++;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
- case'finish':{r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
+ case'prev':S.cf=null;if(S.hi>0){S.hi--;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
+ case'next':if(!S.cfgo&&needCf(h)){S.cf='next';return render()}S.cfgo=false;if(S.hi<r.holes.length-1){S.hi++;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
+ case'finish':{if(!S.cfgo&&needCf(h)){S.cf='finish';return render()}S.cfgo=false;r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
  }
  if(holedOut(h)&&!h.manual)h.score=logged(h);
  persist(r);render();
