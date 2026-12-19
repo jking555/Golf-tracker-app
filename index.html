@@ -32,6 +32,14 @@
 .ix-hr{display:grid;grid-template-columns:62px minmax(0,1fr) 40px 44px;gap:8px;align-items:center;min-height:28px;font:650 .85rem var(--font)}
 .ix-hr .t u{background:var(--acc)}.ix-hr b{text-align:right}.ix-hr em{font-style:normal;color:var(--mut);font-size:.75rem;text-align:right}
 [id^=ac-]{scroll-margin-top:calc(var(--sat) + 60px)}
+
+/* approach picker: green framed in the middle box */
+.gp{background:#173d27;box-shadow:inset 0 0 0 3px rgba(255,255,255,.1)}
+.gp>.g:not(.gg){background:#2c6b40;color:#d9f0dc;border-radius:16px}
+.gp>.gg{background:#2c6b40;border-radius:16px}
+.gg .gov{position:absolute;inset:7px 6px;border-radius:50%;background:radial-gradient(circle at 45% 38%,#9be3a4,#6cc47d 72%);box-shadow:inset 0 0 0 3px #a7e5b0;z-index:0}
+.gg::before,.gg .flg,.gg .cupd{z-index:1}.gg::after{z-index:2}
+.gp>.gg[aria-pressed=true]{background:#2c6b40;box-shadow:inset 0 0 0 2.5px var(--volt)}
 </style></head><body>
 <title>Golf shot tracker</title>
 <meta name="claude:search" content="A phone-first golf round logger and stats app with big tap buttons. Record tee shot, approach and green misses including short left or long right, chips, pitches, bunker shots, round weather, and every putt on a 5 by 5 grid around the hole. Reports offer a full or quick view: practice priorities, putting tendencies, club up or down advice by conditions, scoring by par, scrambling, sand saves, a handicap index chart and a coach report.">
@@ -1290,7 +1298,7 @@ function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
  return`<div class="sec" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
  <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${k==='50'?'50°':k}</button>`).join('')}</div>
- <div class="gp">${GPSVG}${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><i class="flg"></i><i class="cupd"></i></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
+ <div class="gp">${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><i class="gov"></i><i class="flg"></i><i class="cupd"></i></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
  <div class="row">${tk('app.res','GB','bunker','Bunker',a.res,'','Greenside bunker')}${tk('app.res','P','stake','Penalty',a.res,'bad')}${tgl('app.mis','bolt','Mishit',a.mis,'bad','Mishit: fat, thin or top')}</div></div>`}
 function secAround(h){
  if(!h.sg.length&&!h.bk.length)return'';
