@@ -732,12 +732,12 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 const HOME={name:'Crondon Park',pars:[4,4,5,3,4,5,3,4,5,4,3,4,5,3,4,4,3,5],si:[5,15,9,13,1,7,17,3,11,4,16,12,2,8,14,6,18,10],
- yards:{black:[414,290,492,177,446,570,156,400,527,423,200,407,589,177,352,400,163,646],white:[400,290,480,160,430,570,125,400,514,406,155,391,589,165,352,367,163,586],yellow:[383,268,466,147,408,538,125,358,493,384,135,371,546,148,324,351,147,566],blue:[248,172,352,129,352,394,110,288,354,255,100,293,414,103,259,284,97,458]}};
+ yards:{black:[414,290,492,177,446,570,156,400,527,423,200,407,589,177,352,400,163,646],white:[400,290,480,160,430,570,125,400,514,406,155,391,589,165,352,367,163,586],yellow:[383,268,466,147,408,538,125,358,493,384,135,371,546,148,324,351,147,566]}};
 const isHome=r=>!!(r&&(r.home||slug(r.course)===slug(HOME.name)));
 const BANDS=[['0-2','0–2'],['3-5','3–5'],['6-9','6–9'],['10-14','10–14'],['15-20','15–20'],['21-30','21–30'],['31+','31+']];
 const OLDB={'0-3':'0-2','3-6':'3-5','6-10':'6-9','10-20':'10-14','20-35':'21-30','35+':'31+'};
 const G2=v=>Math.sign(v)*({0:0,0.5:1,1:2,2:3})[Math.abs(v)];
-function migrate(r){if(r&&r.holes)for(const h of r.holes)for(const q of h.putts||[]){if(OLDB[q.d])q.d=OLDB[q.d];if(q.gx!=null&&!q.gv){q.gx=G2(q.gx);q.gy=G2(q.gy)}if(q.gx!=null)q.gv=2}return r}
+function migrate(r){if(r&&r.holes)for(const h of r.holes){for(const l of h.lay||[])if(l.rec){l.t='med';delete l.rec}if(h.tee)h.tee.out=false}if(r&&r.holes)for(const h of r.holes)for(const q of h.putts||[]){if(OLDB[q.d])q.d=OLDB[q.d];if(q.gx!=null&&!q.gv){q.gx=G2(q.gx);q.gy=G2(q.gy)}if(q.gx!=null)q.gv=2}return r}
 const ACLUBS=[['FW','Fairway wood'],['UW','Utility wood'],['4H','4 hybrid'],['5i','5 iron'],['6i','6 iron'],['7i','7 iron'],['8i','8 iron'],['9i','9 iron'],['PW','Pitching wedge'],['50','50°']];
 const ACN=Object.fromEntries(ACLUBS);
 const CLUBS=[['D','Driver'],['3W','3-wood'],['UW','Utility wood'],['H','Hybrid'],['I','Iron']];
@@ -755,10 +755,13 @@ function logged(h){return(h.par>3&&h.tee?.res?1:0)+(h.lay||[]).length+(h.app?.re
 function curRound(){const r=S.map[S.cur];return r&&r.status==='active'?r:null}
 function rounds(){return Object.values(S.map).filter(r=>r&&r.holes).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0))}
 function made(p){return p.holed||(p.last&&!p.line&&!p.pace)}
-function drops(h){return{tee:(h.tee?.out?1:0)+(h.tee?.res==='T'?1:0),app:(h.app?.mis?1:0)+(h.lay||[]).filter(l=>l.mis).length,ch:(h.sg||[]).filter(s=>s.kind!=='pitch'&&(s.res==='duff'||s.res==='thin')).length,pi:(h.sg||[]).filter(s=>s.kind==='pitch'&&(s.res==='duff'||s.res==='thin')).length,bk:(h.bk||[]).filter(b=>b.res==='stayed'||b.res==='thin').length,putt:Math.max(0,(h.putts||[]).length-2),pen:h.pen||0}}
+function medTee(h){const l=(h.lay||[])[0];return l&&l.t==='med'&&(h.tee?.res==='TL'||h.tee?.res==='TR')?1:0}
+function medN(h){return(h.lay||[]).filter(l=>l.t==='med').length}
+function drops(h){const mt=medTee(h);return{tee:mt+(h.tee?.res==='T'?1:0),app:(h.app?.mis?1:0)+(h.lay||[]).filter(l=>l.mis).length+medN(h)-mt,ch:(h.sg||[]).filter(s=>s.kind!=='pitch'&&(s.res==='duff'||s.res==='thin')).length,pi:(h.sg||[]).filter(s=>s.kind==='pitch'&&(s.res==='duff'||s.res==='thin')).length,bk:(h.bk||[]).filter(b=>b.res==='stayed'||b.res==='thin').length,putt:Math.max(0,(h.putts||[]).length-2),pen:h.pen||0}}
 function cause(h){
  if(h.tee?.res==='P')return'Tee shot penalty';
- if(h.tee?.out)return'Tee shot into trees, no shot on';
+ if(medTee(h))return'Tee shot into trees, took medicine';
+ if(medN(h))return'Took medicine';
  if(h.tee?.res==='T')return'Topped or mishit tee shot';
  if((h.lay||[]).some(l=>l.res==='P'))return'Layup penalty';
  if((h.lay||[]).some(l=>l.mis))return'Mishit layup';
@@ -869,10 +872,10 @@ function readout(p){
 /* ---------- stats ---------- */
 const AXES={L:['L'],R:['R'],S:['S'],Lg:['Lg'],SL:['S','L'],SR:['S','R'],LgL:['Lg','L'],LgR:['Lg','R']};
 function stats(rs){
- const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
+ const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
  for(const r of rs)for(const h of r.holes){
   if(h.score==null)continue;
-  o.holes++;o.strokes+=h.score;o.par+=h.par;const d=drops(h);for(const k in d)o.dr[k]+=d[k];
+  o.holes++;o.strokes+=h.score;o.par+=h.par;const d=drops(h);for(const k in d)o.dr[k]+=d[k];for(const l of h.lay||[]){const x=o.lt[l.t||'lay'];if(x){x[0]++;if(l.res==='F')x[1]++}}
   if(h.score-h.par>=2){o.dbl++;const c=cause(h);o.causes[c]=(o.causes[c]||0)+1}
   if(h.score-h.par===1)o.bog++;if(h.score<=h.par)o.pob++;if(h.score<h.par)o.bird++;
   const bp=o.byPar[h.par];if(bp){bp.n++;bp.s+=h.score}
@@ -979,8 +982,8 @@ function demoRounds(){
   const speed=wet?'slow':pick(['normal','fast']),ground=wet?pick(['damp','wet']):'dry';
   const holes=pars.map(par=>{const h=blankHole(par);let sc=par-2;
    if(par>3){h.tee.club=pick(['D','3W','UW','UW','H']);const t=rnd();h.tee.res=t<.45?'F':t<.66?'L':t<.77?'R':t<.83?'TL':t<.87?'TR':t<.92?'FB':t<.97?'P':'T';
-    if(h.tee.res==='TL'||h.tee.res==='TR'){h.tee.out=rnd()<.6;if(h.tee.out)sc++}if(h.tee.res==='P'){h.pen=1;sc++}if(h.tee.res==='T')sc++}
-   if(par===5)h.lay.push({res:pick(['F','F','R']),mis:false});
+    if(h.tee.res==='TL'||h.tee.res==='TR'){const m=rnd();if(m<.5){h.lay.push({t:'med',res:'F',mis:false});sc++}else if(m<.8)h.lay.push({t:'adv',res:pick(['F','R','R']),mis:false})}if(h.tee.res==='P'){h.pen=1;sc++}if(h.tee.res==='T')sc++}
+   if(par===5)h.lay.push({t:'lay',res:pick(['F','F','R']),mis:false});
    h.app.club=pick(['FW','UW','4H','5i','6i','7i','7i','8i','9i','PW','50']);
    const a=rnd();h.app.res=a<.3?'G':a<.4?'L':a<.46?'R':a<.58?'S':a<.66?'SL':a<.7?'SR':a<.75?'Lg':a<.77?'LgL':a<.79?'LgR':a<.9?'GB':a<.95?'P':'X';if(temp==='warm'&&(h.app.res==='S'||h.app.res==='SL')&&rnd()<.6)h.app.res=h.app.res==='S'?'Lg':'LgL';if(temp==='cold'){if(h.app.res==='Lg')h.app.res='S';else if(h.app.res==='LgL')h.app.res='SL';else if(h.app.res==='LgR')h.app.res='SR'}if(h.app.res==='P'){h.pen++;sc++}if(h.app.res==='X')sc++;if(rnd()<.1){h.app.mis=true;sc++}
    if(h.app.res!=='G'){sc++;
@@ -1084,7 +1087,7 @@ function backupBlock(){
 /* ---------- views ---------- */
 function vStart(){
  const cs=Object.values(S.courses);const act=rounds().filter(r=>r.status==='active');
- const TEE=[['black','Black','#141414'],['white','White','#f4f4ef'],['yellow','Yellow','#f2c31b'],['blue','Blue','#6fae83']];
+ const TEE=[['black','Black','#141414'],['white','White','#f4f4ef'],['yellow','Yellow','#f2c31b']];
  const lt=S.settings.lastTee||'yellow';
  const CT=[['speed','Greens'],['ground','Ground'],['wind','Wind'],['temp','Temp']];const defs={speed:'normal',ground:'dry',wind:'calm',temp:'mild'};
  return`<section class="hero gut"><div class="wrap"><div class="eyebrow">Play</div><h1 class="h1">New<br><em>round</em></h1>
@@ -1164,14 +1167,16 @@ function secTee(h){const t=h.tee;
  return`<div class="sec"><div class="sech"><span class="ico">${ic('tee')}</span><h3>Tee</h3></div>
  <div class="tks g5">${CLUBS.map(([k,l])=>tk('tee.club',k,'club'+k,k==='D'?'Dr':k,t.club,'cl',l)).join('')}</div>
  <div class="fw" style="margin-top:12px">${FWSVG}${Z.map(([k,l,i,rot])=>`<button class="z z-${k}" data-a="set" data-k="tee.res" data-v="${k}" aria-pressed="${t.res===k}" aria-label="${l}">${ic(i,rot)}</button>`).join('')}<button class="fb" data-a="set" data-k="tee.res" data-v="FB" aria-pressed="${t.res==='FB'}" aria-label="Fairway bunker"></button></div>
- <div class="row">${tk('tee.res','FB','bunker','Bunker',t.res,'','Fairway bunker')}${tk('tee.res','P','stake','OB',t.res,'bad','Penalty or out of bounds')}${tk('tee.res','T','bolt','Top',t.res,'bad','Topped or mishit')}
- ${t.res==='TL'||t.res==='TR'?tgl('tee.out','undo','Chip out',t.out,'bad','Had to chip out'):''}</div></div>`}
+ <div class="row">${tk('tee.res','FB','bunker','Bunker',t.res,'','Fairway bunker')}${tk('tee.res','P','stake','OB',t.res,'bad','Penalty or out of bounds')}${tk('tee.res','T','bolt','Top',t.res,'bad','Topped or mishit')}</div></div>`}
+const LAYT=[['adv','arr','Advance'],['lay','fairway','Layup'],['med','undo','Take medicine']];
+const LAYN={adv:'Advance',lay:'Layup',med:'Take medicine'};
 const LAYR=[['F','fairway','Fairway'],['R','rough','Rough'],['T','tree','Trees'],['B','bunker','Bunker'],['P','stake','Penalty']];
 function secLay(h){const L=h.lay||[];
  if(!L.length)return'';
- return`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Layup</h3>${L.length?`<span class="cnt">${L.length}</span>`:''}${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach: a layup or a recovery.')}
- ${L.map((l,i)=>`<div class="card"><div class="ch"><b>${l.rec?'Chip out':'Shot '+(i+1)}</b><button class="ib" data-a="del" data-k="lay" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
-  <div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}</div>`}
+ return`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${L.length?`<span class="cnt">${L.length}</span>`:''}${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}
+ ${L.map((l,i)=>`<div class="card"><div class="ch"><b>${LAYN[l.t]||'Shot '+(i+1)}</b><button class="ib" data-a="del" data-k="lay" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
+  <div class="lab">Shot</div><div class="tks g3">${LAYT.map(([v,i2,lab])=>tk(`lay.${i}.t`,v,i2,lab,l.t,v==='med'?'bad':'')).join('')}</div>
+  <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}</div>`}
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
  return`<div class="sec"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
@@ -1190,7 +1195,7 @@ function secAround(h){
   <div class="lab">Lie</div><div class="tks g3">${tk(k+'slope','up','up','Up',b.slope,'','Uphill')}${tk(k+'slope','flat','flat','Flat',b.slope)}${tk(k+'slope','down','down','Down',b.slope,'','Downhill')}</div>
   <div class="lab">Sand</div><div class="tks g3">${tk(k+'sand','fluffy','fluffy','Fluffy',b.sand)}${tk(k+'sand','firm','compact','Firm',b.sand,'','Compacted')}${tk(k+'sand','wet','drop','Wet',b.sand,'','Wet or claggy')}</div>
   <div class="lab">Result</div><div class="tks g5">${[['close','target','Close','Close'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['stayed','stuck','Stuck','Stayed in'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,b.res,v==='stayed'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}</div>`}
-function secAdd(){return`<div class="addrow" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add layup or recovery shot">${ic('undo')}Layup</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
+function secAdd(){return`<div class="addrow" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
 function secPutts(h){
  return`<div class="sec"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span></div>
  ${h.putts.map((p,i)=>{const k=`putts.${i}.`;let g='';
@@ -1238,6 +1243,9 @@ function blkKey(o){
  <div class="panel s4"><span class="lbl">Par average</span><div class="pcols">${par.map(x=>`<div class="pcol"><b>${x.v==null?'–':(x.v>=0?'+':'')+x.v.toFixed(1)}</b><div class="pw"><u style="height:${x.v==null?3:Math.max(5,Math.max(0,x.v)/mx*100)}%"></u></div><span>Par ${x.k}</span></div>`).join('')}</div></div>
  <div class="panel s2"><span class="lbl">Penalties</span><div class="big">${o.holes?o.dr.pen:'–'}</div><div class="chips"><span class="chp">${o.holes} holes</span></div></div>
  <div class="panel s2" style="display:grid;place-items:center">${gt('Doubles',pc(o.dbl,o.bog+o.dbl),pct(o.dbl,o.bog+o.dbl),`${o.dbl}/${o.bog+o.dbl}`,'var(--flag)')}</div>
+ <div class="panel s2"><span class="lbl">Took medicine</span><div class="big">${o.holes?o.lt.med[0]:'–'}</div><div class="chips"><span class="chp">${o.lt.med[0]} shot${o.lt.med[0]===1?'':'s'} lost</span></div></div>
+ <div class="panel s2"><span class="lbl">Advance</span><div class="big">${o.holes?o.lt.adv[0]:'–'}</div><div class="chips"><span class="chp">${o.lt.adv[1]} found fairway</span></div></div>
+ <div class="panel s2"><span class="lbl">Layup</span><div class="big">${o.holes?o.lt.lay[0]:'–'}</div><div class="chips"><span class="chp">${o.lt.lay[1]} found fairway</span></div></div>
  <div class="panel s4"><span class="lbl">Green misses</span><div class="cmp"><div></div>${cell('Lg','Long','')}<div></div>${cell('L','Left','rl')}<div>${ic('ongreen')}</div>${cell('R','Right','rr')}<div></div>${cell('S','Short','rd')}<div></div></div></div></div>
  ${secH('cup','Putting numbers')}<div class="bento">
  <div class="panel s3"><span class="lbl">Putts per hole</span><div class="big">${ph}</div><div class="chips"><span class="chp">${o.putts} total</span>${o.gpN?`<span class="chp">${fx(o.gp/o.gpN)} on GIR</span>`:''}</div></div>
@@ -1245,7 +1253,7 @@ function blkKey(o){
  <div class="panel s6"><div class="rings">${gt('Made 3–5 ft',pc(m35,p35.length),pct(m35,p35.length),`${m35}/${p35.length}`)}${gt('Good misses',pc(g.ex+g.vg,g.n),pct(g.ex+g.vg,g.n),`${g.ex+g.vg}/${g.n}`)}${gt('Lag 15+ ft close',pc(lg.ins,lg.a),pct(lg.ins,lg.a),`${lg.ins}/${lg.a}`)}</div></div></div>`}
 function blkDrops(o){
  const rows=CATS.map(([k,l,c])=>({l,icon:CATICON[k],v:o.dr[k]*o.f,c})).sort((a,b)=>b.v-a.v);
- return`${secH('duff','Dropped shots',tip('dr'))}${tipBox('dr','Per 18 holes. Counts penalties, chip-outs, mishits, duffs, bunker fails and every putt after two.')}<div class="panel">${hbars(rows)}</div>`}
+ return`${secH('duff','Dropped shots',tip('dr'))}${tipBox('dr','Per 18 holes. Counts penalties, taking medicine, mishits, duffs, bunker fails and every putt after two.')}<div class="panel">${hbars(rows)}</div>`}
 function blkDoubles(o){
  const rows=Object.entries(o.causes).sort((a,b)=>b[1]-a[1]).map(([l,v])=>({l,v,s:String(v),c:'var(--flag)'}));
  return`${secH('bolt','Doubles',`<span class="cnt">${o.dbl}</span>`)}${rows.length?`<div class="panel">${hbars(rows)}</div>`:`<div class="empty">${ic('check')}None</div>`}`}
@@ -1542,16 +1550,16 @@ function act(el){
  case'usecount':h.score=logged(h);h.manual=false;break;
  case'pen':h.pen=Math.max(0,(h.pen||0)+ +v);break;
  case'tog':{const ks=k.split('.');let t=h;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];t[ks[ks.length-1]]=!t[ks[ks.length-1]];
-  if(k==='tee.out'){h.lay=h.lay||[];if(h.tee.out&&!h.lay.some(l=>l.rec))h.lay.unshift({res:null,mis:false,rec:true});if(!h.tee.out)h.lay=h.lay.filter(l=>!(l.rec&&!l.res&&!l.mis))}break}
+  break}
  case'set':{const nv=setPath(h,k,v);
-  if(k==='tee.res'){if(nv!=='TL'&&nv!=='TR'){h.tee.out=false;h.lay=(h.lay||[]).filter(l=>!(l.rec&&!l.res&&!l.mis))}if(nv==='P')h.pen=Math.max(h.pen||0,1)}
+  if(k==='tee.res'){if(nv==='P')h.pen=Math.max(h.pen||0,1)}
   if(/^lay\.\d+\.res$/.test(k)&&nv==='P')h.pen=(h.pen||0)+1;
   if(k==='app.res'){if(nv==='P')h.pen=Math.max(h.pen||0,h.tee.res==='P'?2:1);if(nv==='GB'&&!h.bk.length)h.bk.push({slope:null,sand:null,res:null})}
   const m=k.match(/^putts\.(\d+)\.br$/);if(m){const p=h.putts[+m[1]];if(p.gx!=null)derive(p);else if(p.line&&p.line!=='on'){const st=p.br==='S';if(st!==(p.line==='left'||p.line==='right'))p.line=null}}
   break}
  case'add':{const soft=r.ground==='dry'?'firm':'soft';
   if(v==='putt'){if(h.putts.length){const lp=h.putts[h.putts.length-1];if(lp.holed)lp.holed=false}h.putts.push({d:null,sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
-  else if(v==='lay'){(h.lay=h.lay||[]).push({res:null,mis:false})}
+  else if(v==='lay'){(h.lay=h.lay||[]).push({t:null,res:null,mis:false})}
   else if(v==='bk')h.bk.push({slope:null,sand:null,res:null});else h.sg.push({kind:v,lie:null,ground:soft,res:null});break}
  case'del':h[k].splice(+v,1);break;
  case'pr':{const p=h.putts[+el.dataset.i];if(el.dataset.holed){p.holed=!p.holed;if(p.holed){p.line='on';p.pace='good'}else{p.line=null;p.pace=null}}
@@ -1629,8 +1637,8 @@ function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span></span>${undo?'<
 function hideToast(){$('#toast').hidden=true}
 async function csv(){
  const rs=periodRounds();const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
- const L=[['date','course','greens','ground','wind','temperature','hole','par','score','tee_club','tee','chipped_out','approach_club','approach','approach_mishit','penalties','chips_pitches','bunker_shots','putts','putt_detail','note'].join(',')];
- for(const r of rs)r.holes.forEach((h,i)=>L.push([r.date,r.course,r.speed,r.ground,r.wind||'',r.temp||'',i+1+(r.start||0),h.par,h.score??'',h.tee.club||'',h.tee.res||'',h.tee.out?1:0,h.app.club||'',h.app.res||'',h.app.mis?1:0,h.pen||0,h.sg.map(s=>[s.kind,s.lie,s.ground,s.res].join(' ')).join(' | '),h.bk.map(b=>[b.slope,b.sand,b.res].join(' ')).join(' | '),h.putts.length,h.putts.map(p=>[p.d,p.sl,p.br,p.holed?'holed':[p.line,p.pace].join(' ')].join(' ')).join(' | '),h.note||''].map(q).join(',')));
+ const L=[['date','course','greens','ground','wind','temperature','hole','par','score','tee_club','tee','took_medicine','approach_club','approach','approach_mishit','penalties','chips_pitches','bunker_shots','putts','putt_detail','note'].join(',')];
+ for(const r of rs)r.holes.forEach((h,i)=>L.push([r.date,r.course,r.speed,r.ground,r.wind||'',r.temp||'',i+1+(r.start||0),h.par,h.score??'',h.tee.club||'',h.tee.res||'',medN(h),h.app.club||'',h.app.res||'',h.app.mis?1:0,h.pen||0,h.sg.map(s=>[s.kind,s.lie,s.ground,s.res].join(' ')).join(' | '),h.bk.map(b=>[b.slope,b.sand,b.res].join(' ')).join(' | '),h.putts.length,h.putts.map(p=>[p.d,p.sl,p.br,p.holed?'holed':[p.line,p.pace].join(' ')].join(' ')).join(' | '),h.note||''].map(q).join(',')));
  try{const res=await S.dl.save({filename:`golf-rounds-${today()}.csv`,data:L.join('\n')});if(res&&res.status==='saved')toast('CSV saved')}catch(e){if(e&&e.code==='unavailable'){S.dl=null;render()}else if(e&&e.code!=='cancelled'&&e.code!=='declined')toast('Couldn\'t save')}
 }
 
