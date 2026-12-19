@@ -1114,7 +1114,7 @@ const P={
  bLR:'<path d="M7 21C5 14 9 10 17 4.5M17 4.5l-4.8.4M17 4.5l-.5 4.8"/>',bRL:'<path d="M17 21c2-7-2-11-10-16.5M7 4.5l4.8.4M7 4.5l.5 4.8"/>',bS:'<path d="M12 21V4M7 9l5-5 5 5"/>',
  fluffy:'<path stroke-width="3" d="M5 17h.01M9 14h.01M13 17h.01M17 14h.01M7 20h.01M15 20h.01M11 11h.01"/>',compact:'<path d="M3 13h18M3 18h18"/>',drop:DROP,
  stuck:'<path d="M4 11c1 6 4 9 8 9s7-3 8-9z"/><circle cx="12" cy="14.5" r="2"/>',undo:'<path d="M9 6L4 11l5 5M4.5 11H14a5.5 5.5 0 010 11h-3"/>',
- tee:'<circle cx="12" cy="7" r="3.2"/><path d="M8 12h8l-3 2v6.5h-2V14z"/>',cup:'<ellipse cx="12" cy="16" rx="7.5" ry="3"/><circle cx="12" cy="9" r="2.6"/><path d="M12 12v1"/>',
+ tee:'<circle cx="12" cy="7" r="3.2"/><path d="M8 12h8l-3 2v6.5h-2V14z"/>',cup:'<path d="M15 3l-4 14"/><path d="M8 17h6.5a1 1 0 0 1 1 1v1H7.5v-1a1 1 0 0 1 .5-1z"/><circle cx="18.5" cy="18.5" r="2"/>',
  ruler:'<path d="M3 9h18v6H3zM7 9v3M11 9v2M15 9v3M19 9v2"/>',all:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  wind:'<path d="M3 9h11a2.5 2.5 0 10-2.5-2.5M3 14h15a2.5 2.5 0 11-2.5 2.5"/>',
  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',note:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
@@ -1606,7 +1606,7 @@ const ixTile=(l,v,m)=>`<div class="ix-t"><span>${l}</span><b>${v}</b><em>${m}</e
 function ixFit(pts){const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;let nu=0,de=0;for(const [x,y] of pts){nu+=(x-mx)*(y-my);de+=(x-mx)**2}const b=de?nu/de:0;return x=>my+b*(x-mx)}
 const ixSign=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));
 const TR=[
- {k:'score',t:'Score against par',s:'Strokes over par per 18 holes',low:true,thr:1,u:'',v:x=>(x.strokes-x.par)*x.f,f:ixSign,tip:['Keep going.','Where your shots go, below, shows why.','Where your shots go, below, shows where to start.']},
+ {k:'score',t:'Score against par',s:'Strokes over par per 18 holes',low:true,thr:1,u:'',v:x=>(x.strokes-x.par)*x.f,f:ixSign,tip:['Keep going.','Where you lose shots, below, shows why.','Where you lose shots, below, shows where to start.']},
  {k:'dbl',t:'Doubles or worse',s:'Per round',low:true,thr:.4,u:' a round',v:x=>x.dbl*x.f,f:fx,tip:['This is where scores come down fastest.',"In trouble, play for bogey: chip out and move on.","In trouble, play for bogey: chip out and move on."]},
  {k:'pen',t:'Penalty strokes',s:'Per round',low:true,thr:.3,u:' a round',v:x=>x.dr.pen*x.f,f:fx,tip:['Fewer balls lost, fewer shots wasted.',"On tight holes, take the club that can't reach trouble.","On tight holes, take the club that can't reach trouble."]},
  {k:'3p',t:'Three-putts',s:'Per round',low:true,thr:.4,u:' a round',v:x=>x.threeP*x.f,f:fx,tip:['Your long putting is paying off.','Practise long putts to a 3 ft circle.','Practise long putts to a 3 ft circle.']},
@@ -1644,9 +1644,9 @@ function ixSummary(o,rs){
  return`<div class="ix-sum"><div class="eyebrow">${esc(periodLabel())} · ${o.n} round${o.n===1?'':'s'}</div><div class="ix-row"><span class="n">${Math.round(avg)}</span><span class="rp">${o.n===1?'score':'average'}<br>${ixSign(relp)} to par</span></div>${chg}<p>${esc(s1+s2)}</p></div>`}
 function ixWhere(o){
  const cats=CATS.map(([k,l])=>({k,l,v:o.dr[k]*o.f})).filter(x=>x.v>.04).sort((a,b)=>b.v-a.v);
- if(!cats.length)return`${secH('duff','Where your shots go')}<div class="panel"><div class="empty">${ic('check')}No dropped shots</div></div>`;
+ if(!cats.length)return`${secH('duff','Where you lose shots')}<div class="panel"><div class="empty">${ic('check')}No dropped shots</div></div>`;
  const mx=cats[0].v,col=i=>i===0?'var(--flag)':i===1?'var(--amber)':'var(--sky)';
- return`${secH('duff','Where your shots go')}<div class="panel"><p class="ix-sub" style="margin:0 0 4px">Shots dropped per round, biggest first. Tap one for the details.</p>
+ return`${secH('duff','Where you lose shots')}<div class="panel"><p class="ix-sub" style="margin:0 0 4px">Shots dropped per round, biggest first. Tap one for the details.</p>
  ${cats.map((c,i)=>`<button class="ix-br" data-a="goac" data-v="${IXSEC[c.k]}" aria-label="${c.l}: ${fx(c.v)} shots a round. Open details"><span class="i">${ic(CATICON[c.k])}</span><span class="l">${c.l}</span><span class="t"><u style="width:${Math.max(4,c.v/mx*100).toFixed(1)}%;background:${col(i)}"></u></span><b>${fx(c.v)}</b>${ic('chev','cv')}</button>`).join('')}
  ${ixSay(`Fix ${cats[0].l.toLowerCase()} first: it's worth about ${fx(cats[0].v)} shots a round${cats[1]?`, then ${cats[1].l.toLowerCase()} (${fx(cats[1].v)})`:''}.`)}</div>`}
 function ixScoring(o){

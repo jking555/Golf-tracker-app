@@ -4,7 +4,7 @@ Status (19 Dec 2026): ideas to review. Trend graphs (5) are chosen; the rest are
 
 Goal: better language, better graphics, simpler to understand, with the technical data still there.
 
-## 1. Where your shots go
+## 1. Where you lose shots
 Dropped shots per round by area, biggest first, as horizontal bars (putting, chipping, penalties, tee, approach, bunkers).
 A plain sentence on top, e.g. "Putting costs you the most: about 2 shots a round."
 Note: uses the app's dropped-shot count, not full strokes gained.
@@ -41,7 +41,7 @@ Each card: latest number, line over last 10 rounds, dotted direction line (green
 1. Period chips (Last 5, 3 months, All, Home, Away)
 2. Summary card: average score, change, one sentence on biggest cost and biggest improvement
 3. Trends (swipeable cards)
-4. Where your shots go (tap a bar to open that section)
+4. Where you lose shots (tap a bar to open that section)
 5. Scoring tiles with plain meanings, par 3/4/5 sentence
 6. Putting: per round tiles, holed by distance bars, tendency sentence (Quick/Pro switch kept)
 7. Short game: labelled pie charts, worst lie sentence
