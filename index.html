@@ -1,4 +1,38 @@
-<!doctype html><html lang="en-GB"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a2f22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shot tracker"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>:root{color-scheme:light dark}body{margin:0;background:#0a2f22}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en-GB"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a2f22"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Shot tracker"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><style>:root{color-scheme:light dark}body{margin:0;background:#0a2f22}[hidden]:not([hidden=until-found i]){display:none!important}
+/* insights redesign */
+.ix-sum{margin-top:18px}.ix-row{display:flex;align-items:flex-end;gap:12px;margin-top:6px}
+.ix-sum .n{font:800 3.6rem/.85 var(--fontd);letter-spacing:-.05em;color:var(--volt)}
+.ix-sum .rp{font:700 .9rem/1.25 var(--font);color:var(--on-deep-mut);padding-bottom:4px}
+.ix-sum p{font:650 1.05rem/1.4 var(--font);margin-top:12px}
+.ix-chg{display:inline-flex;align-items:center;gap:4px;margin-top:12px;font:700 .8rem var(--font);padding:5px 11px 5px 7px;border-radius:99px;background:rgba(255,255,255,.1)}
+.ix-chg .ic{width:16px;height:16px}
+.ix-tr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px;scrollbar-width:none}
+.ix-tr::-webkit-scrollbar{display:none}
+.ix-tc{flex:0 0 86%;max-width:420px;scroll-snap-align:start;background:var(--card);border-radius:24px;padding:14px 14px 16px}
+.ix-th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ix-th b{font:750 1rem var(--font)}
+.ix-th .v{font:800 1.8rem/1 var(--fontd);letter-spacing:-.04em}
+.ix-sub{font:600 .78rem/1.35 var(--font);color:var(--mut);margin:2px 0 6px}
+.ix-hint{text-align:right;margin-top:6px}
+.ix-ax{font:600 10px var(--font);fill:var(--mut)}
+.ix-tag{display:inline-block;font:750 .72rem var(--font);padding:4px 10px;border-radius:99px}
+.ix-tag.g{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.ix-tag.b{background:color-mix(in srgb,var(--flag) 16%,transparent);color:var(--flag)}
+.ix-tag.f{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.ix-say{font:650 .92rem/1.4 var(--font);margin-top:12px;border-left:3px solid var(--acc);padding-left:10px}
+.ix-br{display:grid;grid-template-columns:24px 84px minmax(0,1fr) 34px 18px;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left;font:650 .9rem var(--font)}
+.ix-br .i{color:var(--mut)}.ix-br .cv{width:18px;height:18px;color:var(--mut)}
+.ix-br .t,.ix-hr .t{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.ix-br .t u,.ix-hr .t u{display:block;height:100%;border-radius:5px}
+.ix-br b{text-align:right;font-weight:800}
+.ix-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ix-t{background:var(--fill);border-radius:18px;padding:12px}
+.ix-t span{font:700 .76rem var(--font);color:var(--mut);display:block}
+.ix-t b{display:block;font:800 1.65rem/1.1 var(--fontd);letter-spacing:-.04em;margin:4px 0 3px}
+.ix-t em{font:600 .74rem/1.3 var(--font);color:var(--mut);font-style:normal;display:block}
+.ix-h{font:700 .82rem var(--font);margin:16px 0 4px}
+.ix-hr{display:grid;grid-template-columns:62px minmax(0,1fr) 40px 44px;gap:8px;align-items:center;min-height:28px;font:650 .85rem var(--font)}
+.ix-hr .t u{background:var(--acc)}.ix-hr b{text-align:right}.ix-hr em{font-style:normal;color:var(--mut);font-size:.75rem;text-align:right}
+[id^=ac-]{scroll-margin-top:calc(var(--sat) + 60px)}
+</style></head><body>
 <title>Golf shot tracker</title>
 <meta name="claude:search" content="A phone-first golf round logger and stats app with big tap buttons. Record tee shot, approach and green misses including short left or long right, chips, pitches, bunker shots, round weather, and every putt on a 5 by 5 grid around the hole. Reports offer a full or quick view: practice priorities, putting tendencies, club up or down advice by conditions, scoring by par, scrambling, sand saves, a handicap index chart and a coach report.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1161,7 +1195,7 @@ const condIcons2=a=>`<i class="cis" aria-hidden="true">${a.map(([k,v])=>v?cic(k,
 const condLabel=r=>CD.map(([k,l])=>l+' '+(r[k]||'not set')).join(', ');
 function condRows(mode,r){return CD.map(([k,l,vals])=>`<div class="crow"><span>${l}</span><div class="ct">${vals.map(v=>mode==='hole'?`<button type="button" data-a="rset" data-k="${k}" data-v="${v}" aria-pressed="${r[k]===v}">${cic(k,v)}${cap(v)}</button>`:fsel('f-'+k,v,'',`${cic(k,v)}${cap(v)}`,{speed:'normal',ground:'dry',wind:'calm',temp:'mild'}[k])).join('')}</div></div>`).join('')}
 const sheetHtml=(mode,body,open)=>`<div class="sheetwrap${open?' open':''}" ${mode==='hole'?'':'id="csheet"'}><div class="sheet-bg" data-a="${mode==='hole'?'csheet':'csopen'}"></div><div class="sheet" role="dialog" aria-label="Conditions"><div class="sheet-h"><h3>Conditions</h3>${mode==='hole'?`<button type="button" id="wx" class="wxb" data-a="wxr" data-s="${S.wx?S.wx.st:'idle'}" aria-label="Fill conditions from the weather">${ic('wx')}<span aria-live="polite">${S.wx?esc(S.wx.txt):'Auto'}</span></button>`:''}<button type="button" class="ib fill" data-a="${mode==='hole'?'csheet':'csopen'}" aria-label="Done">${ic('check')}</button></div>${body}</div></div>`;
-const acc=(key,icon,title,sum,body)=>{const on=!!(S.ac&&S.ac[key]);return`<section class="gut"><div class="wrap"><div class="acr${on?' on':''}"><button class="acb" data-a="ac" data-v="${key}" aria-expanded="${on}">${ic(icon)}<b>${title}</b><span>${sum||''}</span>${ic('chevd','cv')}</button>${on?`<div class="acx">${body()}</div>`:''}</div></div></section>`};
+const acc=(key,icon,title,sum,body)=>{const on=!!(S.ac&&S.ac[key]);return`<section class="gut" id="ac-${key}"><div class="wrap"><div class="acr${on?' on':''}"><button class="acb" data-a="ac" data-v="${key}" aria-expanded="${on}">${ic(icon)}<b>${title}</b><span>${sum||''}</span>${ic('chevd','cv')}</button>${on?`<div class="acx">${body()}</div>`:''}</div></div></section>`};
 function accGroup(o){const L=hcpList(),c=L[L.length-1];
  return acc('hcp','chart','Handicap',c?c.idx.toFixed(1):'',blkHcp)
  +acc('drop','duff','Dropped shots',fx(o.drT*o.f),()=>blkDrops(o)+blkDoubles(o))
@@ -1404,7 +1438,7 @@ function heatPanel(o){
  return{d,st,html:`<div class="panel">${d.n?heatGrid(d):`<div class="empty">${ic('target')}No misses yet</div>`}${d.n?side+past:''}${lg.a?`<div class="chips" style="align-items:center;gap:12px;margin-top:16px">${ring(lg.ins/lg.a,{s:56,w:4,t:pct(lg.ins,lg.a)})}<span class="chp">${ic('target')}15+ ft finished close ${lg.ins}/${lg.a}</span></div>`:''}${d.n?goodRead(d,st):''}</div>`}}
 function goodRead(d,st){
  const t=d.rh+d.rl,v=st?'':t>=4&&d.rh/t>=.65?'Over-reading: play less break':t>=4&&d.rl/t>=.65?'Under-reading: play more break':'';
- return`<div class="gr"><div class="gr-r">${ring((d.ex+d.vg)/d.n,{s:56,w:4,t:pct(d.ex+d.vg,d.n),c:'var(--acc)'})}<div><b>Good misses</b><span>${d.ex} inches away · ${d.vg} just past</span></div></div>
+ return`<div class="gr"><div class="gr-r">${ring((d.ex+d.vg)/d.n,{s:56,w:4,t:pct(d.ex+d.vg,d.n),c:'var(--acc)'})}<div><b>Good misses</b><span>${d.ex} putt${d.ex===1?'':'s'} missed by inches · ${d.vg} rolled just past the hole</span></div></div>
  ${t?`<div class="gr-r"><span class="gr-n">${t}</span><div><b>Read misses</b><span>${d.rh} ${st?'right':'high'} · ${d.rl} ${st?'left':'low'}, even with good pace${v?`. <em>${v}</em>`:''}</span></div></div>`:''}</div>`}
 function blkGrid(o,withMonths,filters=true){
  const {d,st,html}=heatPanel(o);let months='';
@@ -1497,7 +1531,7 @@ function wins(o){
  const longest=mk.sort((a,b)=>idx(b.d)-idx(a.d))[0];
  if(longest&&idx(longest.d)>=2)W.push(['cup',`Holed one from ${BANDS[idx(longest.d)][1]} ft`]);
  let ex=0,vg=0;for(const p of o.P){if(made(p))continue;const g=gxy(p);if(!g)continue;const q=qual(g[0],g[1]);if(q==='ex')ex++;if(q==='vg')vg++}
- if(ex+vg)W.push(['target',`${pl(ex+vg,'good putt miss')}: ${ex} inches away, ${vg} just past`]);
+ if(ex+vg)W.push(['target',`${pl(ex+vg,'good putt miss')}: ${ex} missed by inches, ${vg} rolled just past the hole`]);
  if(o.oneP)W.push(['cup',`${pl(o.oneP,'one-putt')}${o.holes>=9&&o.threeP===0?', no three-putts':''}`]);
  else if(o.holes>=9&&o.threeP===0)W.push(['cup','No three-putts']);
  for(const [kind,word] of [['chip','chips'],['pitch','pitches']]){const A=o.SG.filter(s=>(kind==='pitch')===(s.kind==='pitch')&&s.res);const c=A.filter(s=>s.res==='close').length;if(c)W.push([kind,`${c} of ${A.length} ${word} finished inside 6 ft`])}
@@ -1554,17 +1588,115 @@ function heroDonut(o){
  const cats=CATS.map(([k,l,c])=>({c,v:o.dr[k]})).filter(x=>x.v>0);const t=cats.reduce((a,x)=>a+x.v,0);let off=0;
  const segs=cats.map(x=>{const len=x.v/t*100,g=cats.length>1?1.4:0,l=Math.max(.5,len-g);const s=`<circle cx="18" cy="18" r="15.9155" stroke="${x.c}" stroke-width="4" stroke-dasharray="${l.toFixed(2)} ${(100-l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}"/>`;off+=len;return s}).join('');
  return`<div class="rg" style="--s:128px" role="img" aria-label="${fx(o.drT*o.f)} dropped shots a round"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="15.9155" style="stroke-width:4"/>${segs}</svg><div class="rv"><b>${fx(o.drT*o.f)}</b><small>dropped</small></div></div>`}
+/* ---------- insights redesign ---------- */
+const IXSEC={putt:'putt',ch:'sg',pi:'sg',bk:'sg',tee:'tee',app:'tee',pen:'drop'};
+function ixBase(){return(S.demo?DEMO:rounds()).filter(r=>r.status!=='active'&&(S.where==='all'||(S.where==='home')===isHome(r)))}
+function ixSeries(rs){return rs.filter(r=>r.status!=='active').map(r=>({r,x:stats([r])})).filter(o=>o.x.holes>=9).sort((a,b)=>(a.r.date||'').localeCompare(b.r.date||'')).slice(-10)}
+const ixD=d=>d?pdate(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+const ixSay=t=>`<p class="ix-say">${t}</p>`;
+const ixTile=(l,v,m)=>`<div class="ix-t"><span>${l}</span><b>${v}</b><em>${m}</em></div>`;
+function ixFit(pts){const n=pts.length,mx=pts.reduce((a,p)=>a+p[0],0)/n,my=pts.reduce((a,p)=>a+p[1],0)/n;let nu=0,de=0;for(const [x,y] of pts){nu+=(x-mx)*(y-my);de+=(x-mx)**2}const b=de?nu/de:0;return x=>my+b*(x-mx)}
+const ixSign=v=>(v>=0?'+':'−')+Math.abs(Math.round(v));
+const TR=[
+ {k:'score',t:'Score against par',s:'Strokes over par per 18 holes',low:true,thr:1,u:'',v:x=>(x.strokes-x.par)*x.f,f:ixSign,tip:['Keep going.','Where your shots go, below, shows why.','Where your shots go, below, shows where to start.']},
+ {k:'dbl',t:'Doubles or worse',s:'Per round',low:true,thr:.4,u:' a round',v:x=>x.dbl*x.f,f:fx,tip:['This is where scores come down fastest.',"In trouble, play for bogey: chip out and move on.","In trouble, play for bogey: chip out and move on."]},
+ {k:'pen',t:'Penalty strokes',s:'Per round',low:true,thr:.3,u:' a round',v:x=>x.dr.pen*x.f,f:fx,tip:['Fewer balls lost, fewer shots wasted.',"On tight holes, take the club that can't reach trouble.","On tight holes, take the club that can't reach trouble."]},
+ {k:'3p',t:'Three-putts',s:'Per round',low:true,thr:.4,u:' a round',v:x=>x.threeP*x.f,f:fx,tip:['Your long putting is paying off.','Practise long putts to a 3 ft circle.','Practise long putts to a 3 ft circle.']},
+ {k:'ud',t:'Up and down',s:'Missed the green, still made par',low:false,thr:4,u:'',v:x=>x.scrN?x.scr/x.scrN*100:null,f:v=>Math.round(v)+'%',tip:['Your chipping and pitching are getting better.','Practise chips to a 6 ft circle.','Practise chips to a 6 ft circle.']},
+ {k:'gir',t:'Greens in regulation',s:'On the green in par minus 2',low:false,thr:4,u:'',v:x=>x.girN?x.gir/x.girN*100:null,f:v=>Math.round(v)+'%',tip:['A long-game number: judge it over months.','A long-game number: judge it over months.','A long-game number: judge it over months.']}];
+function ixTrendCard(d,ser){
+ const pts=ser.map((o,i)=>[i,d.v(o.x)]).filter(p=>p[1]!=null);
+ if(pts.length<3)return`<div class="ix-tc"><div class="ix-th"><b>${d.t}</b></div><p class="ix-sub">${d.s}</p><div class="empty">${ic('chart')}Not enough data yet</div></div>`;
+ const fit=ixFit(pts),a=fit(pts[0][0]),b=fit(pts[pts.length-1][0]),diff=b-a,flat=Math.abs(diff)<d.thr,good=!flat&&(d.low?diff<0:diff>0);
+ const st=flat?'f':good?'g':'b',col=flat?'var(--amber)':good?'var(--acc)':'var(--flag)';
+ const ys=pts.map(p=>p[1]);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=Math.max((hi-lo)*.2,d.thr/2);lo-=pad;hi+=pad;
+ const W=300,H=100,n=ser.length,X=i=>14+i*(W-28)/Math.max(1,n-1),Y=v=>10+(H-34)*(1-(v-lo)/(hi-lo));
+ const line=pts.map(([i,v])=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' '),last=pts[pts.length-1];
+ const say=flat?`Steady at about ${d.f(ys.reduce((p,q)=>p+q,0)/ys.length)}${d.u}. ${d.tip[2]}`:`${diff<0?'Down':'Up'} from ${d.f(a)} to ${d.f(b)}${d.u} over ${pts.length} rounds. ${d.tip[good?0:1]}`;
+ let extra='';
+ if(d.k==='3p'){const all=ser.flatMap((o,i)=>o.x.P.filter(p=>p.d==='3-5').map(p=>({i,m:made(p)})));const h=Math.floor(n/2),e=all.filter(p=>p.i<h),l=all.filter(p=>p.i>=h);
+  if(e.length>=4&&l.length>=4)extra=`<p class="ix-sub" style="margin-top:6px">Short putts (3–5 ft) holed: ${pct(e.filter(p=>p.m).length,e.length)} earlier, ${pct(l.filter(p=>p.m).length,l.length)} lately.</p>`}
+ return`<div class="ix-tc" role="group" aria-label="${d.t} trend"><div class="ix-th"><b>${d.t}</b><span class="v">${d.f(last[1])}</span></div><p class="ix-sub">${d.s} · latest round</p>
+ <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${d.t} over ${pts.length} rounds, ${d.f(pts[0][1])} to ${d.f(last[1])}"><line x1="${X(pts[0][0])}" y1="${Y(a).toFixed(1)}" x2="${X(last[0])}" y2="${Y(b).toFixed(1)}" stroke="${col}" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><polyline fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-linejoin="round" points="${line}"/>${pts.map(([i,v],j)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${j===pts.length-1?4.5:3}" fill="${j===pts.length-1?col:'var(--card)'}" stroke="${j===pts.length-1?col:'var(--ink)'}" stroke-opacity="${j===pts.length-1?1:.55}" stroke-width="1.5"/>`).join('')}<text x="${X(0)}" y="${H-4}" class="ix-ax">${ixD(ser[0].r.date)}</text><text x="${X(n-1)}" y="${H-4}" class="ix-ax" text-anchor="end">${ixD(ser[n-1].r.date)}</text></svg>
+ <span class="ix-tag ${st}">${flat?'No change':good?'Improving':'Getting worse'}</span>${ixSay(say)}${extra}</div>`}
+function ixTrends(rs){
+ const ser=ixSeries(rs);
+ if(ser.length<3)return`${secH('chart','Trends')}<div class="panel"><div class="empty">${ic('chart')}Trends need 3 rounds of 9 holes or more in this period. ${S.period==='last'?'Pick Last 5 or All above.':'Play a few more rounds.'}</div></div>`;
+ return`${secH('chart','Trends',`<span class="cnt">${ser.length} rounds</span>`)}<div class="ix-tr" tabindex="0" aria-label="Trend graphs, swipe for more">${TR.map(d=>ixTrendCard(d,ser)).join('')}</div><p class="ix-sub ix-hint">Swipe for more ›</p>`}
+function ixSummary(o,rs){
+ if(!o.holes)return`<div class="ix-sum"><div class="n">–</div><p>No scores in this period yet.</p></div>`;
+ const avg=o.strokes*o.f,relp=(o.strokes-o.par)*o.f;
+ let chg='';if(S.period!=='all'){const ids=new Set(rs.map(r=>r.id)),dates=rs.map(r=>r.date).filter(Boolean).sort();const older=ixBase().filter(r=>!ids.has(r.id)&&r.date&&r.date<dates[0]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,rs.length);
+  if(older.length===rs.length){const p=stats(older);if(p.holes){const dd=Math.round(avg-p.strokes*p.f);chg=`<span class="ix-chg">${dd===0?`Same as the ${older.length===1?'round':older.length+' rounds'} before`:`${ic(dd<0?'chevd':'arr')}${Math.abs(dd)} shot${Math.abs(dd)===1?'':'s'} ${dd<0?'better':'worse'} than the ${older.length===1?'round':older.length+' rounds'} before`}</span>`}}}
+ const cats=CATS.map(([k,l])=>({k,l,v:o.dr[k]*o.f})).sort((a,b)=>b.v-a.v),top=cats[0];
+ let s1=top.v>.05?`${top.l} costs you the most: about ${Math.round(top.v)||fx(top.v)} shot${Math.round(top.v)===1?'':'s'} a round.`:'A clean period: hardly any shots dropped.';
+ const ser=ixSeries(rs);let s2='';if(ser.length>=4){const h=Math.floor(ser.length/2),A=stats(ser.slice(0,h).map(x=>x.r)),B=stats(ser.slice(h).map(x=>x.r));
+  const ch=CATS.map(([k,l])=>({l,d:B.dr[k]*B.f-A.dr[k]*A.f})).sort((a,b)=>a.d-b.d);
+  if(ch[0].d<=-.3)s2=` Your ${ch[0].l.toLowerCase()} is improving.`;else if(ch[ch.length-1].d>=.3)s2=` Watch your ${ch[ch.length-1].l.toLowerCase()}: it's getting worse.`}
+ return`<div class="ix-sum"><div class="eyebrow">${esc(periodLabel())} · ${o.n} round${o.n===1?'':'s'}</div><div class="ix-row"><span class="n">${Math.round(avg)}</span><span class="rp">${o.n===1?'score':'average'}<br>${ixSign(relp)} to par</span></div>${chg}<p>${esc(s1+s2)}</p></div>`}
+function ixWhere(o){
+ const cats=CATS.map(([k,l])=>({k,l,v:o.dr[k]*o.f})).filter(x=>x.v>.04).sort((a,b)=>b.v-a.v);
+ if(!cats.length)return`${secH('duff','Where your shots go')}<div class="panel"><div class="empty">${ic('check')}No dropped shots</div></div>`;
+ const mx=cats[0].v,col=i=>i===0?'var(--flag)':i===1?'var(--amber)':'var(--sky)';
+ return`${secH('duff','Where your shots go')}<div class="panel"><p class="ix-sub" style="margin:0 0 4px">Shots dropped per round, biggest first. Tap one for the details.</p>
+ ${cats.map((c,i)=>`<button class="ix-br" data-a="goac" data-v="${IXSEC[c.k]}" aria-label="${c.l}: ${fx(c.v)} shots a round. Open details"><span class="i">${ic(CATICON[c.k])}</span><span class="l">${c.l}</span><span class="t"><u style="width:${Math.max(4,c.v/mx*100).toFixed(1)}%;background:${col(i)}"></u></span><b>${fx(c.v)}</b>${ic('chev','cv')}</button>`).join('')}
+ ${ixSay(`Fix ${cats[0].l.toLowerCase()} first: it's worth about ${fx(cats[0].v)} shots a round${cats[1]?`, then ${cats[1].l.toLowerCase()} (${fx(cats[1].v)})`:''}.`)}</div>`}
+function ixScoring(o){
+ const par=[3,4,5].map(k=>{const b=o.byPar[k];return{k,v:b.n?b.s/b.n-k:null}}).filter(x=>x.v!=null);
+ const w=[...par].sort((a,b)=>b.v-a.v)[0],sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+ const L=o.lt,rec=L.adv[0]+L.lay[0];
+ const causes=Object.entries(o.causes).sort((a,b)=>b[1]-a[1]);
+ return`${secH('flag','Scoring')}<div class="panel"><div class="ix-tiles">
+ ${ixTile('Greens in regulation',pct(o.gir,o.girN),`On the green in par minus 2 · ${o.gir}/${o.girN}`)}
+ ${ixTile('Scrambling',pct(o.scr,o.scrN),`Missed the green, still made par · ${o.scr}/${o.scrN}`)}
+ ${ixTile('Sand saves',pct(o.sand,o.sandN),`In a greenside bunker, still made par · ${o.sand}/${o.sandN}`)}
+ ${ixTile('Doubles or worse',fx(o.dbl*o.f),`Per round · ${o.dbl} in ${o.holes} holes`)}
+ ${ixTile('Penalty strokes',fx(o.dr.pen*o.f),`Per round · ${o.dr.pen} in all`)}
+ ${ixTile('Took medicine',String(L.med[0]),`${L.med[0]} shot${L.med[0]===1?'':'s'} lost · ${rec} advance${rec===1?'':'s'} or layup${rec===1?'':'s'}, ${L.adv[1]+L.lay[1]} found the fairway`)}
+ </div>
+ ${w?ixSay(`Par ${w.k}s cost you the most: ${sg(w.v)} a hole. ${par.filter(x=>x!==w).map(x=>`par ${x.k}s ${sg(x.v)}`).join(', ')}.${causes.length?` Most doubles start with: ${causes[0][0].toLowerCase()} (${causes[0][1]}).`:''}`):''}</div>`}
+function ixPutting(o,F){
+ const p35=o.P.filter(p=>p.d==='3-5'),m35=p35.filter(made).length,lg=lagStat(o.P);
+ const B=BANDS.map(([b,l])=>{const a=o.P.filter(p=>p.d===b);return{l,n:a.length,m:a.filter(made).length}}).filter(x=>x.n);
+ const f=F.find(x=>x.cat==='putt');
+ const say=f?f.t:o.holes?`${fx(o.threeP*o.f)} three-putts a round. Lag putts to a 3 ft circle to bring it down.`:'';
+ return`${secH('cup','Putting')}<div class="panel"><div class="ix-tiles">
+ ${ixTile('Putts per round',fx(o.putts*o.f),o.gpN?`${fx(o.gp/o.gpN)} a hole on greens hit in regulation`:'Per 18 holes')}
+ ${ixTile('Three-putts',fx(o.threeP*o.f),`Per round · ${fx(o.oneP*o.f)} one-putts`)}
+ ${ixTile('Short putts holed',pct(m35,p35.length),`From 3–5 ft · ${m35}/${p35.length}`)}
+ ${ixTile('Long putts left close',pct(lg.ins,lg.a),`From 15 ft+, finished close · ${lg.ins}/${lg.a}`)}
+ </div>${B.length?`<p class="ix-h">Holed by distance (feet)</p>${B.map(b=>`<div class="ix-hr"><span>${b.l} ft</span><span class="t"><u style="width:${Math.max(2,b.m/b.n*100).toFixed(1)}%"></u></span><b>${pct(b.m,b.n)}</b><em>${b.m}/${b.n}</em></div>`).join('')}`:''}${say?ixSay(esc(say)):''}</div>`}
+function ixShort(o,F){
+ const SG=o.SG.filter(s=>s.res),CH=SG.filter(s=>s.kind!=='pitch'),PI=SG.filter(s=>s.kind==='pitch'),BK=o.BK.filter(b=>b.res);
+ const cl=a=>a.filter(x=>x.res==='close').length;
+ const lies=[['firm ground',SG.filter(s=>s.ground==='firm')],['soft ground',SG.filter(s=>s.ground==='soft')],['the fringe',SG.filter(s=>s.lie==='fw')],['rough',SG.filter(s=>s.lie==='rough')],['tight lies',SG.filter(s=>s.lie==='tight')]].map(([l,a])=>{const k=a.filter(x=>x.fin!=null);return{l,n:k.length,b:k.filter(x=>x.fin==='r'||x.fin==='x').length}}).filter(x=>x.n>=4).sort((a,b)=>b.b/b.n-a.b/a.n)[0];
+ const f=F.find(x=>x.cat==='ch'||x.cat==='pi'||x.cat==='bk');
+ const say=lies&&lies.b/lies.n>=.3?`Your hardest lie is ${lies.l}: ${pct(lies.b,lies.n)} of chips and pitches from there finished 10 ft+ away or missed the green.`:f?f.t:'';
+ return`${secH('chip','Short game')}<div class="panel"><p class="ix-sub" style="margin:0 0 8px">Finished inside 6 ft</p><div class="rings">${gt('Chipping',pc(cl(CH),CH.length),pct(cl(CH),CH.length),`${cl(CH)}/${CH.length}`)}${gt('Pitching',pc(cl(PI),PI.length),pct(cl(PI),PI.length),`${cl(PI)}/${PI.length}`)}${gt('Bunkers',pc(cl(BK),BK.length),pct(cl(BK),BK.length),`${cl(BK)}/${BK.length}`)}</div>${say?ixSay(esc(say)):''}</div>`}
+function ixLong(o,F){
+ const fw=o.fw,lr=fw.L+fw.R,am=o.ax,tot=o.scrN-o.appMiss.GB-o.appMiss.P-o.appMiss.X;
+ const D=[['S','short'],['Lg','long'],['L','left'],['R','right']].sort((a,b)=>am[b[0]]-am[a[0]])[0];
+ const f=F.find(x=>x.cat==='app')||F.find(x=>x.cat==='tee');
+ let say=f?f.t:'';if(!say&&tot>=5&&D[0]==='S'&&am.S/tot>=.4)say="Take one more club into greens: you're short far more than long.";
+ return`${secH('tee','Tee and approach')}<div class="panel"><div class="ix-tiles">
+ ${ixTile('Fairways hit',pct(fw.F,o.fwN),lr?`Misses: ${pct(fw.L,o.fwN)} left, ${pct(fw.R,o.fwN)} right · ${fw.F}/${o.fwN}`:`${fw.F}/${o.fwN}`)}
+ ${ixTile('Greens missed',tot?cap(D[1]):'–',tot?`${am[D[0]]} of ${tot} missed greens finished ${D[1]}`:'No misses logged')}
+ </div>${say?ixSay(esc(say)):''}</div>`}
+function ixFull(o,F,rs){
+ return`<section class="gut"><div class="wrap">${ixTrends(rs)}${ixWhere(o)}${ixScoring(o)}</div></section>
+ <section class="gut"><div class="wrap">${ixPutting(o,F)}</div></section>${acc('putt','cup','Putting details','',()=>`<div class="pmrow">${pmSw()}</div>`+(PM()==='quick'?blkQuick(o):blkGrid(o,true)+blkPutting(o)))}
+ <section class="gut"><div class="wrap">${ixShort(o,F)}</div></section>${acc('sg','chip','Short game details','',()=>blkAround(o))}
+ <section class="gut"><div class="wrap">${ixLong(o,F)}</div></section>${acc('tee','tee','Tee and approach details','',()=>blkLong(o))}
+ <section class="gut"><div class="wrap">${secH('list','More')}</div></section>
+ ${acc('drop','duff','Dropped shots and doubles',fx(o.drT*o.f),()=>blkDrops(o)+blkDoubles(o))}${acc('hcp','chart','Handicap',(()=>{const L=hcpList(),c=L[L.length-1];return c?c.idx.toFixed(1):''})(),blkHcp)}${acc('map','target','Shot map','',()=>blkScene(o))}${acc('trend','chart','By month','',blkTrend)}`}
 function vInsights(){
  const rs=periodRounds();
  if(!rs.length&&!S.demo&&!rounds().length)return emptyHero('Insights')+`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`;
  const o=stats(rs);const F=findings(o);
- const top=CATS.map(([k,l])=>({l,v:o.dr[k]*o.f})).sort((a,b)=>b.v-a.v)[0];
  return`${demoBanner()}<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Insights</div>${depthToggle()}</div>${periodChips()}
- <div class="hh-main" style="grid-template-columns:minmax(0,1fr) 128px;margin-top:20px"><div><div class="eyebrow">${o.holes&&top.v>0?'Costs most':'Dropped'}</div><h1 class="h1" style="font-size:clamp(2.2rem,11vw,3.1rem)"><em>${o.holes?(top.v>0?top.l:'Clean'):'No data'}</em></h1>${o.holes&&top.v>0?`<div class="big" style="margin-top:10px">${fx(top.v)}<small style="color:var(--on-deep-mut)">a round</small></div>`:''}</div>${o.holes&&o.drT?heroDonut(o):''}</div>
- <div class="kpis"><div class="kp"><b>${o.n}</b><span>Rounds</span></div><div class="kp"><b>${o.holes?Math.round(o.strokes*o.f):'–'}</b><span>Avg</span></div><div class="kp"><b>${o.holes?fx(o.dbl*o.f):'–'}</b><span>Doubles</span></div></div>
+ ${ixSummary(o,rs)}
  ${!S.demo&&rounds().length<3?`<div class="pill-row"><button class="pl" data-a="demo" aria-label="Preview with sample data">${ic('chart')}Preview</button></div>`:''}</div></section>
- ${S.depth==='quick'?quickBlock(o,F):o.holes?`<section class="gut"><div class="wrap">${secH('target','Work on')}${prio(o,F)}${winsBlock(o)}</div></section>
- <section class="gut"><div class="wrap">${blkKey(o)}</div></section>${accGroup(o)}`:`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`}`;
+ ${S.depth==='quick'?quickBlock(o,F):o.holes?ixFull(o,F,rs):`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`}`;
 }
 function vCoach(){
  const rs=periodRounds();
@@ -1659,6 +1791,7 @@ function act(el){
  case'cfs':{const b=h.score!=null?h.score:(logged(h)||h.par);h.score=h.score==null&&!logged(h)?h.par:Math.max(1,b+ +v);h.manual=holedOut(h);break}
  case'csopen':{const w=$('#csheet');if(w)w.classList.toggle('open');return}
  case'ac':S.ac=S.ac||{};S.ac[v]=!S.ac[v];return render();
+ case'goac':{S.ac=S.ac||{};S.ac[v]=true;render();const t=document.getElementById('ac-'+v);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
  case'po':S.po=S.po===v?null:v;return render();
  case'xp':S.xp=(S.xp===v||(S.xp===undefined&&el.dataset.first==='1'))?'':v;return render();
  case'depth':S.depth=v;LS.set('gst-depth',v);return render();
