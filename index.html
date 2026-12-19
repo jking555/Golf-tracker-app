@@ -40,6 +40,9 @@
 .gg .gov{position:absolute;inset:7px 6px;border-radius:50%;background:radial-gradient(circle at 45% 38%,#9be3a4,#6cc47d 72%);box-shadow:inset 0 0 0 3px #a7e5b0;z-index:0}
 .gg::before,.gg .flg,.gg .cupd{z-index:1}.gg::after{z-index:2}
 .gp>.gg[aria-pressed=true]{background:#2c6b40;box-shadow:inset 0 0 0 2.5px var(--volt)}
+
+.pl-svg{width:100%;height:auto;display:block}.pl-svg path{stroke-width:1.4}
+.pl-t{font:700 12px var(--font);fill:#eef3ec}.pl-r{font:600 9.5px var(--font);fill:#b9d3c1}
 </style></head><body>
 <title>Golf shot tracker</title>
 <meta name="claude:search" content="A phone-first golf round logger and stats app with big tap buttons. Record tee shot, approach and green misses including short left or long right, chips, pitches, bunker shots, round weather, and every putt on a 5 by 5 grid around the hole. Reports offer a full or quick view: practice priorities, putting tendencies, club up or down advice by conditions, scoring by par, scrambling, sand saves, a handicap index chart and a coach report.">
@@ -1426,6 +1429,27 @@ function gridData(P){
  return out;
 }
 function lagStat(P){const a=P.filter(p=>p.first&&DG.lag.includes(p.d)&&(made(p)||p.gx!=null));const ins=a.filter(p=>made(p)||rng(p.gx,p.gy)<=2).length;return{a:a.length,ins}}
+function puttLines(d){
+ const st=S.pf.br==='S',U=20,HX=150,HY=112,SY=266;let seed=11;const rn=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ const cells=Object.entries(d.c).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return{x,y,v}});let L='',D='';
+ for(const c of cells)for(let i=0;i<c.v;i++){
+  const fx=HX+c.x*U+(rn()-.5)*(c.x?14:8),fy=HY-c.y*U+(rn()-.5)*(c.y?14:8),sx=HX+(rn()-.5)*16;
+  const col=c.x>0?'var(--amber)':c.x<0?'var(--sky)':'var(--ink)';
+  const c1x=st?sx+(fx-HX)*.4:sx+55+rn()*35,c2x=st?fx:fx+28+rn()*16;
+  L+=`<path d="M${sx.toFixed(1)} ${SY}C${c1x.toFixed(1)} ${(205-rn()*25).toFixed(1)} ${c2x.toFixed(1)} ${(fy+55).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}" stroke="${col}"/>`;
+  D+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="2.4"/>`}
+ const sd=st?['Left','Right']:['Low','High'],sv=st?[d.left,d.right]:[d.low,d.high];
+ const t=sv[0]+sv[1],pp=d.past+d.short;let a='',b='';
+ if(t>=4){if(sv[1]/t>=.6)a=st?'misses mostly right':'too much break';else if(sv[0]/t>=.6)a=st?'misses mostly left':'not enough break'}
+ if(pp>=4){if(d.short/pp>=.6)b='too often short of the hole';else if(d.past/pp>=.6)b='good pace, finishing past'}
+ const say=a||b?'Your pattern: '+[a,b].filter(Boolean).join(', ')+'.':'No strong pattern yet.';
+ const ring=(r,l)=>`<circle cx="${HX}" cy="${HY}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 4"/><text x="${HX+r*.71+3}" y="${HY-r*.71-2}" class="pl-r">${l}</text>`;
+ return`<svg class="pl-svg" viewBox="0 0 300 280" role="img" aria-label="Where ${d.n} missed putts finished: ${sd[1]} ${sv[1]}, ${sd[0]} ${sv[0]}, past ${d.past}, short ${d.short}."><rect width="300" height="280" rx="18" fill="#1f5a36"/>${ring(30,'1 ft')}${ring(50,'3 ft')}${ring(70,'6 ft')}
+ <g fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".38">${L}</g><g fill="#fff">${D}</g>
+ <ellipse cx="${HX}" cy="${HY}" rx="7" ry="4.5" fill="#08170f" stroke="#fff" stroke-width="1.2"/><line x1="${HX}" y1="${HY}" x2="${HX}" y2="${HY-30}" stroke="#fff" stroke-width="1.8"/><path d="M${HX} ${HY-30}l13 4.5-13 4.5z" fill="#ff5a4e"/><text x="${HX-10}" y="${HY+3}" class="pl-r" text-anchor="end">Hole</text>
+ <text x="${HX}" y="16" class="pl-t" text-anchor="middle">Past ${d.past}</text><text x="14" y="${HY+92}" class="pl-t">Short ${d.short}</text>
+ <text x="286" y="${HY+4}" class="pl-t" text-anchor="end" style="fill:${st?'#eef3ec':'#f0b13a'}">${sd[1]} ${sv[1]}</text><text x="14" y="${HY+4}" class="pl-t" style="fill:${st?'#eef3ec':'#9db8a8'}">${sd[0]} ${sv[0]}</text>
+ <text x="${HX}" y="${SY+8}" class="pl-r" text-anchor="middle">You putt from here ↑</text></svg>${ixSay(say)}`}
 function heatGrid(d){
  const st=S.pf.br==='S';const mx=Math.max(1,...Object.values(d.c));let h='';
  for(const y of [...POS].reverse())for(const x of POS){
@@ -1443,7 +1467,7 @@ function heatPanel(o){
  const d=gridData(o.P);const st=S.pf.br==='S';const lg=lagStat(pfilter(o.P));
  const side=st?duo('Left',d.left,'Right',d.right,'back','chev','var(--sky)','var(--amber)'):duo('Low',d.low,'High',d.high,'chevd','arr','var(--sky)','var(--amber)');
  const past=duo('Short',d.short,'Past',d.past,'chevd','arr','var(--sky)','var(--amber)');
- return{d,st,html:`<div class="panel">${d.n?heatGrid(d):`<div class="empty">${ic('target')}No misses yet</div>`}${d.n?side+past:''}${lg.a?`<div class="chips" style="align-items:center;gap:12px;margin-top:16px">${ring(lg.ins/lg.a,{s:56,w:4,t:pct(lg.ins,lg.a)})}<span class="chp">${ic('target')}15+ ft finished close ${lg.ins}/${lg.a}</span></div>`:''}${d.n?goodRead(d,st):''}</div>`}}
+ return{d,st,html:`<div class="panel">${d.n?puttLines(d):`<div class="empty">${ic('target')}No misses yet</div>`}${lg.a?`<div class="chips" style="align-items:center;gap:12px;margin-top:16px">${ring(lg.ins/lg.a,{s:56,w:4,t:pct(lg.ins,lg.a)})}<span class="chp">${ic('target')}15+ ft finished close ${lg.ins}/${lg.a}</span></div>`:''}${d.n?goodRead(d,st):''}</div>`}}
 function goodRead(d,st){
  const t=d.rh+d.rl,v=st?'':t>=4&&d.rh/t>=.65?'Over-reading: play less break':t>=4&&d.rl/t>=.65?'Under-reading: play more break':'';
  return`<div class="gr"><div class="gr-r">${ring((d.ex+d.vg)/d.n,{s:56,w:4,t:pct(d.ex+d.vg,d.n),c:'var(--acc)'})}<div><b>Good misses</b><span>${d.ex} putt${d.ex===1?'':'s'} missed by inches · ${d.vg} rolled just past the hole</span></div></div>
