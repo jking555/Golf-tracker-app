@@ -702,6 +702,19 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .pgk i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hm{grid-template-columns:repeat(9,minmax(0,1fr))}.hm div{min-height:0;aspect-ratio:1;border-radius:7px;font-size:.85rem}
 .hm .cp small{font-size:.45rem}
+.pmsw{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--fill);margin-left:auto}
+.pmsw button{min-height:36px;padding:0 14px;border-radius:17px;font:800 .78rem var(--font);color:var(--ink)}
+.pmsw button[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
+.pmrow{display:flex;justify-content:flex-end;margin:4px 0 8px}
+.pg5.qg{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pg5.qg .pq{font-size:.66rem;border-radius:10px}
+.pg5 .pq.q1{background:#97c459;color:#173404}.pg5 .pq.q2{background:#e24b4a;color:#fff}
+.qbar{display:flex;height:28px;border-radius:9px;overflow:hidden;margin-top:8px}
+.qbar span{display:grid;place-items:center;font:800 .7rem var(--font);color:#1a1a1a;white-space:nowrap;overflow:hidden}
+.qkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font:700 .72rem var(--font);color:var(--mut)}
+.qkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.qtip{margin:8px 0 0;font:700 .85rem/1.35 var(--font)}
+.qsub{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:600 .75rem var(--font);color:var(--mut)}
 .cfsheet{max-height:calc(100dvh - 190px);overflow:auto}
 .cfh{font:700 .8rem var(--font);color:var(--mut);margin:2px 4px 8px}
 .cfs{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 10px}
@@ -1140,7 +1153,7 @@ const acc=(key,icon,title,sum,body)=>{const on=!!(S.ac&&S.ac[key]);return`<secti
 function accGroup(o){const L=hcpList(),c=L[L.length-1];
  return acc('hcp','chart','Handicap',c?c.idx.toFixed(1):'',blkHcp)
  +acc('drop','duff','Dropped shots',fx(o.drT*o.f),()=>blkDrops(o)+blkDoubles(o))
- +acc('putt','cup','Putting',fx(o.putts*o.f),()=>blkGrid(o,true)+blkPutting(o))
+ +acc('putt','cup','Putting',fx(o.putts*o.f),()=>`<div class="pmrow">${pmSw()}</div>`+(PM()==='quick'?blkQuick(o):blkGrid(o,true)+blkPutting(o)))
  +acc('sg','chip','Short game',o.scrN?pct(o.scr,o.scrN):'',()=>blkAround(o))
  +acc('tee','tee','Tee and approach',pct(o.fw.F,o.fwN),()=>blkLong(o))
  +acc('map','target','Shot map','',()=>blkScene(o))
@@ -1236,9 +1249,47 @@ function secAround(h){
   <div class="lab">Sand</div><div class="tks g3">${tk(k+'sand','fluffy','fluffy','Fluffy',b.sand)}${tk(k+'sand','firm','compact','Firm',b.sand,'','Compacted')}${tk(k+'sand','wet','drop','Wet',b.sand,'','Wet or claggy')}</div>
   <div class="lab">Result</div><div class="tks g5">${[['close','target','Close','Close'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['stayed','stuck','Stuck','Stayed in'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,b.res,v==='stayed'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}</div>`}
 function secAdd(){return`<div class="addrow" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
+const PM=()=>S.settings.putt==='quick'?'quick':'pro';
+const pmSw=()=>`<div class="pmsw" role="group" aria-label="Putting detail"><button data-a="pmode" data-v="quick" aria-pressed="${PM()==='quick'}">Quick</button><button data-a="pmode" data-v="pro" aria-pressed="${PM()==='pro'}">Pro</button></div>`;
+const QM=c=>c?Math.sign(c)*(Math.abs(c)<=2?1:2):0;
+const QP=c=>c?Math.sign(c)*(Math.abs(c)===1?2:3):0;
+const qSide=(br,left)=>br==='LR'?(left?'high side':'low side'):br==='RL'?(left?'low side':'high side'):'';
+function qRead(p){if(p.holed)return'Holed';if(p.gx==null)return'';
+ const r=Math.max(Math.abs(QM(p.gx)),Math.abs(QM(p.gy)));
+ const pc={long:'long',short:'short',good:'good pace'}[p.pace],ln={high:'high side',low:'low side',on:'on line',left:'missed left',right:'missed right'}[p.line];
+ return(r===1?'Close':'Well missed')+' · '+[pc,ln].filter(Boolean).join(', ')}
+function qCard(p,i){const k=`putts.${i}.`;let g='';const sel=p.gx!=null&&!p.holed?[QM(p.gx),QM(p.gy)]:null;
+ for(const y of [2,1,0,-1,-2])for(const x of [-2,-1,0,1,2]){
+  if(!x&&!y){g+=`<button class="pq cup" data-a="pg" data-i="${i}" data-x="0" data-y="0" aria-pressed="${!!p.holed}" aria-label="Holed"></button>`;continue}
+  const r=Math.max(Math.abs(x),Math.abs(y)),where=[y>0?'long':y<0?'short':'',x<0?'left':x>0?'right':''].filter(Boolean).join(' ');
+  g+=`<button class="pq q${r}" data-a="pg" data-i="${i}" data-x="${QP(x)}" data-y="${QP(y)}" aria-pressed="${!!sel&&sel[0]===x&&sel[1]===y}" aria-label="${r===1?'Close':'Well missed'}, ${where}">${r===1?'Close':'Miss'}</button>`}
+ const sl=qSide(p.br,true),sr=qSide(p.br,false);
+ return`<div class="card"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
+  <div class="pgw"><div class="pga">${ic('arr')}Long</div><div class="pgx"><span class="pgv l">Left${sl?' · '+sl:''}</span><div class="pg5 qg">${g}</div><span class="pgv">Right${sr?' · '+sr:''}</span></div><div class="pga">${ic('arrdn')}Short</div><div class="pgk"><span><i style="background:#3b6d11"></i>Holed</span><span><i style="background:#97c459"></i>Close, inside 3 ft</span><span><i style="background:#e24b4a"></i>Well missed</span></div></div>
+  <div class="lab">Feet</div><div class="ruler" role="group" aria-label="Length in feet">${BANDS.map(([b,l])=>`<button data-a="set" data-k="${k}d" data-v="${b}" aria-pressed="${p.d===b}">${l}</button>`).join('')}</div>
+  <div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Uphill',p.sl)}${tk(k+'sl','flat','minus','Flat',p.sl)}${tk(k+'sl','down','arrdn','Downhill',p.sl)}</div>
+  <div class="lab">Break</div><div class="tks g3">${tk(k+'br','LR','bLR','',p.br,'o','Left to right')}${tk(k+'br','S','bS','',p.br,'o','Straight')}${tk(k+'br','RL','bRL','',p.br,'o','Right to left')}</div>
+  ${p.gx!=null||p.holed?`<span class="rd-out">${ic('target')}${esc(qRead(p))}</span>`:''}</div>`}
+function blkQuick(o){
+ const P=o.P,M=P.filter(p=>!made(p)),pct0=(a,b)=>b?Math.round(a/b*100):0;
+ const pa=M.filter(p=>p.pace),sh=pa.filter(p=>p.pace==='short').length,lo=pa.filter(p=>p.pace==='long').length,gd=pa.length-sh-lo;
+ const rd=M.filter(p=>p.line==='high'||p.line==='low'||(p.line==='on'&&(p.br==='LR'||p.br==='RL'))),lw=rd.filter(p=>p.line==='low').length,hi=rd.filter(p=>p.line==='high').length,on=rd.length-lw-hi;
+ const res=P.map(p=>made(p)?'h':(()=>{const g=gxy(p);return g?(rng(g[0],g[1])<=2?'c':'w'):null})()).filter(Boolean);
+ const nh=res.filter(x=>x==='h').length,nc=res.filter(x=>x==='c').length,nw=res.filter(x=>x==='w').length;
+ const bar=(parts,n)=>`<div class="qbar">${parts.filter(x=>x[1]).map(([l,v,c])=>`<span style="width:${v/n*100}%;background:${c}">${v/n>=.18?`${l} ${pct0(v,n)}%`:''}</span>`).join('')}</div><div class="qkey">${parts.map(([l,v,c])=>`<span><i style="background:${c}"></i>${l} ${pct0(v,n)}%</span>`).join('')}</div>`;
+ const R='#e24b4a',G='#97c459',Y='#fac775';
+ const tipP=!pa.length?'':sh>lo&&sh/pa.length>=.4?'You leave most misses short. Get it past the hole.':lo>sh&&lo/pa.length>=.4?'You run most misses long. Soften the pace.':'Your pace is well balanced.';
+ const tipR=!rd.length?'':lw>hi&&lw/rd.length>=.4?'You under-read the break and miss on the low side. Play more borrow.':hi>lw&&hi/rd.length>=.4?'You over-read the break and miss on the high side. Play less borrow.':'Your read is well balanced.';
+ const sub=(a,f)=>{const n=a.length;return n?pct0(a.filter(f).length,n)+'%':'–'};
+ const up=pa.filter(p=>p.sl==='up'),dn=pa.filter(p=>p.sl==='down'),lr=rd.filter(p=>p.br==='LR'),rl=rd.filter(p=>p.br==='RL');
+ if(!P.length)return`${secH('cup','Your tendencies')}<div class="empty">${ic('cup')}Log some putts to see your tendencies.</div>`;
+ return`${secH('cup','Your tendencies')}
+ <div class="panel"><span class="lbl">Pace of misses</span>${pa.length?bar([['Short',sh,R],['Good',gd,G],['Long',lo,Y]],pa.length)+`<p class="qtip">${tipP}</p><div class="qsub"><span>Uphill: ${sub(up,p=>p.pace==='short')} short</span><span>Downhill: ${sub(dn,p=>p.pace==='long')} long</span></div>`:'<p class="qtip">No misses with pace yet.</p>'}</div>
+ <div class="panel" style="margin-top:10px"><span class="lbl">Read of misses</span>${rd.length?bar([['Low side',lw,R],['On line',on,G],['High side',hi,Y]],rd.length)+`<p class="qtip">${tipR}</p><div class="qsub"><span>Left to right: ${sub(lr,p=>p.line==='low')} low side</span><span>Right to left: ${sub(rl,p=>p.line==='low')} low side</span></div>`:'<p class="qtip">Add the break on putts you miss to see your read.</p>'}</div>
+ <div class="panel" style="margin-top:10px"><span class="lbl">Results</span>${res.length?bar([['Holed',nh,'#3b6d11'],['Close',nc,G],['Well missed',nw,R]],res.length):'<p class="qtip">No results yet.</p>'}</div>`}
 function secPutts(h){
- return`<div class="sec"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span></div>
- ${h.putts.map((p,i)=>{const k=`putts.${i}.`;let g='';
+ return`<div class="sec"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span>${pmSw()}</div>
+ ${h.putts.map((p,i)=>{if(PM()==='quick')return qCard(p,i);const k=`putts.${i}.`;let g='';
   for(const y of [...POS].reverse())for(const x of POS){
    if(!x&&!y){g+=`<button class="pq cup" data-a="pg" data-i="${i}" data-x="0" data-y="0" aria-pressed="${!!p.holed}" aria-label="Holed"></button>`;continue}
    const r=rng(x,y),lab=(!x||!y)?RNAME[r].replace(' ','<br>'):'';
@@ -1564,6 +1615,7 @@ function act(el){
  case'wx':return wxAuto(true);
  case'wxr':return wxRound();
  case'csheet':S.sheet=!S.sheet;return render();
+ case'pmode':S.settings.putt=v;saveSettings();return render();
  case'cfx':S.cf=null;return render();
  case'cfy':{const w=S.cf;if(h.score==null&&logged(h))h.score=logged(h);h.cfk=cfSig(h);persist(r);S.cf=null;S.cfgo=true;return act({dataset:{a:w}})}
  case'cfs':{const b=h.score!=null?h.score:(logged(h)||h.par);h.score=h.score==null&&!logged(h)?h.par:Math.max(1,b+ +v);h.manual=holedOut(h);break}
