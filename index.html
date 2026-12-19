@@ -1443,13 +1443,13 @@ function puttLines(d){
  if(t>=4){if(sv[1]/t>=.6)a=st?'misses mostly right':'too much break';else if(sv[0]/t>=.6)a=st?'misses mostly left':'not enough break'}
  if(pp>=4){if(d.short/pp>=.6)b='too often short of the hole';else if(d.past/pp>=.6)b='good pace, finishing past'}
  const say=a||b?'Your pattern: '+[a,b].filter(Boolean).join(', ')+'.':'No strong pattern yet.';
- const ring=(r,l)=>`<circle cx="${HX}" cy="${HY}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-dasharray="3 4"/><text x="${HX+r*.71+3}" y="${HY-r*.71-2}" class="pl-r">${l}</text>`;
- return`<svg class="pl-svg" viewBox="0 0 300 280" role="img" aria-label="Where ${d.n} missed putts finished: ${sd[1]} ${sv[1]}, ${sd[0]} ${sv[0]}, past ${d.past}, short ${d.short}."><rect width="300" height="280" rx="18" fill="#1f5a36"/>${ring(30,'1 ft')}${ring(50,'3 ft')}${ring(70,'6 ft')}
+ const ring=(r,f,c)=>`<rect x="${HX-r}" y="${HY-r}" width="${2*r}" height="${2*r}" rx="${r*.35}" fill="${f}" stroke="${c}" stroke-width="1.5"/>`;
+ return`<svg class="pl-svg" viewBox="0 0 300 280" role="img" aria-label="Where ${d.n} missed putts finished: ${sd[1]} ${sv[1]}, ${sd[0]} ${sv[0]}, past ${d.past}, short ${d.short}."><rect width="300" height="280" rx="18" fill="#1f5a36"/>${ring(90,'#6e4a3a','#e24b4a')}${ring(70,'#7d6a2f','#ef9f27')}${ring(50,'#7f8250','#fac775')}${ring(30,'#4f8a45','#97c459')}
  <g fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".38">${L}</g><g fill="#fff">${D}</g>
- <ellipse cx="${HX}" cy="${HY}" rx="7" ry="4.5" fill="#08170f" stroke="#fff" stroke-width="1.2"/><line x1="${HX}" y1="${HY}" x2="${HX}" y2="${HY-30}" stroke="#fff" stroke-width="1.8"/><path d="M${HX} ${HY-30}l13 4.5-13 4.5z" fill="#ff5a4e"/><text x="${HX-10}" y="${HY+3}" class="pl-r" text-anchor="end">Hole</text>
+ <ellipse cx="${HX}" cy="${HY}" rx="7" ry="4.5" fill="#08170f" stroke="#fff" stroke-width="1.2"/><line x1="${HX}" y1="${HY}" x2="${HX}" y2="${HY-30}" stroke="#fff" stroke-width="1.8"/><path d="M${HX} ${HY-30}l13 4.5-13 4.5z" fill="#ff5a4e"/>
  <text x="${HX}" y="16" class="pl-t" text-anchor="middle">Past ${d.past}</text><text x="14" y="${HY+92}" class="pl-t">Short ${d.short}</text>
  <text x="286" y="${HY+4}" class="pl-t" text-anchor="end" style="fill:${st?'#eef3ec':'#f0b13a'}">${sd[1]} ${sv[1]}</text><text x="14" y="${HY+4}" class="pl-t" style="fill:${st?'#eef3ec':'#9db8a8'}">${sd[0]} ${sv[0]}</text>
- <text x="${HX}" y="${SY+8}" class="pl-r" text-anchor="middle">You putt from here ↑</text></svg>${ixSay(say)}`}
+ <text x="${HX}" y="${SY+8}" class="pl-r" text-anchor="middle">You putt from here ↑</text></svg><div class="pgk" style="margin-top:8px"><span><i style="background:#97c459"></i>Inches</span><span><i style="background:#fac775"></i>1–3 ft</span><span><i style="background:#ef9f27"></i>3–6 ft</span><span><i style="background:#e24b4a"></i>6 ft+</span></div>${ixSay(say)}`}
 function heatGrid(d){
  const st=S.pf.br==='S';const mx=Math.max(1,...Object.values(d.c));let h='';
  for(const y of [...POS].reverse())for(const x of POS){
