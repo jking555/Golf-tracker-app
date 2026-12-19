@@ -715,6 +715,15 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .qkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .qtip{margin:8px 0 0;font:700 .85rem/1.35 var(--font)}
 .qsub{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font:600 .75rem var(--font);color:var(--mut)}
+.rd-strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 2px;justify-items:center}
+.rd-strip .sh{--z:26px;font:800 .8rem/1 var(--fontd);color:var(--ink);background:none;box-shadow:none;border-radius:2px}
+.rd-strip .k-p{background:none}
+.rd-strip .k-u{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cu)}
+.rd-strip .k-e{border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--cu),inset 0 0 0 3.5px var(--card),inset 0 0 0 5px var(--cu)}
+.rd-strip .k-b{background:none;box-shadow:inset 0 0 0 1.5px var(--cd)}
+.rd-strip .k-d{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--cd),inset 0 0 0 3.5px var(--card),inset 0 0 0 5px var(--cd)}
+.rd-strip .k-n{border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.tcv{font:800 .72rem/1 var(--font);margin-left:-2px;align-self:center}
 .cfsheet{max-height:calc(100dvh - 190px);overflow:auto}
 .cfh{font:700 .8rem var(--font);color:var(--mut);margin:2px 4px 8px}
 .cfs{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 10px}
@@ -1103,8 +1112,8 @@ const shortSync=t=>/^Saved|^Saving/.test(t)?(/^Saving/.test(t)?'Saving':'Saved')
 
 /* ---------- small renderers ---------- */
 const rowSh=(h,i,r)=>shp(h.score,h.par);
-const condIcons=r=>CD.map(([k,l,vals])=>r[k]?cic(k,r[k]):'').join('');
-function condText(r){return[`${r.speed} greens`,`${r.ground} ground`,r.wind,r.temp].filter(Boolean).map(esc).join(', ')}
+const condIcons=r=>CD.map(([k,l,vals])=>r[k]?cic(k,r[k])+(k==='temp'&&r.tc!=null?`<b class="tcv">${r.tc}°</b>`:''):'').join('');
+function condText(r){return[`${r.speed} greens`,`${r.ground} ground`,r.wind,r.tc!=null?`${r.temp} ${r.tc}°`:r.temp].filter(Boolean).map(esc).join(', ')}
 function backupBlock(){
  if(!S.owner)return'';const last=LS.get('gst-lastbackup');const n=rounds().length;
  return`<section class="gut"><div class="wrap">${secH('dl','Backup',tip('bk'))}${tipBox('bk','Rounds live on this device only. Export before you switch phones. Import never deletes.')}
@@ -1297,8 +1306,7 @@ function secPutts(h){
   return`<div class="card"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
   <div class="pgw"><div class="pga">${ic('arr')}Long</div><div class="pgx"><span class="pgv l">Left</span><div class="pg5">${g}</div><span class="pgv">Right</span></div><div class="pga">${ic('arrdn')}Short</div><div class="pgk"><span><i style="background:#97c459"></i>Inches</span><span><i style="background:#fac775"></i>1–3 ft</span><span><i style="background:#ef9f27"></i>3–6 ft</span><span><i style="background:#e24b4a"></i>6 ft+ poor</span></div></div>
   <div class="lab">Feet</div><div class="ruler" role="group" aria-label="Length in feet">${BANDS.map(([b,l])=>`<button data-a="set" data-k="${k}d" data-v="${b}" aria-pressed="${p.d===b}">${l}</button>`).join('')}</div>
-  ${S.po===S.hi+':'+i||p.sl||p.br?'':`<button class="more" data-a="po" data-v="${S.hi}:${i}" aria-label="Add slope and break">${ic('plus')}Slope and break</button>`}
-  ${S.po===S.hi+':'+i||p.sl||p.br?`<div class="sb">  <div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Uphill',p.sl)}${tk(k+'sl','flat','minus','Flat',p.sl)}${tk(k+'sl','down','arrdn','Downhill',p.sl)}</div>  <div class="lab">Break</div><div class="tks g3">${tk(k+'br','LR','bLR','',p.br,'o','Left to right')}${tk(k+'br','S','bS','',p.br,'o','Straight')}${tk(k+'br','RL','bRL','',p.br,'o','Right to left')}</div></div>`:''}
+  <div class="sb">  <div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Uphill',p.sl)}${tk(k+'sl','flat','minus','Flat',p.sl)}${tk(k+'sl','down','arrdn','Downhill',p.sl)}</div>  <div class="lab">Break</div><div class="tks g3">${tk(k+'br','LR','bLR','',p.br,'o','Left to right')}${tk(k+'br','S','bS','',p.br,'o','Straight')}${tk(k+'br','RL','bRL','',p.br,'o','Right to left')}</div></div>
   ${p.gx!=null||p.holed?`<span class="rd-out">${ic('target')}${esc(readout(p))}</span>`:''}</div>`}).join('')}
  <div class="adds"><button class="tk add" data-a="add" data-v="putt" aria-label="Add putt">${ic('plus')}<span>Putt</span></button></div></div>`}
 
@@ -1685,7 +1693,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='startf')return;e.preven
  const sel=k=>document.querySelector(`[data-k="${k}"][aria-pressed=true]`)?.dataset.v;const home=sel('f-where')!=='away';
  const name=home?HOME.name:($('#f-course').value.trim()||'My course');
  const nv=sel('f-n')||'18',n=nv==='18'?18:9,off=nv==='back'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
- const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
+ const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
  S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);
 });
 let noteT;
@@ -1707,7 +1715,7 @@ function wxApply(w){for(const k of ['speed','ground','wind','temp']){const e=doc
 function wxClass(j){const c=j.current||{},mph=c.wind_speed_10m,t=c.temperature_2m;const H=j.hourly||{};let rain=c.precipitation||0;(H.time||[]).forEach((x,i)=>{if(x<=c.time)rain+=H.precipitation[i]||0});
  const wind=mph<8?'calm':mph<17?'breezy':'windy',temp=t<9?'cold':t<19?'mild':'warm',ground=rain<.5?'dry':rain<4?'damp':'wet';
  const speed=ground==='wet'?'slow':ground==='dry'&&t>=9?'fast':'normal';
- return{w:{wind,temp,ground,speed},txt:Math.round(t)+'° '+Math.round(mph)+' mph'}}
+ return{w:{wind,temp,ground,speed,tc:Math.round(t)},txt:Math.round(t)+'° '+Math.round(mph)+' mph'}}
 function wxPos(){return new Promise((ok,no)=>{const l=LS.get('gst-loc');if(l)return ok(l);if(!navigator.geolocation)return no(new Error('none'));navigator.geolocation.getCurrentPosition(p=>{const o={la:+p.coords.latitude.toFixed(2),lo:+p.coords.longitude.toFixed(2)};LS.set('gst-loc',o);ok(o)},no,{timeout:9000,maximumAge:3600000})})}
 async function wxGet(force){
  const c=LS.get('gst-wx');if(c&&Date.now()-c.t<WXK&&!force)return{w:c.w,txt:c.txt};
@@ -1725,8 +1733,9 @@ async function wxAuto(force){
  try{const x=await wxGet(force);wxApply(x.w);condSum();wxSet('ok',x.txt)}
  catch(e){localStorage.removeItem('gst-loc');wxSet('err',wxErr(e))}
  wxBusy=false}
+function wxTc(temp){const c=LS.get('gst-wx');if(!c||Date.now()-c.t>=WXK||!c.w||c.w.temp!==temp)return null;const v=c.w.tc!=null?c.w.tc:parseInt(c.txt,10);return Number.isFinite(v)?v:null}
 async function wxRound(){const r=curRound();if(!r)return;wxSet('busy','Weather');
- try{const x=await wxGet(true);for(const k of['speed','ground','wind','temp'])if(x.w[k])r[k]=x.w[k];persist(r);S.wx={st:'ok',txt:x.txt};render()}
+ try{const x=await wxGet(true);for(const k of['speed','ground','wind','temp'])if(x.w[k])r[k]=x.w[k];if(x.w.tc!=null)r.tc=x.w.tc;persist(r);S.wx={st:'ok',txt:x.txt};render()}
  catch(e){localStorage.removeItem('gst-loc');wxSet('err',wxErr(e))}}
 function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span></span>${undo?'<button data-a="undo">Undo</button>':''}`;t.firstChild.textContent=msg;t.hidden=false;clearTimeout(tT);tT=setTimeout(hideToast,undo?6000:4500)}
 function hideToast(){$('#toast').hidden=true}
