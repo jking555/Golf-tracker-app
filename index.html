@@ -724,6 +724,9 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .rd-strip .k-d{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--cd),inset 0 0 0 3.5px var(--card),inset 0 0 0 5px var(--cd)}
 .rd-strip .k-n{border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
 .tcv{font:800 .72rem/1 var(--font);margin-left:-2px;align-self:center}
+.tk .tksm{display:block;margin-top:3px;font:700 .56rem/1 var(--font);opacity:.75;letter-spacing:0}
+.dna{display:block;width:100%;max-width:420px;margin:4px auto 6px;overflow:visible}
+.dna .dt{font:700 11px var(--font);fill:var(--ink)}.dna .ds{font:600 10px var(--font);fill:var(--mut)}.dna .dn{font:800 22px var(--fontd);fill:var(--ink)}
 .cfsheet{max-height:calc(100dvh - 190px);overflow:auto}
 .cfh{font:700 .8rem var(--font);color:var(--mut);margin:2px 4px 8px}
 .cfs{display:flex;align-items:center;justify-content:center;gap:22px;margin:4px 0 10px}
@@ -780,7 +783,7 @@ const CLUBS=[['D','Driver'],['3W','3-wood'],['UW','Utility wood'],['H','Hybrid']
 const CATS=[['tee','Tee','#1f7a4d'],['app','Approach','#6fae83'],['ch','Chipping','#b9a77a'],['pi','Pitching','#9a7b4f'],['bk','Bunkers','#8b8f7a'],['putt','Putting','#3a5a4a'],['pen','Penalties','#cc3025']];
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c]));
 const SGRES=[['close','Close (inside 6 ft)'],['green','On green'],['missed','Missed green'],['duff','Duffed'],['thin','Thinned']];
-const BKRES=[['close','Close'],['green','On green'],['missed','Missed green'],['stayed','Stayed in'],['thin','Thinned']];
+const BKRES=[['close','Close (inside 6 ft)'],['green','On green'],['missed','Missed green'],['stayed','Stayed in'],['thin','Thinned']];
 const S={tip:null,hp:null,view:'play',map:{},courses:LS.get('gst-courses')||{},settings:LS.get('gst-settings')||{},cur:LS.get('gst-cur'),hi:LS.get('gst-hi')||0,hcp:LS.get('gst-hcp')||{},period:'all',depth:LS.get('gst-depth')||'full',where:'all',pf:{br:'all',sp:'all',dg:'all'},demo:false,owner:true,db:null,mode:'connecting',dict:null,listening:false,vbase:'',undo:null,confirm:null,condOpen:false,dl:null};
 S.map=LS.get('gst-drafts')||{};for(const r of Object.values(S.map))migrate(r);
 
@@ -1224,6 +1227,16 @@ function cfHtml(r,h){
  ${L.length?`<ol class="cfl">${L.map(([a,b],i)=>`<li><span>${i+1} · ${a}</span><em>${esc(b)}</em></li>`).join('')}</ol>`:'<p class="cfe">No shots logged on this hole.</p>'}
  ${W.map(w=>`<p class="cfw" role="alert">${ic('bolt')}<span>${w}</span></p>`).join('')}
  <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm · ${last?'finish':'hole '+(num+1)}</button></div></div></div>`}
+function autoScr(h,k,nv){
+ if(k==='tee.res'||/^lay\.\d+\.res$/.test(k))return'#s-app';
+ if(k==='app.res')return nv==='G'?'#s-putt':nv==='GB'?'#s-sg':'#s-add';
+ if(/^(sg|bk)\.\d+\.res$/.test(k))return nv==='green'||nv==='close'?'#s-putt':'#s-add';
+ return null}
+function doScr(t){
+ if(t==='bottom')return window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+ const e=document.querySelector('main '+t)||document.querySelector(t);if(!e)return;
+ const top=document.querySelector('.top'),off=(top&&getComputedStyle(top).position!=='static'?top.offsetHeight:0)+12;
+ window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-off),behavior:'smooth'})}
 function secTee(h){const t=h.tee;
  const Z=[['TL','Trees left','tree',''],['L','Left','arr','rl'],['F','Fairway','arr',''],['R','Right','arr','rr'],['TR','Trees right','tree','']];
  return`<div class="sec"><div class="sech"><span class="ico">${ic('tee')}</span><h3>Tee</h3></div>
@@ -1241,23 +1254,23 @@ function secLay(h){const L=h.lay||[];
   <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}</div>`}
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
- return`<div class="sec"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
+ return`<div class="sec" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
  <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${k==='50'?'50°':k}</button>`).join('')}</div>
  <div class="gp">${GPSVG}${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><i class="flg"></i><i class="cupd"></i></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
  <div class="row">${tk('app.res','GB','bunker','Bunker',a.res,'','Greenside bunker')}${tk('app.res','P','stake','Penalty',a.res,'bad')}${tgl('app.mis','bolt','Mishit',a.mis,'bad','Mishit: fat, thin or top')}</div></div>`}
 function secAround(h){
  if(!h.sg.length&&!h.bk.length)return'';
- return`<div class="sec"><div class="sech"><span class="ico">${ic('chip')}</span><h3>Short game</h3></div>
+ return`<div class="sec" id="s-sg"><div class="sech"><span class="ico">${ic('chip')}</span><h3>Short game</h3></div>
  ${h.sg.map((s,i)=>{const k=`sg.${i}.`;return`<div class="card"><div class="ch"><b>${ic(s.kind==='pitch'?'pitch':'chip')}${s.kind==='pitch'?'Pitch':'Chip'}</b><button class="ib" data-a="del" data-k="sg" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
   <div class="tks g3" style="grid-template-columns:repeat(2,1fr)">${tk(k+'kind','chip','chip','Chip',s.kind)}${tk(k+'kind','pitch','pitch','Pitch',s.kind)}</div>
   <div class="lab">Lie</div><div class="tks g3">${tk(k+'lie','fw','fairway','Fringe',s.lie)}${tk(k+'lie','rough','rough','Rough',s.lie)}${tk(k+'lie','tight','tight','Tight',s.lie,'','Tight or bare')}</div>
   <div class="lab">Ground</div><div class="tks g3" style="grid-template-columns:repeat(2,1fr)">${tk(k+'ground','firm','firm','Firm',s.ground)}${tk(k+'ground','soft','soft','Soft',s.ground)}</div>
-  <div class="lab">Result</div><div class="tks g5">${[['close','target','Close','Close, inside 6 ft'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['duff','duff','Duff','Duffed'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,s.res,v==='duff'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}
+  <div class="lab">Result</div><div class="tks g5">${[['close','target','Close<small class="tksm">inside 6 ft</small>','Close, inside 6 ft'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['duff','duff','Duff','Duffed'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,s.res,v==='duff'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}
  ${h.bk.map((b,i)=>{const k=`bk.${i}.`;return`<div class="card"><div class="ch"><b>${ic('bunker')}Bunker</b><button class="ib" data-a="del" data-k="bk" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
   <div class="lab">Lie</div><div class="tks g3">${tk(k+'slope','up','up','Up',b.slope,'','Uphill')}${tk(k+'slope','flat','flat','Flat',b.slope)}${tk(k+'slope','down','down','Down',b.slope,'','Downhill')}</div>
   <div class="lab">Sand</div><div class="tks g3">${tk(k+'sand','fluffy','fluffy','Fluffy',b.sand)}${tk(k+'sand','firm','compact','Firm',b.sand,'','Compacted')}${tk(k+'sand','wet','drop','Wet',b.sand,'','Wet or claggy')}</div>
-  <div class="lab">Result</div><div class="tks g5">${[['close','target','Close','Close'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['stayed','stuck','Stuck','Stayed in'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,b.res,v==='stayed'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}</div>`}
-function secAdd(){return`<div class="addrow" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
+  <div class="lab">Result</div><div class="tks g5">${[['close','target','Close<small class="tksm">inside 6 ft</small>','Close, inside 6 ft'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['stayed','stuck','Stuck','Stayed in'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,b.res,v==='stayed'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}</div>`}
+function secAdd(){return`<div class="addrow" id="s-add" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
 const PM=()=>S.settings.putt==='quick'?'quick':'pro';
 const pmSw=()=>`<div class="pmsw" role="group" aria-label="Putting detail"><button data-a="pmode" data-v="quick" aria-pressed="${PM()==='quick'}">Quick</button><button data-a="pmode" data-v="pro" aria-pressed="${PM()==='pro'}">Pro</button></div>`;
 const QM=c=>c?Math.sign(c)*(Math.abs(c)<=2?1:2):0;
@@ -1273,7 +1286,7 @@ function qCard(p,i){const k=`putts.${i}.`;let g='';const sel=p.gx!=null&&!p.hole
   const r=Math.max(Math.abs(x),Math.abs(y)),where=[y>0?'long':y<0?'short':'',x<0?'left':x>0?'right':''].filter(Boolean).join(' ');
   g+=`<button class="pq q${r}" data-a="pg" data-i="${i}" data-x="${QP(x)}" data-y="${QP(y)}" aria-pressed="${!!sel&&sel[0]===x&&sel[1]===y}" aria-label="${r===1?'Close':'Well missed'}, ${where}">${r===1?'Close':'Miss'}</button>`}
  const sl=qSide(p.br,true),sr=qSide(p.br,false);
- return`<div class="card"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
+ return`<div class="card" id="pc-${i}"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
   <div class="pgw"><div class="pga">${ic('arr')}Long</div><div class="pgx"><span class="pgv l">Left${sl?' · '+sl:''}</span><div class="pg5 qg">${g}</div><span class="pgv">Right${sr?' · '+sr:''}</span></div><div class="pga">${ic('arrdn')}Short</div><div class="pgk"><span><i style="background:#3b6d11"></i>Holed</span><span><i style="background:#97c459"></i>Close, inside 3 ft</span><span><i style="background:#e24b4a"></i>Well missed</span></div></div>
   <div class="lab">Feet</div><div class="ruler" role="group" aria-label="Length in feet">${BANDS.map(([b,l])=>`<button data-a="set" data-k="${k}d" data-v="${b}" aria-pressed="${p.d===b}">${l}</button>`).join('')}</div>
   <div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Uphill',p.sl)}${tk(k+'sl','flat','minus','Flat',p.sl)}${tk(k+'sl','down','arrdn','Downhill',p.sl)}</div>
@@ -1297,13 +1310,13 @@ function blkQuick(o){
  <div class="panel" style="margin-top:10px"><span class="lbl">Read of misses</span>${rd.length?bar([['Low side',lw,R],['On line',on,G],['High side',hi,Y]],rd.length)+`<p class="qtip">${tipR}</p><div class="qsub"><span>Left to right: ${sub(lr,p=>p.line==='low')} low side</span><span>Right to left: ${sub(rl,p=>p.line==='low')} low side</span></div>`:'<p class="qtip">Add the break on putts you miss to see your read.</p>'}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Results</span>${res.length?bar([['Holed',nh,'#3b6d11'],['Close',nc,G],['Well missed',nw,R]],res.length):'<p class="qtip">No results yet.</p>'}</div>`}
 function secPutts(h){
- return`<div class="sec"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span>${pmSw()}</div>
+ return`<div class="sec" id="s-putt"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span>${pmSw()}</div>
  ${h.putts.map((p,i)=>{if(PM()==='quick')return qCard(p,i);const k=`putts.${i}.`;let g='';
   for(const y of [...POS].reverse())for(const x of POS){
    if(!x&&!y){g+=`<button class="pq cup" data-a="pg" data-i="${i}" data-x="0" data-y="0" aria-pressed="${!!p.holed}" aria-label="Holed"></button>`;continue}
    const r=rng(x,y),lab=(!x||!y)?RNAME[r].replace(' ','<br>'):'';
    g+=`<button class="pq r${r}${!x&&y===2?' gp':''}" data-a="pg" data-i="${i}" data-x="${x}" data-y="${y}" aria-pressed="${!p.holed&&p.gx===x&&p.gy===y}" aria-label="${cellLab(x,y)}">${lab}</button>`}
-  return`<div class="card"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
+  return`<div class="card" id="pc-${i}"><div class="ch"><b>${ic('cup')}Putt ${i+1}</b>${p.holed?`<span class="tag">${ic('check')}Holed</span>`:''}<button class="ib" data-a="del" data-k="putts" data-v="${i}" aria-label="Remove this putt">${ic('x')}</button></div>
   <div class="pgw"><div class="pga">${ic('arr')}Long</div><div class="pgx"><span class="pgv l">Left</span><div class="pg5">${g}</div><span class="pgv">Right</span></div><div class="pga">${ic('arrdn')}Short</div><div class="pgk"><span><i style="background:#97c459"></i>Inches</span><span><i style="background:#fac775"></i>1–3 ft</span><span><i style="background:#ef9f27"></i>3–6 ft</span><span><i style="background:#e24b4a"></i>6 ft+ poor</span></div></div>
   <div class="lab">Feet</div><div class="ruler" role="group" aria-label="Length in feet">${BANDS.map(([b,l])=>`<button data-a="set" data-k="${k}d" data-v="${b}" aria-pressed="${p.d===b}">${l}</button>`).join('')}</div>
   <div class="sb">  <div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Uphill',p.sl)}${tk(k+'sl','flat','minus','Flat',p.sl)}${tk(k+'sl','down','arrdn','Downhill',p.sl)}</div>  <div class="lab">Break</div><div class="tks g3">${tk(k+'br','LR','bLR','',p.br,'o','Left to right')}${tk(k+'br','S','bS','',p.br,'o','Straight')}${tk(k+'br','RL','bRL','',p.br,'o','Right to left')}</div></div>
@@ -1417,6 +1430,23 @@ function blkPutting(o){
  ${split('Uphill',sp(paceM.filter(p=>p.sl==='up')))}${split('Flat',sp(paceM.filter(p=>p.sl==='flat')))}${split('Downhill',sp(paceM.filter(p=>p.sl==='down')))}
  ${['slow','normal','fast'].map(s=>split(cap(s),sp(paceM.filter(p=>p.speed===s)))).join('')}
  ${paceM.length?'':`<div class="empty">${ic('target')}No data</div>`}</div></div>`}
+function donutA(a,word){
+ const r=a.filter(x=>x.res);if(!r.length)return'';const n=r.length;
+ const MX=[['missed','Missed green','#a32d2d'],['duff','Duffed','#791f1f'],['thin','Thinned','#d85a30'],['stayed','Stayed in bunker','#633806']];
+ const sl=[...FINC.filter(([k])=>k!=='x').map(([k,c,t])=>[t,r.filter(x=>x.fin===k).length,c]),...MX.map(([k,t,c])=>[t,r.filter(x=>x.fin==='x'&&x.res===k).length,c]),['Distance not logged',r.filter(x=>x.fin==null).length,'#b3b3b3']].filter(x=>x[1]);
+ const cx=150,cy=96,R=52,W=22,gap=sl.length>1?.04:0,pt=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)];
+ let a0=-Math.PI/2,paths='';const L=[];
+ for(const [t,v,c] of sl){const sp=2*Math.PI*v/n,a1=a0+sp;
+  if(sl.length===1)paths+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c}" stroke-width="${W}"/>`;
+  else{const [x0,y0]=pt(R,a0+gap/2),[x1,y1]=pt(R,a1-gap/2);paths+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${sp-gap>Math.PI?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${W}"/>`}
+  const m=a0+sp/2,[ex,ey]=pt(R+W/2+2,m);L.push({t,v,m,ex,ey,right:Math.cos(m)>=0,y:pt(R+30,m)[1]});a0=a1}
+ for(const side of [true,false]){const g=L.filter(l=>l.right===side).sort((p,q)=>p.y-q.y);
+  for(let i=1;i<g.length;i++)if(g[i].y<g[i-1].y+28)g[i].y=g[i-1].y+28;
+  const over=g.length?g[g.length-1].y-178:0;if(over>0)for(const l of g)l.y-=over;
+  for(let i=g.length-2;i>=0;i--)if(g[i].y>g[i+1].y-28)g[i].y=g[i+1].y-28;}
+ const lab=L.map(l=>{const bx=cx+(l.right?1:-1)*(R+W/2+24),tx=bx+(l.right?6:-6),an=l.right?'start':'end';
+  return`<path d="M${l.ex.toFixed(1)} ${l.ey.toFixed(1)}L${bx.toFixed(1)} ${l.y.toFixed(1)}L${(bx+(l.right?4:-4)).toFixed(1)} ${l.y.toFixed(1)}" fill="none" stroke="var(--line)" stroke-width="1.2"/><text x="${tx.toFixed(1)}" y="${(l.y-6).toFixed(1)}" text-anchor="${an}" class="dt">${esc(l.t)}</text><text x="${tx.toFixed(1)}" y="${(l.y+8).toFixed(1)}" text-anchor="${an}" class="ds">${Math.round(l.v/n*100)}% · ${l.v}</text>`}).join('');
+ return`<svg class="dna" viewBox="0 0 300 192" role="img" aria-label="${n} ${word}: ${sl.map(([t,v])=>t+' '+v).join(', ')}">${paths}${lab}<text x="${cx}" y="${cy-4}" text-anchor="middle" class="dn">${n}</text><text x="${cx}" y="${cy+14}" text-anchor="middle" class="ds">${word}</text></svg>`}
 function blkAround(o){
  const frow=(l,a)=>{const r=a.filter(x=>x.res);if(!r.length)return'';const n=r.length,cnt=k=>r.filter(x=>x.fin===k).length,unk=r.filter(x=>x.fin==null).length,good=cnt('h')+cnt('g'),bad=cnt('r')+cnt('x');
   return`<div class="ar"><b>${l}</b><span class="n">${n}</span><div class="two" role="img" aria-label="${l}: ${FINC.map(([k,,t])=>cnt(k)?t+' '+cnt(k):'').filter(Boolean).join(', ')}${unk?', '+unk+' no putt length':''}">${FINC.map(([k,c])=>cnt(k)?`<u style="width:${cnt(k)/n*100}%;background:${c}"></u>`:'').join('')}</div><div class="v"><span style="color:var(--acc)">${ic('target')}${pct(good,n)} inside 3 ft</span><span style="color:var(--flag)">${pct(bad,n)} 10 ft+ or missed</span></div></div>`};
@@ -1424,14 +1454,14 @@ function blkAround(o){
  const row=(l,a,badK)=>{const r=a.filter(x=>x.res);if(!r.length)return'';const b=r.filter(x=>badK.includes(x.res)).length,c=r.filter(x=>x.res==='close').length;
   return`<div class="ar"><b>${l}</b><span class="n">${r.length}</span><div class="two" role="img" aria-label="${l}: ${pct(c,r.length)} close, ${pct(b,r.length)} poor"><u style="width:${c/r.length*100}%;background:var(--acc)"></u><u style="width:${b/r.length*100}%;background:var(--flag);margin-left:auto"></u></div><div class="v"><span style="color:var(--acc)">${ic('target')}${pct(c,r.length)}</span><span style="color:var(--flag)">${pct(b,r.length)}${ic('bolt')}</span></div></div>`};
  const SG=o.SG,BK=o.BK;
- const sgRows=(A,all)=>[[all,A],['Firm ground',A.filter(s=>s.ground==='firm')],['Soft ground',A.filter(s=>s.ground==='soft')],['Fringe',A.filter(s=>s.lie==='fw')],['Rough',A.filter(s=>s.lie==='rough')],['Tight lie',A.filter(s=>s.lie==='tight')]].map(([l,a])=>frow(l,a)).join('');
- const chT=sgRows(SG.filter(s=>s.kind!=='pitch'),'All chips'),piT=sgRows(SG.filter(s=>s.kind==='pitch'),'All pitches');
- const bkT=[['Fluffy',BK.filter(b=>b.sand==='fluffy')],['Firm',BK.filter(b=>b.sand==='firm')],['Wet',BK.filter(b=>b.sand==='wet')],['Uphill',BK.filter(b=>b.slope==='up')],['Flat',BK.filter(b=>b.slope==='flat')],['Downhill',BK.filter(b=>b.slope==='down')]].map(([l,a])=>frow(l,a)).join('');
+ const sgRows=(A,all)=>[['Firm ground',A.filter(s=>s.ground==='firm')],['Soft ground',A.filter(s=>s.ground==='soft')],['Fringe',A.filter(s=>s.lie==='fw')],['Rough',A.filter(s=>s.lie==='rough')],['Tight lie',A.filter(s=>s.lie==='tight')]].map(([l,a])=>frow(l,a)).join('');
+ const CH=SG.filter(s=>s.kind!=='pitch'),PI=SG.filter(s=>s.kind==='pitch'),chT=donutA(CH,'chips')+sgRows(CH),piT=donutA(PI,'pitches')+sgRows(PI);
+ const bkT=[['Fluffy',BK.filter(b=>b.sand==='fluffy')],['Firm',BK.filter(b=>b.sand==='firm')],['Wet',BK.filter(b=>b.sand==='wet')],['Uphill',BK.filter(b=>b.slope==='up')],['Flat',BK.filter(b=>b.slope==='flat')],['Downhill',BK.filter(b=>b.slope==='down')]].map(([l,a])=>frow(l,a)).join('');const bkD=donutA(BK,'bunker shots');
  return`${secH('chip','Short game')}
- <div class="panel" style="display:flex;align-items:center;gap:16px">${ring(pc(o.scr,o.scrN),{s:84,t:pct(o.scr,o.scrN),sub:'up & down'})}<div style="flex:1"><span class="lbl">Where it finished</span>${fkey}</div></div>
+ <div class="panel" style="display:flex;align-items:center;gap:16px">${ring(pc(o.scr,o.scrN),{s:84,t:pct(o.scr,o.scrN),sub:'up & down'})}<div style="flex:1"><span class="lbl">Up and down</span><p class="qtip" style="margin-top:4px">Holes where you missed the green and still made par or better.</p></div></div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Chipping</span>${chT||`<div class="empty">${ic('chip')}No chips yet</div>`}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Pitching</span>${piT||`<div class="empty">${ic('pitch')}No pitches yet</div>`}</div>
- <div class="panel" style="margin-top:10px"><span class="lbl">Bunkers</span>${bkT||`<div class="empty">${ic('bunker')}None yet</div>`}</div>`}
+ <div class="panel" style="margin-top:10px"><span class="lbl">Bunkers</span>${bkD+bkT||`<div class="empty">${ic('bunker')}None yet</div>`}</div>`}
 function blkLong(o){
  const fw=o.fw,t=o.fwN;const am=o.appMiss;
  const tot=o.girN;const cross=(k,i,rot)=>{const v=k==='G'?o.gir:am[k];const f=tot?v/tot:0;return`<div style="background:color-mix(in srgb,var(--acc) ${Math.round(Math.min(1,f*2.2)*85)}%,var(--fill));color:${f>.28?'var(--on-sel)':'var(--ink)'}" role="img" aria-label="${k} ${v}">${i?ic(i,rot):''}<span>${v}</span></div>`};
@@ -1654,7 +1684,7 @@ function act(el){
  case'pen':h.pen=Math.max(0,(h.pen||0)+ +v);break;
  case'tog':{const ks=k.split('.');let t=h;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];t[ks[ks.length-1]]=!t[ks[ks.length-1]];
   break}
- case'set':{const nv=setPath(h,k,v);
+ case'set':{const pv=k.split('.').reduce((o,x)=>o==null?o:o[x],h);const nv=setPath(h,k,v);if(pv==null&&nv!=null)S.scr=autoScr(h,k,nv);
   if(k==='tee.res'){if(nv==='P')h.pen=Math.max(h.pen||0,1)}
   if(/^lay\.\d+\.res$/.test(k)&&nv==='P')h.pen=(h.pen||0)+1;
   if(k==='app.res'){if(nv==='P')h.pen=Math.max(h.pen||0,h.tee.res==='P'?2:1);if(nv==='GB'&&!h.bk.length)h.bk.push({slope:null,sand:null,res:null})}
@@ -1668,8 +1698,8 @@ function act(el){
  case'pr':{const p=h.putts[+el.dataset.i];if(el.dataset.holed){p.holed=!p.holed;if(p.holed){p.line='on';p.pace='good'}else{p.line=null;p.pace=null}}
   else{const same=!p.holed&&p.line===el.dataset.line&&p.pace===el.dataset.pace;p.holed=false;p.line=same?null:el.dataset.line;p.pace=same?null:el.dataset.pace}break}
  case'pg':{const i=+el.dataset.i,p=h.putts[i],x=+el.dataset.x,y=+el.dataset.y;if(!p)return;p.gv=2;
-  if(!x&&!y){p.holed=!p.holed;p.gx=p.holed?0:null;p.gy=p.holed?0:null;derive(p);if(p.holed)h.putts=h.putts.filter((q,j)=>j<=i||realPutt(q))}
-  else{const same=!p.holed&&p.gx===x&&p.gy===y;p.holed=false;p.gx=same?null:x;p.gy=same?null:y;derive(p);
+  if(!x&&!y){if(!p.holed&&i===h.putts.length-1)S.scr='bottom';p.holed=!p.holed;p.gx=p.holed?0:null;p.gy=p.holed?0:null;derive(p);if(p.holed)h.putts=h.putts.filter((q,j)=>j<=i||realPutt(q))}
+  else{const same=!p.holed&&p.gx===x&&p.gy===y,first=p.gx==null&&!p.holed;p.holed=false;p.gx=same?null:x;p.gy=same?null:y;derive(p);if(first&&!same)S.scr='#pc-'+(i+1);
    if(!same&&i===h.putts.length-1)h.putts.push({d:leaveBand(p),sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
   break}
  case'go':S.hi=+v;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
@@ -1679,6 +1709,7 @@ function act(el){
  }
  if(holedOut(h)&&!h.manual)h.score=logged(h);
  persist(r);render();
+ if(S.scr){const t=S.scr;S.scr=null;setTimeout(()=>doScr(t),260)}
 }
 document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];e.target.value='';if(f)importBackup(f)});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;act(el)});
