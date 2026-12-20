@@ -161,6 +161,22 @@ textarea.in{min-height:96px;resize:vertical}
 .pips{display:flex;gap:3px}.pips b{width:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}.pips b.on{background:var(--volt)}
 .scs{display:flex;gap:6px;overflow-x:auto;margin:18px -16px 0;padding:6px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
 .scs::-webkit-scrollbar{display:none}
+.h9{display:flex;align-items:center;gap:4px;margin:8px -8px 0}
+.h9a{flex:none;width:30px;height:58px;display:grid;place-items:center;border-radius:15px;color:var(--on-deep);background:rgba(255,255,255,.08)}
+.h9a .ic{width:18px;height:18px}.h9a[disabled]{opacity:.25}
+.h9v{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.h9v::-webkit-scrollbar{display:none}
+.h9p{flex:0 0 100%;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;scroll-snap-align:start;padding:2px}
+.hn{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;color:var(--on-deep-mut);transition:transform .3s var(--spring)}
+.hn:active{transform:scale(.92)}
+.hn>b{font:800 .8rem/1 var(--fontd)}
+.hn[aria-current=true]{color:var(--on-deep);background:var(--gl-sheen),var(--gl-fill);box-shadow:inset 0 0 0 1.5px var(--volt),inset 0 1.5px 0 var(--gl-rim)}
+.hn .sh{--z:22px;font:800 .72rem/1 var(--fontd);color:var(--on-deep);background:none;box-shadow:none;border-radius:2px}
+.hn .k-u{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cu)}
+.hn .k-e{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cu);outline:1.5px solid var(--cu);outline-offset:1.5px}
+.hn .k-b{box-shadow:inset 0 0 0 1.5px var(--cd)}
+.hn .k-d{color:var(--on-deep);box-shadow:inset 0 0 0 1.5px var(--cd);outline:1.5px solid var(--cd);outline-offset:1.5px}
+.hn .hx{visibility:hidden}
 .strip{display:flex;gap:0;overflow-x:auto;margin:8px -16px 0;padding:2px 12px;scrollbar-width:none;scroll-snap-type:x proximity}
 .strip::-webkit-scrollbar{display:none}
 
@@ -1146,6 +1162,15 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const CATICON={tee:'tee',app:'flag',ch:'chip',pi:'pitch',bk:'bunker',putt:'cup',pen:'stake'};
 const NM={'-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double','3':'Triple','4':'+4'};
 const sk=(s,p)=>s==null?'n':s-p<=-2?'e':s-p===-1?'u':s===p?'p':s-p===1?'b':'d';
+function h9pg(r){const n=Math.ceil(r.holes.length/9);const pg=S.h9&&S.h9.hi===S.hi?S.h9.pg:Math.floor(S.hi/9);return Math.min(n-1,Math.max(0,pg))}
+function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=h9pg(r);
+ const btn=(x,i)=>`<button class="hn" data-a="go" data-v="${i}" aria-current="${i===S.hi}" aria-label="Hole ${i+1+(r.start||0)}${x.score!=null?', '+x.score:', not scored'}"><b>${i+1+(r.start||0)}</b>${x.score!=null?shp(x.score,x.par):'<span class="sh hx"></span>'}</button>`;
+ const pages=Array.from({length:n},(_,p)=>`<div class="h9p">${r.holes.slice(p*9,p*9+9).map((x,j)=>btn(x,p*9+j)).join('')}</div>`).join('');
+ return n>1?`<div class="h9" role="group" aria-label="Holes"><button class="h9a" data-a="nine" data-v="-1" aria-label="Front 9"${pg===0?' disabled':''}>${ic('back')}</button><div class="h9v" id="h9v" data-pg="${pg}">${pages}</div><button class="h9a" data-a="nine" data-v="1" aria-label="Back 9"${pg===n-1?' disabled':''}>${ic('chev')}</button></div>`
+  :`<div class="h9 one" role="group" aria-label="Holes"><div class="h9v">${pages}</div></div>`}
+function h9arrows(v,pg){const n=v.children.length,w=v.parentNode;const [a,b]=w.querySelectorAll('.h9a');if(a)a.disabled=pg===0;if(b)b.disabled=pg===n-1}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='h9v')h9s(t)},true);
+let h9t=0;function h9s(v){clearTimeout(h9t);h9t=setTimeout(()=>{const pg=Math.round(v.scrollLeft/Math.max(1,v.clientWidth));if(pg!==+v.dataset.pg){v.dataset.pg=pg;S.h9={hi:S.hi,pg};h9arrows(v,pg)}},120)}
 const shp=(s,p,z)=>`<span class="sh k-${sk(s,p)}"${z?` style="--z:${z}px"`:''}>${s??''}</span>`;
 const tk=(k,v,i,l,cur,cls='',aria)=>`<button class="tk ${cls}" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
 const tgl=(k,i,l,on,cls='',aria)=>`<button class="tk ${cls}" data-a="tog" data-k="${k}" aria-pressed="${!!on}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
@@ -1239,7 +1264,7 @@ function vHole(r){
   <button class="csum dk" data-a="csheet" aria-haspopup="dialog" aria-label="Conditions: ${condLabel(r)}. Change">${condIcons2(CD.map(([k])=>[k,r[k]]))}<span>Weather</span></button></div>
   <p class="hcap">${esc(r.course)}${yd?' · '+yd+' yds':''}${rel2!=null?' · '+rel(rel2)+' thru '+tot.t:''}</p>
   <div class="scs" role="group" aria-label="Score">${sc}</div>
-  <div class="strip" role="group" aria-label="Holes">${r.holes.map((x,i)=>`<button class="pin p-${sk(x.score,x.par)}" data-a="go" data-v="${i}" aria-current="${i===S.hi}" aria-label="Hole ${i+1+(r.start||0)}${x.score!=null?', '+x.score:', not scored'}"><svg viewBox="0 0 24 32" aria-hidden="true"><path class="pl" d="M7 3v25"/><path class="fl" d="M7 3l12 4.5L7 12z"/><ellipse class="cu" cx="7" cy="28.5" rx="5" ry="1.7"/></svg><b>${i+1+(r.start||0)}</b></button>`).join('')}</div>
+  ${holeStrip(r)}
  </div></section>
  <section class="hbody gut" id="hb"><div class="wrap">
   ${h.par>3?secTee(h):''}${secApp(h)}${secLay(h)}${secAround(h)}${secAdd()}
@@ -1823,6 +1848,7 @@ function render(){
  else if(S.view==='insights')h=vInsights();else if(S.view==='coach')h=vCoach();else if(S.view==='summary')h=vSummary();else h=vRounds();
  const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=h;
  if(S.view==='play'&&$('#startf'))wxAuto(false);
+ {const v=$('#h9v');if(v&&v.children.length>1)v.scrollLeft=(+v.dataset.pg)*v.clientWidth}
 }
 function go(view){S.view=view;S.cf=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
@@ -1899,6 +1925,7 @@ function act(el){
   else{const same=!p.holed&&p.gx===x&&p.gy===y,first=p.gx==null&&!p.holed;p.holed=false;p.gx=same?null:x;p.gy=same?null:y;derive(p);if(first&&!same)S.scr='#pc-'+(i+1);
    if(!same&&i===h.putts.length-1)h.putts.push({d:leaveBand(p),sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
   break}
+ case'nine':{const el=$('#h9v');if(!r||!el)return;const pg=Math.min(el.children.length-1,Math.max(0,(+el.dataset.pg)+ +v));el.dataset.pg=pg;S.h9={hi:S.hi,pg};el.scrollTo({left:pg*el.clientWidth,behavior:'smooth'});h9arrows(el,pg);return}
  case'go':S.hi=+v;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
  case'prev':S.cf=null;if(S.hi>0){S.hi--;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
  case'next':if(!S.cfgo&&needCf(h)){S.cf='next';return render()}S.cfgo=false;if(S.hi<r.holes.length-1){S.hi++;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
