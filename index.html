@@ -102,6 +102,11 @@ body[data-hole] main{padding-bottom:0}
 .eyebrow{font:700 .72rem var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--on-deep-mut)}
 .h1{font:800 clamp(2.5rem,13vw,3.6rem)/.92 var(--fontd);letter-spacing:-.055em;margin-top:6px}
 .h1 em{font-style:normal;color:var(--volt)}
+.ph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ph-t{font:800 1.9rem/1 var(--fontd);letter-spacing:-.04em;margin-top:6px}.ph-t em{font-style:normal;color:var(--volt)}
+.ph-h{text-align:right}.ph-n{font:800 1.7rem/1.05 var(--fontd);color:var(--volt);margin-top:4px}.ph-d{font-size:.78rem;color:var(--on-deep-mut);margin-top:2px}.ph-d span{opacity:.85}
+.ph-l{display:block;width:100%;height:40px;margin-top:12px;overflow:visible}
+.ph-m{display:flex;justify-content:space-between;font-size:.72rem;color:var(--on-deep-mut);margin-top:4px}
 .hero .art{position:absolute;right:-70px;bottom:-34px;width:300px;opacity:.95;pointer-events:none}
 .hero .art svg{width:100%;height:auto;display:block}
 .pill-row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
@@ -286,12 +291,12 @@ textarea.in{min-height:96px;resize:vertical}
 .tile[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
 .tile[aria-pressed=true] .ic,.tile[aria-pressed=true] small{color:inherit}
 .tees{display:flex;gap:8px}
-.tee{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:76px;padding:8px 0;border-radius:20px;background:var(--card);font:700 .7rem var(--font);transition:transform .32s var(--spring)}
+.tee{flex:1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 6px;border-radius:999px;background:var(--card);font:700 .82rem var(--font);transition:transform .32s var(--spring)}
 .tee:active{transform:scale(.94)}
-.tee i{width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(128,128,128,.4);display:grid;place-items:center;color:var(--ic,#fff)}
-.tee i .ic{width:18px;height:18px;opacity:0}
+.tee i{width:14px;height:14px;flex:none;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(128,128,128,.4);display:grid;place-items:center;color:var(--ic,#fff)}
+.tee i .ic{display:none}
 .tee[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
-.tee[aria-pressed=true] i .ic{opacity:1}
+
 .crow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
 .crow>span{font:700 .68rem var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1220,7 +1225,7 @@ function vStart(){
  const TEE=[['black','Black','#141414'],['white','White','#f4f4ef'],['yellow','Yellow','#f2c31b']];
  const lt=S.settings.lastTee||'yellow';
  const CT=[['speed','Greens'],['ground','Ground'],['wind','Wind'],['temp','Temp']];const defs={speed:'normal',ground:'dry',wind:'calm',temp:'mild'};
- return`<section class="hero gut"><div class="wrap"><div class="eyebrow">Play</div><h1 class="h1">New<br><em>round</em></h1>
+ return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play</div><h2 class="ph-t">New <em>round</em></h2></div>${playHcp().top}</div>${playHcp().line}
  ${S.owner?act.map(r=>{const d=r.holes.filter(x=>x.score!=null).length;return`<button class="resume" data-a="open" data-v="${esc(r.id)}" aria-label="Resume ${esc(r.course)}, ${fmtDate(r.date)}">${ring(d/r.holes.length,{s:56,w:4,c:'var(--volt)',t:d})}<span><b>${esc(r.course)}</b><small>${fmtDate(r.date)}</small></span><span class="go">${ic('play')}</span></button>`}).join(''):''}
  </div></section>
  <section class="gut"><div class="wrap">${S.owner?`<form id="startf">
@@ -1637,6 +1642,23 @@ function quickBlock(o,F){
  ${causes.length?`${secH('bolt','Doubles')}<div class="chips" style="margin-top:0">${causes.map(([c,n])=>`<span class="chp">${esc(c)} ${n}</span>`).join('')}</div>`:''}
  ${winsBlock(o)}${blkGrid(o,false,false)}</div></section>`}
 /* ---------- handicap ---------- */
+function playHcp(){
+ const A=hcpList();if(!A.length)return{top:'',line:''};
+ const last=A[A.length-1],lt=pdate(last.date).getTime(),M=864e5*30.5;
+ let L=A.filter(x=>lt-pdate(x.date).getTime()<=M*6.2);if(L.length<2)L=A.slice(-6);
+ const base=A.filter(x=>lt-pdate(x.date).getTime()>=M*2.8).pop()||A[0];
+ const dd=Math.round((last.idx-base.idx)*10)/10,mo=Math.max(1,Math.round((lt-pdate(base.date).getTime())/M));
+ const chg=base===last?'':`<div class="ph-d">${dd<0?'▼ ':dd>0?'▲ ':''}${Math.abs(dd).toFixed(1)}<span> in ${mo} month${mo>1?'s':''}</span></div>`;
+ const top=`<div class="ph-h"><div class="eyebrow">Handicap</div><div class="ph-n num">${last.idx.toFixed(1)}</div>${chg}</div>`;
+ if(L.length<2)return{top,line:''};
+ const W=300,H=40,p=5,ts=L.map(x=>pdate(x.date).getTime()),t0=ts[0],t1=ts[ts.length-1]||t0+1,vs=L.map(x=>x.idx);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
+ const X=t=>p+(t-t0)/((t1-t0)||1)*(W-2*p),Y=v=>H-p-(v-lo)/(hi-lo)*(H-2*p);
+ const pts=L.map((x,i)=>`${X(ts[i]).toFixed(1)},${Y(x.idx).toFixed(1)}`).join(' ');
+ const ms=[];const d0=pdate(L[0].date),d1=pdate(last.date);for(let d=new Date(d0.getFullYear(),d0.getMonth(),1);d<=d1;d.setMonth(d.getMonth()+1))ms.push(d.toLocaleString('en-GB',{month:'short'}).slice(0,3));
+ const lab=ms.length>6?ms.filter((_,i)=>i%Math.ceil(ms.length/6)===0):ms;
+ const line=`<svg class="ph-l" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Handicap trend, ${L[0].idx.toFixed(1)} to ${last.idx.toFixed(1)}"><polyline points="${pts}" fill="none" stroke="var(--volt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="ph-m">${lab.map(m=>`<span>${m}</span>`).join('')}</div>`;
+ return{top,line};
+}
 function hcpList(){
  if(S.demo){const out=[];const d=new Date();let v=21.6;for(let i=8;i>=0;i--){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i*14);v=Math.round((v+(i%3===0?0.3:-0.35))*10)/10;out.push({id:'s'+i,date:ymd(t),idx:v})}return out}
  return Object.entries(S.hcp).map(([id,v])=>({id,...v})).filter(x=>x.date&&typeof x.idx==='number').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
