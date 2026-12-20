@@ -1,6 +1,6 @@
 {
-  "name": "Golf shot tracker",
-  "short_name": "Shot tracker",
+  "name": "Up & Down · Golf tracker",
+  "short_name": "Up & Down",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

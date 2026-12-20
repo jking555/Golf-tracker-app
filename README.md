@@ -1,4 +1,6 @@
-# Golf shot tracker
+# Up & Down
+
+Track Analyse Improve. A golf shot tracker.
 
 A phone-first golf round logger. Log each hole (tee shot, layups, approach and green misses, chips, pitches, bunker shots, and every putt on a 5 by 5 grid around the hole), then see where shots are dropped, putting tendencies, club up or down advice by conditions, a handicap index chart and a coach report.
 
