@@ -28,6 +28,7 @@
 .ix-t span{font:700 .76rem var(--font);color:var(--mut);display:block}
 .ix-t b{display:block;font:800 1.65rem/1.1 var(--fontd);letter-spacing:-.04em;margin:4px 0 3px}
 .ix-t em{font:600 .74rem/1.3 var(--font);color:var(--mut);font-style:normal;display:block}
+.ix-fs{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px;gap:6px;align-items:center;margin-top:4px}.ix-fh{font:700 .75rem var(--font);color:var(--mut);text-align:center;text-transform:uppercase;letter-spacing:.04em}.ix-fl{display:flex;align-items:center;gap:6px;font:650 .88rem var(--font)}.ix-fl svg{width:18px;height:18px}.ix-fc{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:10px;background:var(--fill)}.ix-fc b{font:700 .9rem var(--font)}.ix-fc em{font-style:normal;font-size:.72rem;color:var(--mut)}.ix-fc.hot{background:light-dark(#fbe3e2,#4a2322);box-shadow:inset 0 0 0 1.5px var(--flag)}.ix-fc.hot b,.ix-fc.hot em{color:var(--flag)}
 .ix-h{font:700 .82rem var(--font);margin:16px 0 4px}
 .ix-hr{display:grid;grid-template-columns:62px minmax(0,1fr) 40px 44px;gap:8px;align-items:center;min-height:28px;font:650 .85rem var(--font)}
 .ix-hr .t u{background:var(--acc)}.ix-hr b{text-align:right}.ix-hr em{font-style:normal;color:var(--mut);font-size:.75rem;text-align:right}
@@ -1701,10 +1702,18 @@ function ixPutting(o,F){
 function ixShort(o,F){
  const SG=o.SG.filter(s=>s.res),CH=SG.filter(s=>s.kind!=='pitch'),PI=SG.filter(s=>s.kind==='pitch'),BK=o.BK.filter(b=>b.res);
  const cl=a=>a.filter(x=>x.res==='close').length;
- const lies=[['firm ground',SG.filter(s=>s.ground==='firm')],['soft ground',SG.filter(s=>s.ground==='soft')],['the fringe',SG.filter(s=>s.lie==='fw')],['rough',SG.filter(s=>s.lie==='rough')],['tight lies',SG.filter(s=>s.lie==='tight')]].map(([l,a])=>{const k=a.filter(x=>x.fin!=null);return{l,n:k.length,b:k.filter(x=>x.fin==='r'||x.fin==='x').length}}).filter(x=>x.n>=4).sort((a,b)=>b.b/b.n-a.b/a.n)[0];
- const f=F.find(x=>x.cat==='ch'||x.cat==='pi'||x.cat==='bk');
- const say=lies&&lies.b/lies.n>=.3?`Your hardest lie is ${lies.l}: ${pct(lies.b,lies.n)} of chips and pitches from there finished 10 ft+ away or missed the green.`:f?f.t:'';
- return`${secH('chip','Short game')}<div class="panel"><p class="ix-sub" style="margin:0 0 8px">Finished inside 6 ft</p><div class="rings">${gt('Chipping',pc(cl(CH),CH.length),pct(cl(CH),CH.length),`${cl(CH)}/${CH.length}`)}${gt('Pitching',pc(cl(PI),PI.length),pct(cl(PI),PI.length),`${cl(PI)}/${PI.length}`)}${gt('Bunkers',pc(cl(BK),BK.length),pct(cl(BK),BK.length),`${cl(BK)}/${BK.length}`)}</div>${say?ixSay(esc(say)):''}</div>`}
+ const fs=(a,g)=>{const k=a.filter(x=>x.ground===g&&x.fin!=null);return{n:k.length,b:k.filter(x=>x.fin==='r'||x.fin==='x').length}};
+ const T=[['Chipping',CH],['Pitching',PI]].map(([l,a])=>({l,firm:fs(a,'firm'),soft:fs(a,'soft')}));
+ const weak=c=>c.n>=3&&c.b/c.n>=.3;
+ const cand=T.flatMap(r=>[['firm','soft'],['soft','firm']].map(([g,o])=>({r,g,o,c:r[g],oc:r[o]}))).filter(x=>weak(x.c)).sort((a,b)=>b.c.b/b.c.n-a.c.b/a.c.n);
+ const w=cand[0];
+ const okRow=r=>!weak(r.firm)&&!weak(r.soft)&&r.firm.n+r.soft.n>=4;
+ let say='';
+ if(w){const oth=T.find(r=>r!==w.r);say=`${w.r.l} on ${w.g} ground is your weak spot: ${w.c.b} of ${w.c.n} finished 10 ft+ away or missed the green${w.oc.n>=3?`, against ${w.oc.b} of ${w.oc.n} on ${w.o}`:''}.${okRow(oth)?` ${oth.l} holds up on both.`:''}`}
+ else{const f=F.find(x=>x.cat==='ch'||x.cat==='pi'||x.cat==='bk');say=f?f.t:T.every(okRow)?'Chipping and pitching both hold up on firm and soft ground.':''}
+ const cell=(c,hot)=>c.n?`<span class="ix-fc${hot?' hot':''}"><b>${c.b} of ${c.n}</b><em>${pct(c.b,c.n)}</em></span>`:`<span class="ix-fc"><em>–</em></span>`;
+ const tbl=T.some(r=>r.firm.n||r.soft.n)?`<p class="ix-h">10 ft+ away or missed the green</p><div class="ix-fs"><span></span><span class="ix-fh">Firm</span><span class="ix-fh">Soft</span>${T.map(r=>`<span class="ix-fl">${ic(r.l==='Pitching'?'pitch':'chip')}${r.l}</span>${cell(r.firm,w&&w.r===r&&w.g==='firm')}${cell(r.soft,w&&w.r===r&&w.g==='soft')}`).join('')}</div>`:'';
+ return`${secH('chip','Short game')}<div class="panel"><p class="ix-sub" style="margin:0 0 8px">Finished inside 6 ft</p><div class="rings">${gt('Chipping',pc(cl(CH),CH.length),pct(cl(CH),CH.length),`${cl(CH)}/${CH.length}`)}${gt('Pitching',pc(cl(PI),PI.length),pct(cl(PI),PI.length),`${cl(PI)}/${PI.length}`)}${gt('Bunkers',pc(cl(BK),BK.length),pct(cl(BK),BK.length),`${cl(BK)}/${BK.length}`)}</div>${tbl}${say?ixSay(esc(say)):''}</div>`}
 function ixLong(o,F){
  const fw=o.fw,lr=fw.L+fw.R,am=o.ax,tot=o.scrN-o.appMiss.GB-o.appMiss.P-o.appMiss.X;
  const D=[['S','short'],['Lg','long'],['L','left'],['R','right']].sort((a,b)=>am[b[0]]-am[a[0]])[0];
