@@ -1896,7 +1896,7 @@ let navEl=null,navKey='';
 function tabs(){
  const hole=S.view==='play'&&!!curRound();
  document.body.toggleAttribute('data-hole',hole);
- const t=S.owner?[['rounds','Rounds'],['play','Play'],['insights','Insights'],['coach','Coach']]:[['insights','Insights'],['coach','Coach'],['rounds','Rounds']];
+ const t=S.owner?[['play','Play'],['rounds','Rounds'],['insights','Insights'],['coach','Coach']]:[['insights','Insights'],['coach','Coach'],['rounds','Rounds']];
  const cur=S.view==='summary'?'rounds':S.view,key=t.map(x=>x[0]).join();
  if(!navEl||key!==navKey){
   if(navEl)navEl.remove();
