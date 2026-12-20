@@ -838,13 +838,13 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .brand{min-width:0;flex:1}
 .brand .logo{display:block;width:100%;max-width:250px;height:auto}
 #splash{position:fixed;inset:0;z-index:100;width:100%;padding:0;border:0;display:grid;place-items:center;background:#002f20;transition:opacity .6s ease,visibility .6s;-webkit-tap-highlight-color:transparent}
-#splash video{width:100%;aspect-ratio:16/9;object-fit:contain;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#splash video{width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;object-fit:cover;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
 #splash.out{opacity:0;visibility:hidden}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
 <script>
-/* opening animation: once each time the app is opened, never allowed to block it */
+/* opening animation: plays once per session (not on reloads), never allowed to block the app */
 (()=>{
 const el=document.getElementById('splash'),v=el.querySelector('video');
 let seen=false;try{seen=sessionStorage.getItem('gst-intro')==='1';sessionStorage.setItem('gst-intro','1')}catch(e){}
