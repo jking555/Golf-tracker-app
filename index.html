@@ -89,12 +89,6 @@ body[data-hole] main{padding-bottom:0}
 /* top bar flows into the hero */
 .top{position:sticky;top:0;z-index:20;padding-top:var(--sat);background:var(--deep);color:var(--on-deep)}
 .top .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-.brand{display:flex;align-items:center;gap:11px;font:800 1.02rem var(--fontd);letter-spacing:.16em;text-transform:uppercase}
-.brand svg{width:20px;height:20px}.brand svg.logo{width:55px;height:47px}
-.brand .bn{display:flex;flex-direction:column;line-height:1.05}.brand .bn b{font-weight:900;letter-spacing:.1em}.brand .dm{-webkit-background-clip:text;background-clip:text;color:transparent;background-size:4.4px 4px;background-position:0 0,2.2px 2px}
-.brand .dm.up{background-color:#c8f23a;background-image:radial-gradient(circle,#7e9a1c .95px,transparent 1.3px),radial-gradient(circle,#7e9a1c .95px,transparent 1.3px)}
-.brand .dm.dn{background-color:#fff;background-image:radial-gradient(circle,#a9a9a2 .95px,transparent 1.3px),radial-gradient(circle,#a9a9a2 .95px,transparent 1.3px)}
-.brand .bn small{font:600 .78rem var(--font);letter-spacing:.06em;text-transform:none;color:var(--on-deep-mut);margin-top:2px}
 .sync{display:flex;align-items:center;gap:7px;font-size:.76rem;font-weight:600;color:var(--on-deep-mut);white-space:nowrap}
 .sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--volt)}
 .sync[data-s=busy]::before{background:#f0b13a}.sync[data-s=warn]::before{background:#ff6f62}
@@ -841,10 +835,34 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .cfb{display:flex;gap:8px;margin-top:14px}
 .cfb button{flex:1;min-height:52px;border-radius:26px;background:var(--fill);font:800 .95rem var(--fontd)}
 .cfb button.go{flex:2;background:var(--sel);color:var(--on-sel)}
+.brand{min-width:0;flex:1}
+.brand .logo{display:block;width:100%;max-width:250px;height:auto}
+#splash{position:fixed;inset:0;z-index:100;width:100%;padding:0;border:0;display:grid;place-items:center;background:#002f20;transition:opacity .6s ease,visibility .6s;-webkit-tap-highlight-color:transparent}
+#splash video{width:100%;aspect-ratio:16/9;object-fit:contain;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#splash.out{opacity:0;visibility:hidden}
 </style>
 
+<button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
+<script>
+/* opening animation: once each time the app is opened, never allowed to block it */
+(()=>{
+const el=document.getElementById('splash'),v=el.querySelector('video');
+let seen=false;try{seen=sessionStorage.getItem('gst-intro')==='1';sessionStorage.setItem('gst-intro','1')}catch(e){}
+if(seen||matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('src');v.load();el.remove();return}
+let done=false,started=false;
+const end=()=>{if(done)return;done=true;el.classList.add('out');setTimeout(()=>el.remove(),700)};
+v.addEventListener('playing',()=>{started=true});
+v.addEventListener('ended',end);
+v.addEventListener('error',end);
+el.addEventListener('click',end);
+v.muted=true;const pl=v.play();if(pl)pl.catch(end);
+setTimeout(()=>{if(!started)end()},3000);
+setTimeout(end,12000);
+})();
+</script>
+
 <header class="top"><div class="gut"><div class="wrap"><div class="bar">
-<div class="brand"><svg class="logo" viewBox="0 0 56 48" aria-hidden="true"><path d="M5 38Q11 4 18 33" fill="none" stroke="#c8f23a" stroke-width="4.4" stroke-linecap="round"/><path d="M27 39H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="5" cy="38" r="4" fill="#fff"/><circle cx="21" cy="39" r="4" fill="#fff"/><ellipse cx="49" cy="40.5" rx="5.5" ry="2.6" fill="#04170f"/><rect x="49" y="13" width="2.8" height="27.5" fill="#fff"/><path d="M51.5 13l4.5 3-4.5 3z" fill="#c8f23a"/></svg><span class="bn"><b aria-label="Up &amp; Down"><span class="dm up">Up</span> &amp; <span class="dm dn">Down</span></b><small>Track Analyse Improve</small></span></div><span id="sync" class="sync" data-s="busy" role="status">Connecting</span>
+<div class="brand"><img class="logo" src="logo.svg" alt="Up &amp; Down" width="1705" height="245"></div><span id="sync" class="sync" data-s="busy" role="status">Connecting</span>
 </div></div></div></header>
 <main id="main"><section class="hero gut"><div class="wrap"><h1 class="h1">Loading</h1></div></section></main>
 <div id="toast" class="toast" hidden role="status"></div>
