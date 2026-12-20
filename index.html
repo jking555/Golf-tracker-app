@@ -1265,8 +1265,8 @@ function vHole(r){
  const h=r.holes[S.hi],n=r.holes.length,hn=S.hi+1+(r.start||0);
  const tot=r.holes.reduce((a,x)=>x.score!=null?{s:a.s+x.score,p:a.p+x.par,t:a.t+1}:a,{s:0,p:0,t:0});
  const lo=h.par===5?h.par-2:h.par-1;
- let sc='';for(let v=lo;v<=h.par+4;v++)sc+=scTok(v,h.par,h.score);
- if(h.score!=null&&h.score>h.par+4)sc+=scTok(h.score,h.par,h.score);
+ let sc='';for(let v=lo;v<=h.par+3;v++)sc+=scTok(v,h.par,h.score);
+ if(h.score!=null&&h.score>h.par+3)sc+=scTok(h.score,h.par,h.score);
  sc+=`<button class="stk more" data-a="scoreUp" aria-label="One more shot">${ic('plus')}</button>`;
  const done=r.holes.filter(x=>x.score!=null).length;
  const rel2=tot.t?tot.s-tot.p:null;
@@ -1911,7 +1911,7 @@ function act(el){
  case'rset':r[k]=v;break;
  case'par':h.par=+v;break;
  case'score':h.score=h.score===+v?null:+v;h.manual=holedOut(h)&&h.score!=null;break;
- case'scoreUp':h.score=h.score==null?h.par+5:Math.max(h.score+1,h.par+5);h.manual=holedOut(h);break;
+ case'scoreUp':h.score=h.score==null?h.par+4:Math.max(h.score+1,h.par+4);h.manual=holedOut(h);break;
  case'usecount':h.score=logged(h);h.manual=false;break;
  case'pen':h.pen=Math.max(0,(h.pen||0)+ +v);break;
  case'teeob':{const t=h.tee,nv=t.ob===v?null:v;if(t.ob==='ob'&&nv!=='ob'){h.pen=Math.max(1,(h.pen||0)-(t.rt||[]).filter(x=>x.res==='P').length);t.rt=[]}
