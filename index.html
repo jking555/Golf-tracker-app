@@ -500,8 +500,11 @@ textarea.in{min-height:96px;resize:vertical}
 .hrow:last-child{border-bottom:0}
 .hrow b{font:800 1rem var(--fontd);text-align:center}
 
-.demo{background:#f0b13a;color:#2a1a00;display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 .82rem var(--font);letter-spacing:.04em;text-transform:uppercase;padding-block:2px}
-.demo .ib{color:#2a1a00;width:44px;height:44px}
+.demo{background:var(--volt);color:#04170f;display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 .82rem var(--font);letter-spacing:.04em;text-transform:uppercase;padding-block:2px}
+.demo .ib{color:#04170f;width:44px;height:44px}.demo .dmb{display:flex;gap:6px}.demo .ib.fill{background:#04170f;color:var(--volt)}
+.dtg{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 4px 3px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:none;color:var(--on-deep-mut);font:700 .66rem var(--font);letter-spacing:.12em;text-transform:uppercase;vertical-align:middle;cursor:pointer}
+.dtg i{position:relative;width:24px;height:14px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .2s}.dtg i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .2s}
+.dtg[aria-pressed=true]{color:var(--volt);border-color:var(--volt)}.dtg[aria-pressed=true] i{background:var(--volt)}.dtg[aria-pressed=true] i::after{transform:translateX(10px);background:#04170f}
 .empty{color:var(--mut);font:700 .9rem var(--font);display:flex;align-items:center;gap:8px;padding:6px 0}
 .empty .ic{width:20px;height:20px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--lg-height) + var(--sab) + 32px);z-index:40;background:light-dark(rgba(20,34,27,.96),rgba(32,58,43,.96));color:#fff;border-radius:22px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.3);font:700 .9rem var(--font);min-height:48px}
@@ -885,7 +888,8 @@ const fx=v=>(Math.round(v*10)/10).toFixed(1);
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 const pc=(a,b)=>b?a/b:0;
 const rel=v=>v===0?'E':(v>0?'+'+v:''+v);
-const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DK=['gst-drafts','gst-hcp','gst-cur','gst-hi','gst-courses','gst-settings'];const DEMO_ON=(()=>{try{return localStorage.getItem('gst-demo')==='1'}catch(e){return false}})();
+const LS={key(k){return DEMO_ON&&DK.includes(k)?'gst-demo:'+k:k},get(k){try{return JSON.parse(localStorage.getItem(LS.key(k)))}catch(e){return null}},set(k,v){try{localStorage.setItem(LS.key(k),JSON.stringify(v))}catch(e){}}};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 const HOME={name:'Crondon Park',pars:[4,4,5,3,4,5,3,4,5,4,3,4,5,3,4,4,3,5],si:[5,15,9,13,1,7,17,3,11,4,16,12,2,8,14,6,18,10],
@@ -902,7 +906,7 @@ const CATS=[['tee','Tee','#1f7a4d'],['app','Approach','#6fae83'],['ch','Chipping
 const CATN=Object.fromEntries(CATS.map(c=>[c[0],c]));
 const SGRES=[['close','Close (inside 6 ft)'],['green','On green'],['missed','Missed green'],['duff','Duffed'],['thin','Thinned']];
 const BKRES=[['close','Close (inside 6 ft)'],['green','On green'],['missed','Missed green'],['stayed','Stayed in'],['thin','Thinned']];
-const S={tip:null,hp:null,view:'play',map:{},courses:LS.get('gst-courses')||{},settings:LS.get('gst-settings')||{},cur:LS.get('gst-cur'),hi:LS.get('gst-hi')||0,hcp:LS.get('gst-hcp')||{},period:'all',depth:LS.get('gst-depth')||'full',where:'all',pf:{br:'all',sp:'all',dg:'all'},demo:false,owner:true,db:null,mode:'connecting',dict:null,listening:false,vbase:'',undo:null,confirm:null,condOpen:false,dl:null};
+const S={tip:null,hp:null,view:(()=>{try{const v=sessionStorage.getItem('gst-v');sessionStorage.removeItem('gst-v');return['play','rounds','insights','coach'].includes(v)?v:'play'}catch(e){return'play'}})(),map:{},courses:LS.get('gst-courses')||{},settings:LS.get('gst-settings')||{},cur:LS.get('gst-cur'),hi:LS.get('gst-hi')||0,hcp:LS.get('gst-hcp')||{},period:'all',depth:LS.get('gst-depth')||'full',where:'all',pf:{br:'all',sp:'all',dg:'all'},demo:DEMO_ON,owner:true,db:null,mode:'connecting',dict:null,listening:false,vbase:'',undo:null,confirm:null,condOpen:false,dl:null};
 S.map=LS.get('gst-drafts')||{};for(const r of Object.values(S.map))migrate(r);
 
 /* ---------- model ---------- */
@@ -935,13 +939,13 @@ function cause(h){
 }
 
 /* ---------- persistence ---------- */
-function setSync(t){const e=$('#sync');if(!e)return;e.textContent=shortSync(t);e.title=t;e.dataset.s=/^Saved/.test(t)?'ok':/^(Saving|Connecting|Loading)/.test(t)?'busy':'warn'}
+function setSync(t){const e=$('#sync');if(!e)return;e.textContent=shortSync(t);e.title=t;e.dataset.s=/^(Saved|Demo)/.test(t)?'ok':/^(Saving|Connecting|Loading)/.test(t)?'busy':'warn'}
 function drafts(){return LS.get('gst-drafts')||{}}
 function draftPut(r){const d=drafts();d[r.id]=r;LS.set('gst-drafts',d)}
 const W={};
 function persist(r){
  r.updatedAt=Date.now();draftPut(r);
- if(S.mode!=='db'){setSync(S.mode==='local'?'Saved on this device':'Saved on phone');return}
+ if(S.mode!=='db'){setSync(S.demo?'Demo data, separate from your rounds':S.mode==='local'?'Saved on this device':'Saved on phone');return}
  setSync('Saving…');const w=W[r.id]||(W[r.id]={});clearTimeout(w.t);w.t=setTimeout(()=>flush(r.id),700);
 }
 async function flush(id){
@@ -1134,37 +1138,91 @@ const DRILL={
  pen:{base:['Safe-side rule','When trouble sits on your miss side, take the club or line that can\'t reach it. Count penalty strokes over three rounds.']}
 };
 
-/* ---------- sample data (preview only, never saved) ---------- */
-function demoRounds(){
- let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);const pick=a=>a[Math.floor(rnd()*a.length)];
- const pars=[4,4,3,5,4,4,3,4,5,4,3,4,4,5,4,3,4,4];const out=[];const now=new Date();
- for(let i=0;i<10;i++){
-  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i*12-2);const wet=i%3!==1;const temp=wet?'cold':pick(['mild','warm']),wind=pick(['calm','breezy','windy']);
-  const speed=wet?'slow':pick(['normal','fast']),ground=wet?pick(['damp','wet']):'dry';
-  const holes=pars.map(par=>{const h=blankHole(par);let sc=par-2;
-   if(par>3){h.tee.club=pick(['D','3W','UW','UW','H']);const t=rnd();h.tee.res=t<.45?'F':t<.66?'L':t<.77?'R':t<.83?'TL':t<.87?'TR':t<.92?'FB':t<.97?'P':'T';
-    if(h.tee.res==='TL'||h.tee.res==='TR'){const m=rnd();if(m<.5){h.lay.push({t:'med',res:'F',mis:false});sc++}else if(m<.8)h.lay.push({t:'adv',res:pick(['F','R','R']),mis:false})}if(h.tee.res==='P'){h.pen=1;sc++}if(h.tee.res==='T')sc++}
-   if(par===5)h.lay.push({t:'lay',res:pick(['F','F','R']),mis:false});
-   h.app.club=pick(['3W','UW','4H','5i','6i','7i','7i','8i','9i','PW','50']);
-   const a=rnd();h.app.res=a<.3?'G':a<.4?'L':a<.46?'R':a<.58?'S':a<.66?'SL':a<.7?'SR':a<.75?'Lg':a<.77?'LgL':a<.79?'LgR':a<.9?'GB':a<.95?'P':'X';if(temp==='warm'&&(h.app.res==='S'||h.app.res==='SL')&&rnd()<.6)h.app.res=h.app.res==='S'?'Lg':'LgL';if(temp==='cold'){if(h.app.res==='Lg')h.app.res='S';else if(h.app.res==='LgL')h.app.res='SL';else if(h.app.res==='LgR')h.app.res='SR'}if(h.app.res==='P'){h.pen++;sc++}if(h.app.res==='X')sc++;if(rnd()<.1){h.app.mis=true;sc++}
-   if(h.app.res!=='G'){sc++;
-    if(h.app.res==='GB'){const b={slope:pick(['up','flat','flat','down']),sand:wet?pick(['wet','wet','firm']):pick(['fluffy','firm']),res:null};const r=rnd();b.res=b.sand==='wet'?(r<.3?'stayed':r<.45?'thin':r<.8?'green':'close'):(r<.1?'stayed':r<.18?'thin':r<.7?'green':'close');if(b.res==='stayed'||b.res==='thin')sc++;h.bk.push(b)}
-    else{const g=ground==='dry'?'firm':'soft';const s={kind:pick(['chip','chip','pitch']),lie:pick(['fw','rough','tight']),ground:g,res:null};const r=rnd();s.res=g==='soft'?(r<.18?'duff':r<.25?'thin':r<.7?'green':'close'):(r<.05?'duff':r<.1?'thin':r<.65?'green':'close');if(s.res==='duff'||s.res==='thin')sc++;h.sg.push(s)}}
-   const close=(h.sg[0]||h.bk[0])?.res==='close';
-   const first=h.app.res==='G'?pick(['6-9','10-14','15-20','21-30','21-30','31+']):close?pick(['0-2','3-5']):pick(['6-9','10-14','15-20','21-30']);
-   let n=first==='0-2'?1:first==='3-5'?(rnd()<.55?1:2):first==='6-9'?(rnd()<.3?1:2):(first==='10-14'||first==='15-20')?(rnd()<.1?1:rnd()<.85?2:3):(rnd()<.65?2:3);
-   for(let k=0;k<n;k++){const holed=k===n-1;const p={d:k===0?first:k===1?pick(['0-2','3-5','3-5','6-9']):'0-2',sl:pick(['up','flat','down']),br:pick(['LR','RL','S','LR','RL']),line:'on',pace:'good',holed};
-    if(!holed){p.line=p.br==='S'?pick(['left','right','on']):speed==='slow'?(rnd()<.75?'high':pick(['low','on'])):pick(['high','low','on']);
-     p.pace=p.sl==='up'?(rnd()<.7?'short':pick(['good','long'])):p.sl==='down'?(rnd()<.65?'long':pick(['good','short'])):pick(['short','good','long']);if(p.line==='on'&&p.pace==='good')p.pace='short';
-     const m1=()=>{const r=rnd();return k===0&&(first==='21-30'||first==='31+')?(r<.12?1:r<.6?2:r<.9?3:4):(r<.35?1:r<.85?2:3)};
-     p.gx=p.line==='on'?0:(p.line==='left'?-1:p.line==='right'?1:p.line==='high'?(p.br==='LR'?-1:1):(p.br==='LR'?1:-1))*m1();
-     p.gy=p.pace==='good'?0:(p.pace==='long'?1:-1)*m1()}else{p.gx=0;p.gy=0}p.gv=2;
-    h.putts.push(p)}
-   h.score=Math.max(1,sc+n);return h});
-  out.push({id:'demo'+i,date:ymd(d),course:i%2?'Sample course':HOME.name,home:!(i%2),speed,ground,wind,temp,status:'done',holes,demo:true});
+/* ---------- demo mode: kept in its own storage keys, never mixed with real rounds ---------- */
+function demoHole(rnd,par,i,q,R){
+ const pick=a=>a[Math.floor(rnd()*a.length)];const P=o=>{const r=rnd();let t=0;for(const [k,v] of o){t+=v;if(r<t)return k}return o[o.length-1][0]};
+ const h=blankHole(par);let lie='F';
+ if(par>3){
+  const yd=HOME.yards.yellow[i];h.tee.club=yd<300?pick(['3W','UW']):rnd()<.85?'D':'3W';
+  const fw=.40+.10*q,m=1-fw;
+  h.tee.res=P([['F',fw],['R',m*.38],['L',m*.14],['TR',m*.11],['TL',m*.04],['FB',m*.08],['P',m*.17],['T',m*.08]]);
+  const t=h.tee.res;lie=t;
+  if(t==='P'){h.pen=1;if(rnd()<.7){h.tee.ob='ob';const r2=P([['F',.45],['R',.35],['L',.2]]);h.tee.rt=[{club:'D',res:r2}];lie=r2}else{h.tee.ob='pa';lie='R'}}
+  if(t==='TL'||t==='TR'){const x=rnd();if(x<.55){h.lay.push({t:'med',res:'F',mis:false});lie='M'}else if(x<.85){h.lay.push({t:'adv',res:pick(['F','R']),mis:false});lie='R'}}
+  if(t==='T'){h.lay.push({t:'adv',res:pick(['F','R','R']),mis:false});lie='R'}
+  if(par===5)h.lay.push({t:'lay',res:pick(['F','F','R']),mis:false});
  }
- return out;
+ const yd=HOME.yards.yellow[i];
+ h.app.club=par===3?(yd>170?'5i':yd>150?'6i':yd>135?'7i':'8i'):pick(par===5?['PW','9i','50','8i']:['6i','7i','7i','8i','9i','5i','4H']);
+ const g=(par===3||lie==='F'?.30:lie==='M'?.10:.18)+.10*q;
+ if(rnd()<g)h.app.res='G';
+ else{
+  h.app.res=P([['S',.26],['SR',.12],['SL',.07],['R',.12],['L',.06],['Lg',.07],['LgR',.02],['LgL',.02],['GB',.16],['X',.06],['P',.04]]);
+  if(R.temp==='cold'&&/^Lg/.test(h.app.res)&&rnd()<.5)h.app.res={Lg:'S',LgL:'SL',LgR:'SR'}[h.app.res];
+  if(rnd()<.08)h.app.mis=true;
+  if(h.app.res==='P')h.pen++;
+ }
+ let first;
+ if(h.app.res==='G')first=P([['6-9',.12],['10-14',.2],['15-20',.25],['21-30',.28],['31+',.15]]);
+ else{
+  let res;
+  if(h.app.res==='GB'){
+   const b={slope:pick(['up','flat','flat','down']),sand:R.ground==='dry'?pick(['fluffy','firm']):pick(['wet','wet','firm']),res:P([['stayed',.12-.05*q],['thin',.08-.03*q],['close',.22+.06*q],['green',1]])};
+   h.bk.push(b);res=b.res;
+   if(res==='stayed'){const b2={...b,res:P([['close',.25],['green',1]])};h.bk.push(b2);res=b2.res}
+   else if(res==='thin'){h.sg.push({kind:'chip',lie:'rough',ground:R.ground==='dry'?'firm':'soft',res:'green'});res='green'}
+  }else{
+   const gr=R.ground==='dry'?'firm':'soft';
+   const s={kind:h.app.res==='X'||/^Lg/.test(h.app.res)?'pitch':rnd()<.7?'chip':'pitch',lie:pick(['fw','rough','rough','tight']),ground:gr,res:P([['duff',(gr==='soft'?.12:.08)-.04*q],['thin',.07-.03*q],['close',.26+.10*q],['green',1]])};
+   h.sg.push(s);res=s.res;
+   if(res==='duff'||res==='thin'){const s2={...s,kind:'chip',res:P([['close',.25],['green',1]])};h.sg.push(s2);res=s2.res}
+  }
+  first=res==='close'?P([['0-2',.45],['3-5',.55]]):P([['6-9',.3],['10-14',.35],['15-20',.25],['21-30',.1]]);
+ }
+ const n3=k=>({'0-2':[.96,1,0],'3-5':[.62+.15*q,1,0],'6-9':[.12+.1*q,.96,.04],'10-14':[.08,.92-.05*q,0],'15-20':[.04,.82-.1*q,0],'21-30':[.02,.7-.15*q,0],'31+':[0,.58-.2*q,.04]})[k];
+ const [p1,p2,p4]=n3(first);const r=rnd();let n=r<p1?1:r<p1+(1-p1)*p2?2:3;if(n===3&&rnd()<p4)n=4;
+ for(let k=0;k<n;k++){const holed=k===n-1;
+  const d=k===0?first:n===2?P([['0-2',.4],['3-5',.42],['6-9',.18]]):k===1?P([['3-5',.55],['6-9',.45]]):'0-2';
+  const p={d,sl:pick(['up','flat','down']),br:pick(['LR','RL','S','LR','RL']),line:'on',pace:'good',holed};
+  if(!holed){p.line=p.br==='S'?pick(['left','right','on']):R.speed==='slow'?(rnd()<.7?'low':pick(['high','on'])):pick(['high','low','low','on']);
+   p.pace=p.sl==='up'?(rnd()<.7?'short':pick(['good','long'])):p.sl==='down'?(rnd()<.65?'long':pick(['good','short'])):pick(['short','short','good','long']);if(p.line==='on'&&p.pace==='good')p.pace='short';
+   const m1=()=>{const x=rnd();return k===0&&(d==='21-30'||d==='31+')?(x<.12?1:x<.6?2:x<.9?3:4):(x<.35?1:x<.85?2:3)};
+   p.gx=p.line==='on'?0:(p.line==='left'?-1:p.line==='right'?1:p.line==='high'?(p.br==='LR'?-1:1):(p.br==='LR'?1:-1))*m1();
+   p.gy=p.pace==='good'?0:(p.pace==='long'?1:-1)*m1()}else{p.gx=0;p.gy=0}
+  p.gv=2;h.putts.push(p)}
+ h.score=logged(h);return h;
 }
+function demoData(){
+ let seed=20261;const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
+ const T={score:[97,96,97,94,95,92,90],putts:[38,37,37,36,35,34,33],tp:[3,3,3,2,2,1,1],fw:[5,6,5,6,6,7,7],gir:[4,4,5,5,5,6,6],pen:[3,3,3,2,3,2,2],ud:[3,3,3,3,4,4,4]};
+ const WX=[{speed:'normal',ground:'dry',wind:'breezy',temp:'mild',tc:17},{speed:'fast',ground:'dry',wind:'calm',temp:'warm',tc:20},{speed:'normal',ground:'damp',wind:'windy',temp:'mild',tc:14},{speed:'slow',ground:'wet',wind:'breezy',temp:'mild',tc:11},{speed:'slow',ground:'damp',wind:'calm',temp:'cold',tc:8},{speed:'slow',ground:'wet',wind:'windy',temp:'cold',tc:6},{speed:'normal',ground:'damp',wind:'breezy',temp:'cold',tc:5}];
+ const HC=[19.8,19.6,19.5,19.6,19.0,18.6,18.3,17.8];
+ const now=new Date(),day=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
+ const rounds=[];
+ for(let i=0;i<7;i++){
+  const q=i/6,R={...WX[i]},date=day((6-i)*14+2);let best=null,bd=1e9;
+  for(let tr=0;tr<20000;tr++){
+   const holes=HOME.pars.map((par,j)=>demoHole(rnd,par,j,q,R));
+   const sc=holes.reduce((a,h)=>a+h.score,0),pt=holes.reduce((a,h)=>a+h.putts.length,0),tp=holes.filter(h=>h.putts.length>=3).length,fw=holes.filter(h=>h.par>3&&h.tee.res==='F').length,ob=holes.filter(h=>h.tee.ob==='ob').length,gir=holes.filter(h=>h.app.res==='G').length,pen=holes.reduce((a,h)=>a+h.pen,0),ud=holes.filter(h=>h.app.res!=='G'&&h.score<=h.par).length;
+   const dd=Math.abs(sc-T.score[i])*3+Math.abs(pt-T.putts[i])*2+Math.abs(tp-T.tp[i])*3+Math.max(0,Math.abs(fw-T.fw[i])-1)*2+Math.max(0,Math.abs(ud-T.ud[i])-1)*2+(ob<1&&i!==4?3:0)+Math.max(0,Math.abs(gir-T.gir[i])-1)*2+Math.max(0,pen-T.pen[i])*2;
+   if(dd<bd){bd=dd;best=holes}if(dd===0)break}
+  rounds.push({id:'demo-r'+i,date,course:HOME.name,home:true,start:0,si:HOME.si.slice(),tee:'yellow',yds:HOME.yards.yellow.slice(),...R,ph:Math.round(HC[i]*1.1),status:'done',holes:best,createdAt:now.getTime()-(6-i)*1e6,updatedAt:now.getTime()});
+ }
+ const hcp={};HC.forEach((v,i)=>{hcp['demo-h'+i]={date:i?day((6-(i-1))*14+1):day(6*14+16),idx:v,createdAt:now.getTime()-(8-i)*1e6}});
+ return{rounds,hcp};
+}
+function demoOn(){
+ const real=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+ const {rounds,hcp}=demoData();const map={};for(const r of rounds)map[r.id]=r;
+ try{
+  const put=(k,v)=>localStorage.setItem('gst-demo:'+k,JSON.stringify(v));
+  put('gst-drafts',map);put('gst-hcp',hcp);put('gst-cur',null);put('gst-hi',0);put('gst-courses',real('gst-courses')||{});
+  put('gst-settings',{...(real('gst-settings')||{}),lastCourse:HOME.name,lastPh:Math.round(17.8*1.1),lastTee:'yellow'});
+  localStorage.setItem('gst-demo','1');sessionStorage.setItem('gst-v',S.view);
+ }catch(e){for(const k of DK)localStorage.removeItem('gst-demo:'+k);return toast('Not enough space for demo data')}
+ location.reload();
+}
+function demoOff(){for(const k of DK)localStorage.removeItem('gst-demo:'+k);localStorage.removeItem('gst-demo');try{sessionStorage.setItem('gst-v',S.view==='summary'?'rounds':S.view)}catch(e){}location.reload()}
 
 /* ---------- views ---------- */
 /* ---------- icons ---------- */
@@ -1246,7 +1304,7 @@ const secH=(icon,title,extra='')=>`<div class="sec-h"><span class="ico">${ic(ico
 function spark(vals,w=150,h=44){if(vals.length<2)return'';const lo=Math.min(...vals),hi=Math.max(...vals),sp=(hi-lo)||1;
  const pts=vals.map((v,i)=>[3+i/(vals.length-1)*(w-6),3+(1-(v-lo)/sp)*(h-6)]);const last=pts[pts.length-1];
  return`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true" style="display:block"><polyline points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--volt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="var(--volt)"/></svg>`}
-const shortSync=t=>/^Saved|^Saving/.test(t)?(/^Saving/.test(t)?'Saving':'Saved'):/^(Connecting|Loading)/.test(t)?'Connecting':/View only/.test(t)?'View only':'Offline';
+const shortSync=t=>/^Demo/.test(t)?'Demo':/^Saved|^Saving/.test(t)?(/^Saving/.test(t)?'Saving':'Saved'):/^(Connecting|Loading)/.test(t)?'Connecting':/View only/.test(t)?'View only':'Offline';
 
 /* ---------- small renderers ---------- */
 const rowSh=(h,i,r)=>shp(h.score,h.par);
@@ -1264,7 +1322,7 @@ function vStart(){
  const TEE=[['black','Black','#141414'],['white','White','#f4f4ef'],['yellow','Yellow','#f2c31b']];
  const lt=S.settings.lastTee||'yellow';
  const CT=[['speed','Greens'],['ground','Ground'],['wind','Wind'],['temp','Temp']];const defs={speed:'normal',ground:'dry',wind:'calm',temp:'mild'};
- return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play</div><h2 class="ph-t">New <em>round</em></h2></div>${playHcp().top}</div>${playHcp().line}
+ return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play<button class="dtg" data-a="demo" aria-pressed="${S.demo}" aria-label="Demo mode">Demo<i></i></button></div><h2 class="ph-t">New <em>round</em></h2></div>${playHcp().top}</div>${playHcp().line}
  ${S.owner?act.map(r=>{const d=r.holes.filter(x=>x.score!=null).length;return`<button class="resume" data-a="open" data-v="${esc(r.id)}" aria-label="Resume ${esc(r.course)}, ${fmtDate(r.date)}">${ring(d/r.holes.length,{s:56,w:4,c:'var(--volt)',t:d})}<span><b>${esc(r.course)}</b><small>${fmtDate(r.date)}</small></span><span class="go">${ic('play')}</span></button>`}).join(''):''}
  </div></section>
  <section class="gut"><div class="wrap">${S.owner?`<form id="startf" class="one">
@@ -1472,7 +1530,7 @@ function secPutts(h){
  <div class="adds"><button class="tk add" data-a="add" data-v="putt" aria-label="Add putt">${ic('plus')}<span>Putt</span></button></div></div>`}
 
 function periodRounds(){
- const base=(S.demo?DEMO:rounds()).filter(r=>S.where==='all'||(S.where==='home')===isHome(r));
+ const base=rounds().filter(r=>S.where==='all'||(S.where==='home')===isHome(r));
  if(S.period==='all')return base;
  if(S.period==='3m'){const d=new Date();d.setDate(d.getDate()-91);const c=ymd(d);return base.filter(r=>r.date>=c)}
  if(S.period==='wk'){const d=new Date();d.setDate(d.getDate()-6);const c=ymd(d);return base.filter(r=>r.date>=c)}
@@ -1481,14 +1539,14 @@ function periodRounds(){
  return base.filter(r=>(r.date||'').startsWith(S.period));
 }
 function periodChips(){
- const base=S.demo?DEMO:rounds();const ms=[...new Set(base.map(r=>(r.date||'').slice(0,7)))].filter(Boolean).sort().reverse().slice(0,6);
+ const base=rounds();const ms=[...new Set(base.map(r=>(r.date||'').slice(0,7)))].filter(Boolean).sort().reverse().slice(0,6);
  const monS=k=>pdate(k+'-01').toLocaleDateString('en-GB',{month:'short',year:'2-digit'});
  const opts=[['all','All','All rounds'],['last','Last round','Last round'],['l5','Last 5','Last 5 rounds'],['wk','7 days','Last 7 days'],['3m','3 months','Last 3 months'],...ms.map(m=>[m,monS(m),monLab(m)])];
  if(!opts.some(o=>o[0]===S.period))S.period='all';
  return`<div class="fl" role="group" aria-label="Period">${opts.map(([v,l,a])=>`<button data-a="period" data-v="${v}" aria-pressed="${S.period===v}" aria-label="${a}">${l}</button>`).join('')}</div><div class="fl" role="group" aria-label="Course">${[['all','list','All','All courses'],['home','flag','Home','Home course'],['away','pin','Away','Away courses']].map(([v,i,l,a])=>`<button data-a="where" data-v="${v}" aria-pressed="${S.where===v}" aria-label="${a}">${ic(i)}${l}</button>`).join('')}</div>`;
 }
 const periodLabel=()=>({all:'All rounds',last:'Last round',l5:'Last 5 rounds',wk:'7 days','3m':'3 months'})[S.period]||monLab(S.period);
-function demoBanner(){return S.demo?`<div class="demo gut"><span>Sample data</span><button class="ib" data-a="demo" aria-label="Hide sample data">${ic('x')}</button></div>`:''}
+function demoBanner(){return S.demo?(S.confirm==='demo'?`<div class="demo gut" role="alert"><span>Remove demo data?</span><span class="dmb"><button class="ib" data-a="delno" aria-label="Keep demo on">${ic('x')}</button><button class="ib fill" data-a="demooff" aria-label="Remove demo data">${ic('check')}</button></span></div>`:`<div class="demo gut"><span>Demo data</span><button class="ib" data-a="demo" aria-label="Turn off demo">${ic('x')}</button></div>`):''}
 function emptyHero(which){return`<section class="hero gut" style="padding-bottom:40px"><div class="wrap"><div class="eyebrow">${which}</div><h1 class="h1">Play a<br><em>round</em></h1><div class="pill-row"><button class="pl" data-a="demo" aria-label="Preview with sample data">${ic('chart')}Preview</button>${S.owner?`<button class="pl" data-a="tab" data-v="play">${ic('flag')}Start</button>`:''}</div></div></section>`}
 const depthToggle=()=>`<div class="seg2" role="group" aria-label="Detail">${[['full','Full'],['quick','Quick']].map(([v,l])=>`<button data-a="depth" data-v="${v}" aria-pressed="${S.depth===v}">${l}</button>`).join('')}</div>`;
 
@@ -1577,7 +1635,7 @@ function goodRead(d,st){
  ${t?`<div class="gr-r"><span class="gr-n">${t}</span><div><b>Read misses</b><span>${d.rh} ${st?'right':'high'} · ${d.rl} ${st?'left':'low'}, even with good pace${v?`. <em>${v}</em>`:''}</span></div></div>`:''}</div>`}
 function blkGrid(o,withMonths,filters=true){
  const {d,st,html}=heatPanel(o);let months='';
- if(withMonths){const base=S.demo?DEMO:rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
+ if(withMonths){const base=rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
   const ms=Object.keys(by).sort().slice(-4).reverse();
   if(ms.length>1)months=`<div class="panel" style="margin-top:10px"><div class="mrow h"><span></span><span>${st?'Left':'High'}</span><span>Past</span><span>Good</span><span>Lag</span></div>${ms.map(m=>{const so=stats(by[m]),g=gridData(so.P),l=lagStat(pfilter(so.P));const mt=(a,b)=>`<div class="mm"><b>${pct(a,b)}</b><span class="t"><u style="--w:${pc(a,b).toFixed(2)}"></u></span></div>`;return`<div class="mrow"><span>${pdate(m+'-01').toLocaleDateString('en-GB',{month:'short'})}</span>${mt(st?g.left:g.high,st?g.left+g.right:g.high+g.low)}${mt(g.past,g.past+g.short)}${mt(g.ex+g.vg,g.n)}${mt(l.ins,l.a)}</div>`}).join('')}</div>`}
  return`${secH('target','Putt finish')}${filters?pfChips():''}${html}${months}`;
@@ -1642,7 +1700,7 @@ function clubTable(o){
  const rows=ACLUBS.filter(([k])=>o.ac[k]).map(([k,l])=>{const c=o.ac[k];return split(`${l} · ${c.g}/${c.n} greens`,[['Short',c.S,'#b3700a'],['Long',c.Lg,'#a23d78'],['Left',c.L,'#5b7566'],['Right',c.R,'#2a7f4f']],`${c.n} shots`)}).join('');
  return rows?`${secH('flag','Approach by club')}<div class="panel"><div class="sp">${rows}</div></div>`:''}
 function blkTrend(){
- const base=S.demo?DEMO:rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
+ const base=rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
  const ms=Object.keys(by).sort().slice(-6);if(ms.length<1)return'';
  const st=ms.map(m=>({m,o:stats(by[m])}));const mx=Math.max(...st.map(x=>x.o.drT*x.o.f),1);
  return`${secH('chart','By month')}<div class="panel"><div class="hbs">${st.map(({m,o})=>`<div class="hb nl"><span class="l">${monLab(m)}<small style="display:block;color:var(--mut);font-weight:600">${o.n}${o.holes?' · '+Math.round(o.strokes*o.f):''}</small></span><span class="t" style="display:flex;gap:1px">${CATS.map(([k,,c])=>`<u style="width:${o.dr[k]*o.f/mx*100}%;background:${c};transform:none;flex:none;border-radius:0"></u>`).join('')}</span><b>${fx(o.drT*o.f)}</b></div>`).join('')}</div>
@@ -1699,7 +1757,6 @@ function playHcp(){
  return{top,line};
 }
 function hcpList(){
- if(S.demo){const out=[];const d=new Date();let v=21.6;for(let i=8;i>=0;i--){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i*14);v=Math.round((v+(i%3===0?0.3:-0.35))*10)/10;out.push({id:'s'+i,date:ymd(t),idx:v})}return out}
  return Object.entries(S.hcp).map(([id,v])=>({id,...v})).filter(x=>x.date&&typeof x.idx==='number').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
 }
 function saveHcp(id,v){if(v)S.hcp[id]=v;else delete S.hcp[id];LS.set('gst-hcp',S.hcp);if(S.mode==='db'){(v?S.db.doc('hcp/'+id).set(v):S.db.doc('hcp/'+id).delete()).catch(()=>toast('Not saved to the cloud. Kept on this device.'))}}
@@ -1737,7 +1794,7 @@ function heroDonut(o){
  return`<div class="rg" style="--s:128px" role="img" aria-label="${fx(o.drT*o.f)} dropped shots a round"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="rt" cx="18" cy="18" r="15.9155" style="stroke-width:4"/>${segs}</svg><div class="rv"><b>${fx(o.drT*o.f)}</b><small>dropped</small></div></div>`}
 /* ---------- insights redesign ---------- */
 const IXSEC={putt:'putt',ch:'sg',pi:'sg',bk:'sg',tee:'tee',app:'tee',pen:'drop'};
-function ixBase(){return(S.demo?DEMO:rounds()).filter(r=>r.status!=='active'&&(S.where==='all'||(S.where==='home')===isHome(r)))}
+function ixBase(){returnrounds().filter(r=>r.status!=='active'&&(S.where==='all'||(S.where==='home')===isHome(r)))}
 function ixSeries(rs){return rs.filter(r=>r.status!=='active').map(r=>({r,x:stats([r])})).filter(o=>o.x.holes>=9).sort((a,b)=>(a.r.date||'').localeCompare(b.r.date||'')).slice(-10)}
 const ixD=d=>d?pdate(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
 const ixSay=t=>`<p class="ix-say">${t}</p>`;
@@ -1875,7 +1932,7 @@ function vInsights(){
  const rs=periodRounds();
  if(!rs.length&&!S.demo&&!rounds().length)return emptyHero('Insights')+`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`;
  const o=stats(rs);const F=findings(o);
- return`${demoBanner()}<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Insights</div>${depthToggle()}</div>${periodChips()}
+ return`<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Insights</div>${depthToggle()}</div>${periodChips()}
  ${ixSummary(o,rs)}
  ${!S.demo&&rounds().length<3?`<div class="pill-row"><button class="pl" data-a="demo" aria-label="Preview with sample data">${ic('chart')}Preview</button></div>`:''}</div></section>
  ${S.depth==='quick'?quickBlock(o,F):o.holes?ixFull(o,F,rs):`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`}`;
@@ -1886,7 +1943,7 @@ function vCoach(){
  const o=stats(rs);const st=S.settings;const F=findings(o);
  const L=hcpList(),cur=L[L.length-1];
  const rows=rs.map(r=>{const x=stats([r]);return`<div class="rw" role="group" aria-label="${esc(r.course)}, ${fmtDate(r.date)}, ${x.holes?x.strokes:'no score'}"><div><b>${esc(r.course)}</b><span>${fmtDate(r.date)} ${ic('duff')}${x.drT}</span></div><span class="sh k-n" style="--z:38px;color:var(--ink);box-shadow:none">${x.holes?x.strokes:'–'}</span><span class="sh" style="--z:34px">${x.putts}</span>${ring(pc(x.fw.F,x.fwN),{s:40,w:5,t:'',c:'var(--acc)'})}${ring(pc(x.gir,x.girN),{s:40,w:5,t:'',c:'var(--sky)'})}</div>`}).join('');
- return`${demoBanner()}<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Report</div>${depthToggle()}</div>${periodChips()}
+ return`<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Report</div>${depthToggle()}</div>${periodChips()}
  <h1 class="h1" style="margin-top:18px;overflow-wrap:anywhere;font-size:clamp(2.2rem,11vw,3.1rem)"><em>${esc(st.name||'Player')}</em></h1>
  <div class="meta" style="margin-top:12px">${cur?`<span class="mc">${ic('flag')}${cur.idx.toFixed(1)}</span>`:st.hcp?`<span class="mc">${ic('flag')}${esc(st.hcp)}</span>`:''}<span class="mc">${esc(periodLabel())}</span><span class="mc">${o.n} round${o.n===1?'':'s'}</span>${S.dl?`<button class="mc" data-a="csv" aria-label="Download hole data as CSV" style="min-height:44px">${ic('dl')}CSV</button>`:''}</div>
  <div class="orbs"><div class="orb"><div class="num">${o.holes?Math.round(o.strokes*o.f):'–'}</div><span>Avg</span></div><div class="orb"><div class="num">${o.holes?fx(o.putts*o.f):'–'}</div><span>Putts</span></div><div class="orb">${ring(pc(o.fw.F,o.fwN),{s:64,w:3.4,c:'var(--volt)',t:pct(o.fw.F,o.fwN).replace('%','')})}<span>Fairway %</span></div><div class="orb">${ring(pc(o.gir,o.girN),{s:64,w:3.4,c:'var(--volt)',t:pct(o.gir,o.girN).replace('%','')})}<span>GIR %</span></div></div></div></section>
@@ -1946,7 +2003,7 @@ function render(){
  pending=false;tabs();let h='';
  if(S.view==='play'){const r=curRound();if(r){if(S.hi>=r.holes.length)S.hi=0;h=vHole(r)}else h=vStart()}
  else if(S.view==='insights')h=vInsights();else if(S.view==='coach')h=vCoach();else if(S.view==='summary')h=vSummary();else h=vRounds();
- const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=h;
+ const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=(S.view==='play'&&!curRound()&&S.confirm!=='demo'?'':demoBanner())+h;
  if(S.view==='play'&&$('#startf')){wxAuto(false);fitStart()}
  {const v=$('#h9v');if(v&&v.children.length>1)v.scrollLeft=(+v.dataset.pg)*v.clientWidth}
 }
@@ -1981,7 +2038,8 @@ function act(el){
  case'po':S.po=S.po===v?null:v;return render();
  case'xp':S.xp=(S.xp===v||(S.xp===undefined&&el.dataset.first==='1'))?'':v;return render();
  case'depth':S.depth=v;LS.set('gst-depth',v);return render();
- case'demo':S.demo=!S.demo;if(S.demo&&!DEMO.length)DEMO=demoRounds();S.period='all';return render();
+ case'demo':if(S.demo){S.confirm='demo';render();window.scrollTo(0,0);return}demoOn();return;
+ case'demooff':demoOff();return;
  case'fsel':if(/^f-(speed|ground|wind|temp)$/.test(k))el.parentNode.dataset.u=1;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));if(/^f-(speed|ground|wind|temp)$/.test(k))condSum();if(k==='f-where'){const tl=$('#f-tl');if(tl)tl.hidden=v!=='home';const w=$('#f-cw');if(w){w.hidden=v==='home';if(v!=='home')$('#f-course').focus()}}return;
  case'open':{S.cur=v;LS.set('gst-cur',v);const ro=S.map[v];if(ro&&ro.status!=='active'){ro.status='active';persist(ro)}S.hi=0;return go('play')}
  case'sum':S.sumId=v;return go('summary');
@@ -2106,12 +2164,11 @@ async function csv(){
 
 /* ---------- art ---------- */
 
-let DEMO=[];
 
 /* ---------- boot ---------- */
 render();setSync('Connecting…');
 (async()=>{
- const cl=window.claude;if(!cl||!cl.use){S.mode='local';setSync('Saved on this device');render();return}
+ const cl=window.claude;if(S.demo){S.mode='local';setSync('Demo data, separate from your rounds');render();return}if(!cl||!cl.use){S.mode='local';setSync('Saved on this device');render();return}
  const lt=setTimeout(()=>{if(S.mode==='connecting')setSync('Saved on phone, syncing when it can')},10000);
  cl.use('downloads').then(d=>{S.dl=d;if(d&&S.view==='coach')render()}).catch(()=>{});
  const [user,db]=await Promise.all([cl.use('user').catch(()=>null),cl.use('db').catch(()=>null)]);
