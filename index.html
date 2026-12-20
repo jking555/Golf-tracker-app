@@ -23,6 +23,8 @@
 .ix-br .i{color:var(--mut)}.ix-br .cv{width:18px;height:18px;color:var(--mut)}
 .ix-br .t,.ix-hr .t{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.ix-br .t u,.ix-hr .t u{display:block;height:100%;border-radius:5px}
 .ix-br b{text-align:right;font-weight:800}
+.ix-sl{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:8px;align-items:center;min-height:28px;font:650 .85rem var(--font)}.ix-sl .t{height:12px;border-radius:6px;background:var(--fill);overflow:hidden}.ix-sl .t u{display:block;height:100%;border-radius:6px}.ix-sl b{text-align:right}
+.ix-tp{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:30px;font:650 .85rem var(--font);border-top:1px solid var(--line,rgba(128,128,128,.2))}.ix-tp:first-of-type{border-top:0}.ix-tp em{font-style:normal;color:var(--mut);font-size:.8rem}.ix-tp b{font-weight:800}
 .ix-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ix-t{background:var(--fill);border-radius:18px;padding:12px}
 .ix-t span{font:700 .76rem var(--font);color:var(--mut);display:block}
@@ -1000,7 +1002,7 @@ function stats(rs){
   if(h.par>3&&h.tee?.res){o.fwN++;const t=h.tee.res;const k=t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X';o.fw[k]++;
    if(h.tee.club){const c=o.clubs[h.tee.club]||(o.clubs[h.tee.club]={n:0,f:0,l:0,r:0});c.n++;if(k==='F')c.f++;if(k==='L')c.l++;if(k==='R')c.r++}}
   if(h.app?.res&&h.app.club&&ACN[h.app.club]){const c=o.ac[h.app.club]||(o.ac[h.app.club]={n:0,g:0,S:0,Lg:0,L:0,R:0});c.n++;if(h.app.res==='G')c.g++;for(const k of (AXES[h.app.res]||[]))c[k]++}
-  if(h.app?.res){o.girN++;if(h.app.res==='G')o.gir++;else{o.appMiss[h.app.res]=(o.appMiss[h.app.res]||0)+1;for(const k of (AXES[h.app.res]||[]))o.ax[k]++;if(AXES[h.app.res])o.AP.push({res:h.app.res,club:h.app.club||null,wind:r.wind,temp:r.temp,ground:r.ground});o.scrN++;if(h.score<=h.par)o.scr++}}
+  if(h.app?.res){o.girN++;if(h.app.res==='G')o.gir++;else{o.appMiss[h.app.res]=(o.appMiss[h.app.res]||0)+1;for(const k of (AXES[h.app.res]||[]))o.ax[k]++;if(AXES[h.app.res])o.AP.push({res:h.app.res,club:h.app.club||null,wind:r.wind,temp:r.temp,tc:r.tc,ground:r.ground});o.scrN++;if(h.score<=h.par)o.scr++}}
   (h.putts||[]).forEach((p,i)=>o.P.push({...p,first:i===0,last:i===h.putts.length-1,hp:h.putts.length,speed:r.speed}));
   {const F=sgFinish(h);(h.sg||[]).forEach((s,i)=>o.SG.push({...s,fin:F.sg[i]}));(h.bk||[]).forEach((b,i)=>o.BK.push({...b,fin:F.bk[i]}))}
  }
@@ -1591,15 +1593,10 @@ function blkLong(o){
  const clubs=CLUBS.filter(([k])=>o.clubs[k]).map(([k,l])=>{const c=o.clubs[k];return split(l,[['Left',c.l,'#5b7566'],['Fwy',c.f,'#2a7f4f'],['Right',c.r,'#b3700a'],['Other',c.n-c.f-c.l-c.r,'#c0392b']],c.n)}).join('');
  return`${secH('tee','Tee')}<div class="panel"><div style="display:flex;gap:16px;align-items:center">${ring(pc(fw.F,t),{s:84,t:pct(fw.F,t),sub:'fairways'})}<div class="sp" style="flex:1">${split('All',[['Left',fw.L,'#5b7566'],['Fwy',fw.F,'#2a7f4f'],['Right',fw.R,'#b3700a'],['Other',fw.X,'#c0392b']],t)}</div></div>${clubs?`<div class="sp" style="margin-top:16px">${clubs}</div>`:''}</div>
  ${secH('flag','Approach')}<div class="panel"><div class="mg" role="group" aria-label="Approach results">${cross('LgL','arr','rul')}${cross('Lg','arr','')}${cross('LgR','arr','rur')}${cross('L','arr','rl')}${cross('G','ongreen','')}${cross('R','arr','rr')}${cross('SL','arr','rdl')}${cross('S','arr','rd')}${cross('SR','arr','rdr')}</div>
- <div class="chips"><span class="chp">${ic('bunker')}${am.GB}</span><span class="chp">${ic('stake')}${am.P}</span><span class="chp">${ic('undo')}${am.X}</span></div></div>${clubTable(o)}${condTable(o)}`}
+ <div class="chips"><span class="chp">${ic('bunker')}${am.GB}</span><span class="chp">${ic('stake')}${am.P}</span><span class="chp">${ic('undo')}${am.X}</span></div></div>${clubTable(o)}`}
 function clubTable(o){
  const rows=ACLUBS.filter(([k])=>o.ac[k]).map(([k,l])=>{const c=o.ac[k];return split(`${l} · ${c.g}/${c.n} greens`,[['Short',c.S,'#b3700a'],['Long',c.Lg,'#a23d78'],['Left',c.L,'#5b7566'],['Right',c.R,'#2a7f4f']],`${c.n} shots`)}).join('');
  return rows?`${secH('flag','Approach by club')}<div class="panel"><div class="sp">${rows}</div></div>`:''}
-function condTable(o){
- const rows=CONDS.map(([k,f,lab])=>{const a=o.AP.filter(x=>x[f]===k);if(!a.length)return'';const sh=a.filter(x=>AXES[x.res].includes('S')).length,lg=a.filter(x=>AXES[x.res].includes('Lg')).length,n=sh+lg;
-  const [cl,tx,aria]=n>=4?(sh/n>=.7?['up','+1','Take one more club']:lg/n>=.7?['dn','−1','Take one less club']:['','OK','About right']):['','–','Not enough data'];
-  return`<div class="cr">${cic(f,k)}<div><b>${cap(k)}<small>${sh} · ${lg}</small></b><div class="two"><u style="width:${n?sh/n*100:0}%;background:var(--amber)"></u><u style="width:${n?lg/n*100:0}%;background:var(--sky);margin-left:auto"></u></div></div><div class="adv ${cl}" aria-label="${aria}">${tx}</div></div>`}).join('');
- return rows?`${secH('wind','Club by weather')}<div class="panel"><div class="leg"><span style="color:var(--amber)">Short</span><span style="color:var(--sky)">Long</span></div>${rows}</div>`:''}
 function blkTrend(){
  const base=S.demo?DEMO:rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
  const ms=Object.keys(by).sort().slice(-6);if(ms.length<1)return'';
@@ -1770,15 +1767,42 @@ function ixShort(o,F){
  const cell=(c,hot)=>c.n?`<span class="ix-fc${hot?' hot':''}"><b>${c.b} of ${c.n}</b><em>${pct(c.b,c.n)}</em></span>`:`<span class="ix-fc"><em>–</em></span>`;
  const tbl=T.some(r=>r.firm.n||r.soft.n)?`<p class="ix-h">10 ft+ away or missed the green</p><div class="ix-fs"><span></span><span class="ix-fh">Firm</span><span class="ix-fh">Soft</span>${T.map(r=>`<span class="ix-fl">${ic(r.l==='Pitching'?'pitch':'chip')}${r.l}</span>${cell(r.firm,w&&w.r===r&&w.g==='firm')}${cell(r.soft,w&&w.r===r&&w.g==='soft')}`).join('')}</div>`:'';
  return`${secH('chip','Short game')}<div class="panel"><p class="ix-sub" style="margin:0 0 8px">Finished inside 6 ft</p><div class="rings">${gt('Chipping',pc(cl(CH),CH.length),pct(cl(CH),CH.length),`${cl(CH)}/${CH.length}`)}${gt('Pitching',pc(cl(PI),PI.length),pct(cl(PI),PI.length),`${cl(PI)}/${PI.length}`)}${gt('Bunkers',pc(cl(BK),BK.length),pct(cl(BK),BK.length),`${cl(BK)}/${BK.length}`)}</div>${tbl}${say?ixSay(esc(say)):''}</div>`}
+function ixSL(o){
+ const isS=x=>AXES[x.res].includes('S'),isL=x=>AXES[x.res].includes('Lg');
+ const A=o.AP.filter(x=>isS(x)||isL(x));const sh=A.filter(isS).length,lg=A.length-sh;if(A.length<3)return null;
+ const bnd=x=>x.tc!=null?(x.tc<10?0:x.tc<=18?1:2):({cold:0,mild:1,warm:2}[x.temp]??1);
+ const BL=['Below 10°','10–18°','Above 18°'];
+ const B=[0,1,2].map(i=>{const a=A.filter(x=>bnd(x)===i),s=a.filter(isS).length,t=a.map(x=>x.tc).filter(v=>v!=null);return{i,l:BL[i],n:a.length,s,g:a.length-s,lo:t.length?Math.min(...t):null,hi:t.length?Math.max(...t):null}});
+ let head='';
+ if(sh>=5&&sh>=2*lg)head=lg?`You miss short ${Math.round(sh/lg)}× more than long. Take one more club.`:'Every short-or-long miss came up short. Take one more club.';
+ else if(lg>=5&&lg>=2*sh)head=sh?`You miss long ${Math.round(lg/sh)}× more than short. Take one less club.`:'Every short-or-long miss went long. Take one less club.';
+ else if(A.length>=6)head='Your short and long misses are about even: distance control is fine.';
+ const ok=B.filter(b=>b.n>=4),q=b=>b.s/b.n;let why='';
+ if(head&&sh>lg){
+  if(ok.length<=1){const b=ok[0]||B.filter(b=>b.n).sort((a,c)=>c.n-a.n)[0];const w=['cold','mild','warm'][b.i],oth=b.i===0?'milder':b.i===2?'cooler':'colder or warmer';
+   why=`All these misses came in ${w} weather${b.lo!=null?` (${b.lo===b.hi?b.lo:b.lo+'–'+b.hi}°)`:''}, so we can't tell yet if it's the ${b.i===0?'cold':'weather'} or your yardages. A few ${oth} rounds will tell.`}
+  else{const c=B[0],r={n:B[1].n+B[2].n,s:B[1].s+B[2].s};
+   if(c.n>=4&&r.n>=4&&q(c)-q(r)>=.2)why=`It's the cold: ${pct(c.s,c.n)} short below 10°, against ${pct(r.s,r.n)} in milder weather. Below 10°, take one more club.`;
+   else if(ok.every(b=>q(b)>=.6))why="It's not the weather. You come up short in every temperature, so you probably hit each club shorter than you think. Check your yardages or take one more club.";}}
+ else if(head&&lg>sh){const w=B[2];if(w.n>=4&&w.g/w.n>=.7)why=`Most long misses came in warm weather (${pct(w.g,w.n)}): the ball flies further, so take one less club when it's above 18°.`}
+ const clubs=ACLUBS.map(([k,l])=>({l,c:o.ac[k]})).filter(x=>x.c&&x.c.S>=2&&x.c.S/x.c.n>=.4&&x.c.S/Math.max(1,x.c.S+x.c.Lg)>=.6).sort((a,b)=>b.c.S-a.c.S).slice(0,3);
+ const mx=Math.max(sh,lg,1);
+ return{sh,lg,html:`<p class="ix-h">Short or long?</p>
+ <div class="ix-sl"><span>Short</span><span class="t"><u style="width:${(sh/mx*100).toFixed(1)}%;background:#b3700a"></u></span><b>${sh}</b></div>
+ <div class="ix-sl"><span>Long</span><span class="t"><u style="width:${(lg/mx*100).toFixed(1)}%;background:#a23d78"></u></span><b>${lg}</b></div>
+ ${head?ixSay(esc(head)):''}
+ <p class="ix-h">By temperature</p>${B.map(b=>`<div class="ix-tp"><span>${b.l}</span>${b.n?`<em>${b.s} short · ${b.g} long</em><b>${pct(b.s,b.n)} short</b>`:'<em>No rounds yet</em><b></b>'}</div>`).join('')}
+ ${why?ixSay(esc(why)):''}
+ ${clubs.length?`<p class="ix-sub" style="margin-top:10px">Clubs most often short: ${clubs.map(x=>`${esc(x.l)} (${x.c.S} of ${x.c.n})`).join(', ')}</p>`:''}`}}
 function ixLong(o,F){
  const fw=o.fw,lr=fw.L+fw.R,am=o.ax,tot=o.scrN-o.appMiss.GB-o.appMiss.P-o.appMiss.X;
  const D=[['S','short'],['Lg','long'],['L','left'],['R','right']].sort((a,b)=>am[b[0]]-am[a[0]])[0];
- const f=F.find(x=>x.cat==='app')||F.find(x=>x.cat==='tee');
- let say=f?f.t:'';if(!say&&tot>=5&&D[0]==='S'&&am.S/tot>=.4)say="Take one more club into greens: you're short far more than long.";
+ const sl=ixSL(o);const f=F.find(x=>x.cat==='app'&&!(sl&&(x.key==='S'||x.key==='Lg')))||F.find(x=>x.cat==='tee');
+ let say=f?f.t:'';if(!say&&!sl&&tot>=5&&D[0]==='S'&&am.S/tot>=.4)say="Take one more club into greens: you're short far more than long.";
  return`${secH('tee','Tee and approach')}<div class="panel"><div class="ix-tiles">
  ${ixTile('Fairways hit',pct(fw.F,o.fwN),lr?`Misses: ${pct(fw.L,o.fwN)} left, ${pct(fw.R,o.fwN)} right · ${fw.F}/${o.fwN}`:`${fw.F}/${o.fwN}`)}
  ${ixTile('Greens missed',tot?cap(D[1]):'–',tot?`${am[D[0]]} of ${tot} missed greens finished ${D[1]}`:'No misses logged')}
- </div>${say?ixSay(esc(say)):''}</div>`}
+ </div>${say?ixSay(esc(say)):''}${sl?sl.html:''}</div>`}
 function ixFull(o,F,rs){
  return`<section class="gut"><div class="wrap">${ixTrends(rs)}${ixWhere(o)}${ixScoring(o)}</div></section>
  <section class="gut"><div class="wrap">${ixPutting(o,F)}</div></section>${acc('putt','cup','Putting details','',()=>`<div class="pmrow">${pmSw()}</div>`+(PM()==='quick'?blkQuick(o):blkGrid(o,true)+blkPutting(o)))}
