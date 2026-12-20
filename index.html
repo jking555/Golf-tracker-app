@@ -161,6 +161,12 @@ textarea.in{min-height:96px;resize:vertical}
 .pips{display:flex;gap:3px}.pips b{width:7px;height:3px;border-radius:2px;background:rgba(255,255,255,.28)}.pips b.on{background:var(--volt)}
 .scs{display:flex;gap:6px;overflow-x:auto;margin:18px -16px 0;padding:6px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
 .scs::-webkit-scrollbar{display:none}
+.phrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.phc{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:72px;padding:10px 14px;border-radius:18px;background:var(--fill)}
+.phc .lbl{margin:0}.phc b{font:800 1.4rem/1 var(--fontd)}.phc .in{min-height:36px;padding:4px 0;background:none;font:800 1.4rem/1 var(--fontd);border-radius:0}
+.phs{margin:6px 2px 0;font:600 .8rem var(--font);color:var(--mut)}
+.h9.dots .hn{height:66px;gap:4px}
+.hd{display:flex;gap:3px;height:6px}.hd i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.25)}
 .h9{display:flex;align-items:center;gap:4px;margin:8px -8px 0}
 .h9a{flex:none;width:30px;height:58px;display:grid;place-items:center;border-radius:15px;color:var(--on-deep);background:rgba(255,255,255,.08)}
 .h9a .ic{width:18px;height:18px}.h9a[disabled]{opacity:.25}
@@ -1162,12 +1168,16 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const CATICON={tee:'tee',app:'flag',ch:'chip',pi:'pitch',bk:'bunker',putt:'cup',pen:'stake'};
 const NM={'-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double','3':'Triple','4':'+4'};
 const sk=(s,p)=>s==null?'n':s-p<=-2?'e':s-p===-1?'u':s===p?'p':s-p===1?'b':'d';
+function phText(P,n){if(P==null||P===''||!(+P>=0))return'Optional. Shows the holes where you get a shot.';P=Math.round(+P);if(!P)return'No shots given.';
+ const b=Math.floor(P/n),m=P%n;const hard=k=>n===18?`stroke index 1–${k}`:`the ${k} hardest hole${k===1?'':'s'} of the nine`;
+ return b===0?`1 shot on ${hard(m)}.`:`${b===1?'1 shot':b+' shots'} on every hole${m?`, ${b+1} on ${hard(m)}`:''}.`}
+function shotsOn(r,i){if(r.ph==null||!r.si||r.si.length!==r.holes.length)return 0;const n=r.holes.length,P=r.ph;const rank=r.si.filter(x=>x<r.si[i]).length+1;return Math.floor(P/n)+(rank<=P%n?1:0)}
 function h9pg(r){const n=Math.ceil(r.holes.length/9);const pg=S.h9&&S.h9.hi===S.hi?S.h9.pg:Math.floor(S.hi/9);return Math.min(n-1,Math.max(0,pg))}
-function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=h9pg(r);
- const btn=(x,i)=>`<button class="hn" data-a="go" data-v="${i}" aria-current="${i===S.hi}" aria-label="Hole ${i+1+(r.start||0)}${x.score!=null?', '+x.score:', not scored'}"><b>${i+1+(r.start||0)}</b>${x.score!=null?shp(x.score,x.par):'<span class="sh hx"></span>'}</button>`;
+function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=h9pg(r),dots=r.ph!=null&&!!r.si;
+ const btn=(x,i)=>`<button class="hn" data-a="go" data-v="${i}" aria-current="${i===S.hi}" aria-label="Hole ${i+1+(r.start||0)}${dots&&shotsOn(r,i)?`, ${shotsOn(r,i)} shot${shotsOn(r,i)>1?'s':''} given`:''}${x.score!=null?', '+x.score:', not scored'}"><b>${i+1+(r.start||0)}</b>${dots?`<span class="hd">${'<i></i>'.repeat(shotsOn(r,i))}</span>`:''}${x.score!=null?shp(x.score,x.par):'<span class="sh hx"></span>'}</button>`;
  const pages=Array.from({length:n},(_,p)=>`<div class="h9p">${r.holes.slice(p*9,p*9+9).map((x,j)=>btn(x,p*9+j)).join('')}</div>`).join('');
- return n>1?`<div class="h9" role="group" aria-label="Holes"><button class="h9a" data-a="nine" data-v="-1" aria-label="Front 9"${pg===0?' disabled':''}>${ic('back')}</button><div class="h9v" id="h9v" data-pg="${pg}">${pages}</div><button class="h9a" data-a="nine" data-v="1" aria-label="Back 9"${pg===n-1?' disabled':''}>${ic('chev')}</button></div>`
-  :`<div class="h9 one" role="group" aria-label="Holes"><div class="h9v">${pages}</div></div>`}
+ return n>1?`<div class="h9${dots?' dots':''}" role="group" aria-label="Holes"><button class="h9a" data-a="nine" data-v="-1" aria-label="Front 9"${pg===0?' disabled':''}>${ic('back')}</button><div class="h9v" id="h9v" data-pg="${pg}">${pages}</div><button class="h9a" data-a="nine" data-v="1" aria-label="Back 9"${pg===n-1?' disabled':''}>${ic('chev')}</button></div>`
+  :`<div class="h9 one${dots?' dots':''}" role="group" aria-label="Holes"><div class="h9v">${pages}</div></div>`}
 function h9arrows(v,pg){const n=v.children.length,w=v.parentNode;const [a,b]=w.querySelectorAll('.h9a');if(a)a.disabled=pg===0;if(b)b.disabled=pg===n-1}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='h9v')h9s(t)},true);
 let h9t=0;function h9s(v){clearTimeout(h9t);h9t=setTimeout(()=>{const pg=Math.round(v.scrollLeft/Math.max(1,v.clientWidth));if(pg!==+v.dataset.pg){v.dataset.pg=pg;S.h9={hi:S.hi,pg};h9arrows(v,pg)}},120)}
@@ -1215,6 +1225,8 @@ function vStart(){
  <datalist id="courselist">${cs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
  <div id="f-tl"><div class="sec-h"><h2>Tees</h2></div><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i>${l}`,lt)).join('')}</div></div>
  <div class="sec-h"><h2>Holes</h2></div><div class="tks g3">${[['18','18','All'],['front','9','Front'],['back','9','Back']].map(([v,n,l])=>fsel('f-n',v,'tk big',`<b>${n}</b><span>${l}</span>`,'18',v==='18'?'18 holes':v==='front'?'Front 9':'Back 9')).join('')}</div>
+ ${(()=>{const hl=Object.entries(S.hcp).map(([id,v])=>v).filter(x=>x&&typeof x.idx==='number'&&x.date).sort((a,b)=>a.date.localeCompare(b.date)).pop();const lp=S.settings.lastPh;
+  return`<div class="phrow"><div class="phc"><span class="lbl">Handicap index</span><b class="num">${hl?hl.idx.toFixed(1):'–'}</b></div><label class="phc"><span class="lbl">Playing handicap</span><input id="f-ph" class="in" type="number" inputmode="numeric" min="0" max="54" step="1" value="${lp!=null?lp:''}" placeholder="Optional" aria-describedby="f-phs"></label></div><p class="phs" id="f-phs">${esc(phText(lp,18))}</p>`})()}
  <div class="sec-h"><h2>Weather</h2></div>
  <div class="wrow"><button type="button" id="wx" class="wxb" data-a="wx" data-s="${S.wx?S.wx.st:'idle'}" aria-label="Fill conditions from the weather">${ic('wx')}<span aria-live="polite">${S.wx?esc(S.wx.txt):'Auto'}</span></button><button type="button" id="csum" class="csum" data-a="csopen" aria-label="Adjust conditions">${condIcons2(CT.map(([k])=>[k,defs[k]]))}<span>Adjust</span></button></div>
  ${sheetHtml('start',condRows('start'),false)}
@@ -1943,13 +1955,14 @@ document.addEventListener('submit',e=>{if(e.target.id!=='hcpf')return;e.preventD
  const plus=raw.startsWith('+');const idx=plus?-Math.abs(v):v;
  saveHcp(uid(),{date:$('#h-date').value||today(),idx:Math.round(idx*10)/10,createdAt:Date.now()});$('#h-idx').value='';$('#h-idx').blur();S.hp=null;render();toast('Index added');
 });
+document.addEventListener('input',e=>{if(e.target.id==='f-ph'){const s=$('#f-phs'),n=document.querySelector('[data-k="f-n"][aria-pressed=true]');if(s)s.textContent=phText(e.target.value,n&&n.dataset.v!=='18'?9:18)}});
 document.addEventListener('input',e=>{if(e.target.id==='h-idx'){const er=$('#h-err');if(er)er.hidden=true}});
 document.addEventListener('submit',e=>{if(e.target.id!=='startf')return;e.preventDefault();
  const sel=k=>document.querySelector(`[data-k="${k}"][aria-pressed=true]`)?.dataset.v;const home=sel('f-where')!=='away';
  const name=home?HOME.name:($('#f-course').value.trim()||'My course');
  const nv=sel('f-n')||'18',n=nv==='18'?18:9,off=nv==='back'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
- const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
- S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);
+ const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),ph:(v=>v===''||!(+v>=0)?null:Math.min(54,Math.round(+v)))($('#f-ph')?.value??''),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
+ S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);
 });
 let noteT;
 document.addEventListener('input',e=>{const t=e.target;
