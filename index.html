@@ -1173,7 +1173,8 @@ function demoHole(rnd,par,i,q,R){
    else if(res==='thin'){h.sg.push({kind:'chip',lie:'rough',ground:R.ground==='dry'?'firm':'soft',res:'green'});res='green'}
   }else{
    const gr=R.ground==='dry'?'firm':'soft';
-   const s={kind:h.app.res==='X'||/^Lg/.test(h.app.res)?'pitch':rnd()<.7?'chip':'pitch',lie:pick(['fw','rough','rough','tight']),ground:gr,res:P([['duff',(gr==='soft'?.12:.08)-.04*q],['thin',.07-.03*q],['close',.26+.10*q],['green',1]])};
+   const kind=h.app.res==='X'||/^Lg/.test(h.app.res)?'pitch':rnd()<.7?'chip':'pitch',lie=pick(['fw','rough','rough','tight']),bare=lie==='tight';
+   const s={kind,lie,ground:gr,res:P([['duff',bare?.30-.06*q:.03],['thin',bare?.18-.05*q:.02],['close',bare?.12+.05*q:.30+.10*q],['green',1]])};
    h.sg.push(s);res=s.res;
    if(res==='duff'||res==='thin'){const s2={...s,kind:'chip',res:P([['close',.25],['green',1]])};h.sg.push(s2);res=s2.res}
   }
@@ -1194,7 +1195,7 @@ function demoHole(rnd,par,i,q,R){
 }
 function demoData(){
  let seed=20261;const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
- const T={score:[97,96,97,94,95,92,90],putts:[38,37,37,36,35,34,33],tp:[3,3,3,2,2,1,1],fw:[5,6,5,6,6,7,7],gir:[4,4,5,5,5,6,6],pen:[3,3,3,2,3,2,2],ud:[3,3,3,3,4,4,4]};
+ const T={score:[97,96,97,94,95,92,90],putts:[38,37,37,36,35,34,33],tp:[3,3,3,2,2,1,1],fw:[5,6,5,6,6,7,7],gir:[4,4,5,5,5,6,6],pen:[2,2,2,2,2,1,1],ud:[3,3,3,3,4,4,4],bb:[2,2,2,2,1,1,1]};
  const WX=[{speed:'normal',ground:'dry',wind:'breezy',temp:'mild',tc:17},{speed:'fast',ground:'dry',wind:'calm',temp:'warm',tc:20},{speed:'normal',ground:'damp',wind:'windy',temp:'mild',tc:14},{speed:'slow',ground:'wet',wind:'breezy',temp:'mild',tc:11},{speed:'slow',ground:'damp',wind:'calm',temp:'cold',tc:8},{speed:'slow',ground:'wet',wind:'windy',temp:'cold',tc:6},{speed:'normal',ground:'damp',wind:'breezy',temp:'cold',tc:5}];
  const HC=[19.8,19.6,19.5,19.6,19.0,18.6,18.3,17.8];
  const now=new Date(),day=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
@@ -1203,8 +1204,8 @@ function demoData(){
   const q=i/6,R={...WX[i]},date=day((6-i)*14+2);let best=null,bd=1e9;
   for(let tr=0;tr<20000;tr++){
    const holes=HOME.pars.map((par,j)=>demoHole(rnd,par,j,q,R));
-   const sc=holes.reduce((a,h)=>a+h.score,0),pt=holes.reduce((a,h)=>a+h.putts.length,0),tp=holes.filter(h=>h.putts.length>=3).length,fw=holes.filter(h=>h.par>3&&h.tee.res==='F').length,ob=holes.filter(h=>h.tee.ob==='ob').length,gir=holes.filter(h=>h.app.res==='G').length,pen=holes.reduce((a,h)=>a+h.pen,0),ud=holes.filter(h=>h.app.res!=='G'&&h.score<=h.par).length;
-   const dd=Math.abs(sc-T.score[i])*3+Math.abs(pt-T.putts[i])*2+Math.abs(tp-T.tp[i])*3+Math.max(0,Math.abs(fw-T.fw[i])-1)*2+Math.max(0,Math.abs(ud-T.ud[i])-1)*2+(ob<1&&i!==4?3:0)+Math.max(0,Math.abs(gir-T.gir[i])-1)*2+Math.max(0,pen-T.pen[i])*2;
+   const sc=holes.reduce((a,h)=>a+h.score,0),pt=holes.reduce((a,h)=>a+h.putts.length,0),tp=holes.filter(h=>h.putts.length>=3).length,fw=holes.filter(h=>h.par>3&&h.tee.res==='F').length,ob=holes.filter(h=>h.tee.ob==='ob').length,gir=holes.filter(h=>h.app.res==='G').length,pen=holes.reduce((a,h)=>a+h.pen,0),ud=holes.filter(h=>h.app.res!=='G'&&h.score<=h.par).length,sgs=holes.flatMap(h=>h.sg.filter(x=>x.kind!=='pitch')),bb=sgs.filter(x=>x.lie==='tight'&&(x.res==='duff'||x.res==='thin')).length,ob2=sgs.filter(x=>x.lie!=='tight'&&(x.res==='duff'||x.res==='thin')).length;
+   const dd=Math.abs(sc-T.score[i])*3+Math.abs(pt-T.putts[i])*2+Math.abs(tp-T.tp[i])*3+Math.max(0,Math.abs(fw-T.fw[i])-1)*2+Math.max(0,Math.abs(ud-T.ud[i])-1)*2+(ob<1&&i!==4?3:0)+Math.max(0,Math.abs(gir-T.gir[i])-1)*2+Math.max(0,pen-T.pen[i])*4+Math.max(0,T.bb[i]-bb)*3+ob2*2;
    if(dd<bd){bd=dd;best=holes}if(dd===0)break}
   rounds.push({id:'demo-r'+i,date,course:HOME.name,home:true,start:0,si:HOME.si.slice(),tee:'yellow',yds:HOME.yards.yellow.slice(),...R,ph:Math.round(HC[i]*1.1),status:'done',holes:best,createdAt:now.getTime()-(6-i)*1e6,updatedAt:now.getTime()});
  }
@@ -1681,7 +1682,9 @@ function blkAround(o){
  const row=(l,a,badK)=>{const r=a.filter(x=>x.res);if(!r.length)return'';const b=r.filter(x=>badK.includes(x.res)).length,c=r.filter(x=>x.res==='close').length;
   return`<div class="ar"><b>${l}</b><span class="n">${r.length}</span><div class="two" role="img" aria-label="${l}: ${pct(c,r.length)} close, ${pct(b,r.length)} poor"><u style="width:${c/r.length*100}%;background:var(--acc)"></u><u style="width:${b/r.length*100}%;background:var(--flag);margin-left:auto"></u></div><div class="v"><span style="color:var(--acc)">${ic('target')}${pct(c,r.length)}</span><span style="color:var(--flag)">${pct(b,r.length)}${ic('bolt')}</span></div></div>`};
  const SG=o.SG,BK=o.BK;
- const sgRows=(A,all)=>[['Firm ground',A.filter(s=>s.ground==='firm')],['Soft ground',A.filter(s=>s.ground==='soft')],['Fringe',A.filter(s=>s.lie==='fw')],['Rough',A.filter(s=>s.lie==='rough')],['Tight lie',A.filter(s=>s.lie==='tight')]].map(([l,a])=>frow(l,a)).join('');
+ const lieNote=A=>{const L=[['fw','fringe'],['rough','rough'],['tight','tight or bare lies']].map(([k,t])=>{const a=A.filter(x=>x.lie===k&&x.res);return{t,n:a.length,b:a.filter(x=>x.res==='duff'||x.res==='thin').length}});const w=L.reduce((m,x)=>x.n&&x.b/x.n>(m?m.b/m.n:-1)?x:m,null);if(!w||w.n<5)return'';const ot=L.filter(x=>x!==w),on=ot.reduce((a,x)=>a+x.n,0),ob=ot.reduce((a,x)=>a+x.b,0),wr=w.b/w.n,orr=on?ob/on:0;
+  return wr>=.2&&wr>=2*orr?`<p class="qtip" style="margin-top:10px">Your biggest short-game leak: from ${w.t} you duff or thin ${pct(w.b,w.n)} of shots, against ${pct(ob,on)} from other lies.${w.t[0]==='t'?' Off bare lies, try a hybrid or rescue with a putting stroke: it is much harder to duff or thin.':''}</p>`:''};
+ const sgRows=(A,all)=>[['Firm ground',A.filter(s=>s.ground==='firm')],['Soft ground',A.filter(s=>s.ground==='soft')],['Fringe',A.filter(s=>s.lie==='fw')],['Rough',A.filter(s=>s.lie==='rough')],['Tight or bare lie',A.filter(s=>s.lie==='tight')]].map(([l,a])=>frow(l,a)).join('')+lieNote(A);
  const CH=SG.filter(s=>s.kind!=='pitch'),PI=SG.filter(s=>s.kind==='pitch'),chT=donutA(CH,'chips')+sgRows(CH),piT=donutA(PI,'pitches')+sgRows(PI);
  const bkT=[['Fluffy',BK.filter(b=>b.sand==='fluffy')],['Firm',BK.filter(b=>b.sand==='firm')],['Wet',BK.filter(b=>b.sand==='wet')],['Uphill',BK.filter(b=>b.slope==='up')],['Flat',BK.filter(b=>b.slope==='flat')],['Downhill',BK.filter(b=>b.slope==='down')]].map(([l,a])=>frow(l,a)).join('');const bkD=donutA(BK,'bunker shots');
  return`${secH('chip','Short game')}
@@ -1833,7 +1836,8 @@ function ixSummary(o,rs){
  let chg='';if(S.period!=='all'){const ids=new Set(rs.map(r=>r.id)),dates=rs.map(r=>r.date).filter(Boolean).sort();const older=ixBase().filter(r=>!ids.has(r.id)&&r.date&&r.date<dates[0]).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,rs.length);
   if(older.length===rs.length){const p=stats(older);if(p.holes){const dd=Math.round(avg-p.strokes*p.f);chg=`<span class="ix-chg">${dd===0?`Same as the ${older.length===1?'round':older.length+' rounds'} before`:`${ic(dd<0?'chevd':'arr')}${Math.abs(dd)} shot${Math.abs(dd)===1?'':'s'} ${dd<0?'better':'worse'} than the ${older.length===1?'round':older.length+' rounds'} before`}</span>`}}}
  const cats=CATS.map(([k,l])=>({k,l,v:o.dr[k]*o.f})).sort((a,b)=>b.v-a.v),top=cats[0];
- let s1=top.v>.05?`${top.l} costs you the most: about ${Math.round(top.v)||fx(top.v)} shot${Math.round(top.v)===1?'':'s'} a round.`:'A clean period: hardly any shots dropped.';
+ const TN={tee:'Tee shots',app:'Approach shots',bk:'Bunker shots',pen:'Penalties'},tn=TN[top.k]||top.l,pl=/s$/.test(tn);
+ let s1=top.v>.05?`${tn} cost${pl?'':'s'} you the most shots: about ${Math.round(top.v)||fx(top.v)} a round.`:'A clean period: hardly any shots dropped.';
  const ser=ixSeries(rs);let s2='';if(ser.length>=4){const h=Math.floor(ser.length/2),A=stats(ser.slice(0,h).map(x=>x.r)),B=stats(ser.slice(h).map(x=>x.r));
   const ch=CATS.map(([k,l])=>({l,d:B.dr[k]*B.f-A.dr[k]*A.f})).sort((a,b)=>a.d-b.d);
   if(ch[0].d<=-.3)s2=` Your ${ch[0].l.toLowerCase()} is improving.`;else if(ch[ch.length-1].d>=.3)s2=` Watch your ${ch[ch.length-1].l.toLowerCase()}: it's getting worse.`}
@@ -1882,6 +1886,8 @@ function ixShort(o,F){
  let say='';
  if(w){const oth=T.find(r=>r!==w.r);say=`${w.r.l} on ${w.g} ground is your weak spot: ${w.c.b} of ${w.c.n} finished 10 ft+ away or missed the green${w.oc.n>=3?`, against ${w.oc.b} of ${w.oc.n} on ${w.o}`:''}.${okRow(oth)?` ${oth.l} holds up on both.`:''}`}
  else{const f=F.find(x=>x.cat==='ch'||x.cat==='pi'||x.cat==='bk');say=f?f.t:T.every(okRow)?'Chipping and pitching both hold up on firm and soft ground.':''}
+ {const bl=CH.filter(x=>x.lie==='tight'),ol=CH.filter(x=>x.lie!=='tight'),bad=a=>a.filter(x=>x.res==='duff'||x.res==='thin').length,br=bl.length?bad(bl)/bl.length:0,orr=ol.length?bad(ol)/ol.length:0;
+  if(bl.length>=5&&br>=.2&&br>=2*orr)say=`Chipping off bare or tight lies is your weak spot: you duff or thin ${pct(bad(bl),bl.length)} of them, against ${pct(bad(ol),ol.length)} from other lies. Off bare lies, try a hybrid or rescue with a putting stroke: it is much harder to duff or thin.`}
  const cell=(c,hot)=>c.n?`<span class="ix-fc${hot?' hot':''}"><b>${c.b} of ${c.n}</b><em>${pct(c.b,c.n)}</em></span>`:`<span class="ix-fc"><em>–</em></span>`;
  const tbl=T.some(r=>r.firm.n||r.soft.n)?`<p class="ix-h">10 ft+ away or missed the green</p><div class="ix-fs"><span></span><span class="ix-fh">Firm</span><span class="ix-fh">Soft</span>${T.map(r=>`<span class="ix-fl">${ic(r.l==='Pitching'?'pitch':'chip')}${r.l}</span>${cell(r.firm,w&&w.r===r&&w.g==='firm')}${cell(r.soft,w&&w.r===r&&w.g==='soft')}`).join('')}</div>`:'';
  return`${secH('chip','Short game')}<div class="panel"><p class="ix-sub" style="margin:0 0 8px">Finished inside 6 ft</p><div class="rings">${gt('Chipping',pc(cl(CH),CH.length),pct(cl(CH),CH.length),`${cl(CH)}/${CH.length}`)}${gt('Pitching',pc(cl(PI),PI.length),pct(cl(PI),PI.length),`${cl(PI)}/${PI.length}`)}${gt('Bunkers',pc(cl(BK),BK.length),pct(cl(BK),BK.length),`${cl(BK)}/${BK.length}`)}</div>${tbl}${say?ixSay(esc(say)):''}</div>`}
