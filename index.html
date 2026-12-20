@@ -210,6 +210,7 @@ textarea.in{min-height:96px;resize:vertical}
 .gg[aria-pressed=true]{box-shadow:0 0 0 4px var(--volt)}
 .gg[aria-pressed=true]::after{display:none}
 .row{display:flex;gap:6px;margin-top:10px}
+.obq{margin-top:6px}.obq .tk{flex:1}.obfound{display:block;margin:8px auto 0;padding:8px 14px;border-radius:999px;background:none;color:var(--mut);font:650 .8rem var(--font);text-decoration:underline}.retee{margin-top:8px;padding-top:4px;border-top:1px solid var(--line,rgba(128,128,128,.25))}
 .row .tk{flex:1}
 
 /* penalty stepper */
@@ -836,15 +837,17 @@ S.map=LS.get('gst-drafts')||{};for(const r of Object.values(S.map))migrate(r);
 /* ---------- model ---------- */
 function blankHole(par){return{par,score:null,tee:{club:null,res:null,out:false},app:{res:null,mis:false},lay:[],sg:[],bk:[],putts:[],pen:0,note:''}}
 const holedOut=h=>{const lp=(h.putts||[])[(h.putts||[]).length-1];return!!(lp&&lp.holed)};
-function logged(h){return(h.par>3&&h.tee?.res?1:0)+(h.lay||[]).length+(h.app?.res?1:0)+(h.sg||[]).length+(h.bk||[]).length+(h.putts||[]).length+(h.pen||0)}
+const reT=h=>h.par>3&&h.tee?.res==='P'&&h.tee.ob==='ob'?(h.tee.rt||[]).filter(x=>x&&x.res):[];
+const teeP=h=>(h.tee?.res==='P'?1:0)+reT(h).filter(x=>x.res==='P').length;
+function logged(h){return(h.par>3&&h.tee?.res?1:0)+reT(h).length+(h.lay||[]).length+(h.app?.res?1:0)+(h.sg||[]).length+(h.bk||[]).length+(h.putts||[]).length+(h.pen||0)}
 function curRound(){const r=S.map[S.cur];return r&&r.status==='active'?r:null}
 function rounds(){return Object.values(S.map).filter(r=>r&&r.holes).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0))}
 function made(p){return p.holed||(p.last&&!p.line&&!p.pace)}
 function medTee(h){const l=(h.lay||[])[0];return l&&l.t==='med'&&(h.tee?.res==='TL'||h.tee?.res==='TR')?1:0}
 function medN(h){return(h.lay||[]).filter(l=>l.t==='med').length}
-function drops(h){const mt=medTee(h);return{tee:mt+(h.tee?.res==='T'?1:0),app:(h.app?.mis?1:0)+(h.lay||[]).filter(l=>l.mis).length+medN(h)-mt,ch:(h.sg||[]).filter(s=>s.kind!=='pitch'&&(s.res==='duff'||s.res==='thin')).length,pi:(h.sg||[]).filter(s=>s.kind==='pitch'&&(s.res==='duff'||s.res==='thin')).length,bk:(h.bk||[]).filter(b=>b.res==='stayed'||b.res==='thin').length,putt:Math.max(0,(h.putts||[]).length-2),pen:h.pen||0}}
+function drops(h){const mt=medTee(h);return{tee:mt+(h.tee?.res==='T'?1:0)+(h.tee?.ob==='ob'?1:0)+reT(h).filter(x=>x.res==='P'||x.res==='T').length,app:(h.app?.mis?1:0)+(h.lay||[]).filter(l=>l.mis).length+medN(h)-mt,ch:(h.sg||[]).filter(s=>s.kind!=='pitch'&&(s.res==='duff'||s.res==='thin')).length,pi:(h.sg||[]).filter(s=>s.kind==='pitch'&&(s.res==='duff'||s.res==='thin')).length,bk:(h.bk||[]).filter(b=>b.res==='stayed'||b.res==='thin').length,putt:Math.max(0,(h.putts||[]).length-2),pen:h.pen||0}}
 function cause(h){
- if(h.tee?.res==='P')return'Tee shot penalty';
+ if(h.tee?.res==='P')return h.tee.ob==='ob'?'Tee shot out of bounds or lost':h.tee.ob==='pa'?'Tee shot into a penalty area':'Tee shot penalty';
  if(medTee(h))return'Tee shot into trees, took medicine';
  if(medN(h))return'Took medicine';
  if(h.tee?.res==='T')return'Topped or mishit tee shot';
@@ -957,7 +960,7 @@ function readout(p){
 /* ---------- stats ---------- */
 const AXES={L:['L'],R:['R'],S:['S'],Lg:['Lg'],SL:['S','L'],SR:['S','R'],LgL:['Lg','L'],LgR:['Lg','R']};
 function stats(rs){
- const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
+ const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,teeOB:0,teePA:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
  for(const r of rs)for(const h of r.holes){
   if(h.score==null)continue;
   o.holes++;o.strokes+=h.score;o.par+=h.par;const d=drops(h);for(const k in d)o.dr[k]+=d[k];for(const l of h.lay||[]){const x=o.lt[l.t||'lay'];if(x){x[0]++;if(l.res==='F')x[1]++}}
@@ -967,6 +970,8 @@ function stats(rs){
   const np=(h.putts||[]).length;o.putts+=np;if(np>=3)o.threeP++;if(np===1)o.oneP++;
   if(h.app?.res==='G'){o.gpN++;o.gp+=np}
   if((h.bk||[]).length&&h.app?.res!=='G'){o.sandN++;if(h.score<=h.par)o.sand++}
+  if(h.par>3&&h.tee?.res==='P'){if(h.tee.ob==='ob')o.teeOB+=1+reT(h).filter(x=>x.res==='P').length;else if(h.tee.ob==='pa')o.teePA++}
+  for(const x of reT(h)){o.fwN++;const t=x.res;o.fw[t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X']++}
   if(h.par>3&&h.tee?.res){o.fwN++;const t=h.tee.res;const k=t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X';o.fw[k]++;
    if(h.tee.club){const c=o.clubs[h.tee.club]||(o.clubs[h.tee.club]={n:0,f:0,l:0,r:0});c.n++;if(k==='F')c.f++;if(k==='L')c.l++;if(k==='R')c.r++}}
   if(h.app?.res&&h.app.club&&ACN[h.app.club]){const c=o.ac[h.app.club]||(o.ac[h.app.club]={n:0,g:0,S:0,Lg:0,L:0,R:0});c.n++;if(h.app.res==='G')c.g++;for(const k of (AXES[h.app.res]||[]))c[k]++}
@@ -1247,12 +1252,14 @@ function vHole(r){
  ${S.hi===n-1?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
  ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}`;
 }
+const OBN={ob:'Out of bounds or lost',pa:'Penalty area'};
 const TEEN={TL:'Trees left',L:'Missed left',F:'Fairway',R:'Missed right',TR:'Trees right',FB:'Fairway bunker',P:'Penalty or OB',T:'Topped or mishit'};
 const APPN={G:'On the green',L:'Missed left',R:'Missed right',S:'Short',SL:'Short left',SR:'Short right',Lg:'Long',LgL:'Long left',LgR:'Long right',GB:'Greenside bunker',P:'Penalty',X:'Missed green'};
 const cfSig=h=>JSON.stringify({...h,cfk:undefined});
 const needCf=h=>!!h&&h.cfk!==cfSig(h);
 function cfShots(h){const L=[],lab=(a,b)=>(b||[]).find(x=>x[0]===a)?.[1];
- if(h.par>3&&h.tee?.res)L.push(['Tee',TEEN[h.tee.res]||h.tee.res]);
+ if(h.par>3&&h.tee?.res)L.push(['Tee',h.tee.res==='P'&&h.tee.ob?OBN[h.tee.ob]:TEEN[h.tee.res]||h.tee.res]);
+ reT(h).forEach((x,i)=>L.push([`Re-tee, hitting ${3+2*i}`,x.res==='P'?OBN.ob:TEEN[x.res]||x.res]));
  for(const l of h.lay||[])L.push([LAYN[l.t]||'Layup',[lab(l.res,LAYR.map(x=>[x[0],x[2]])),l.mis?'mishit':''].filter(Boolean).join(', ')||'No result']);
  if(h.app?.res)L.push([h.par===3?'Tee shot':'Approach',(APPN[h.app.res]||h.app.res)+(h.app.mis?', mishit':'')]);
  for(const x of h.sg||[])L.push([x.kind==='pitch'?'Pitch':'Chip',lab(x.res,SGRES)||'No result']);
@@ -1274,6 +1281,8 @@ function cfHtml(r,h){
  ${W.map(w=>`<p class="cfw" role="alert">${ic('bolt')}<span>${w}</span></p>`).join('')}
  <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm · ${last?'finish':'hole '+(num+1)}</button></div></div></div>`}
 function autoScr(h,k,nv){
+ if(k==='tee.res'&&nv==='P')return'#s-ob';
+ if(/^tee\.rt\.\d+\.res$/.test(k))return nv==='P'?null:'#s-app';
  if(k==='tee.res'||/^lay\.\d+\.res$/.test(k))return'#s-app';
  if(k==='app.res')return nv==='G'?'#s-putt':nv==='GB'?'#s-sg':'#s-add';
  if(/^(sg|bk)\.\d+\.res$/.test(k))return nv==='green'||nv==='close'?'#s-putt':'#s-add';
@@ -1283,12 +1292,19 @@ function doScr(t){
  const e=document.querySelector('main '+t)||document.querySelector(t);if(!e)return;
  const top=document.querySelector('.top'),off=(top&&getComputedStyle(top).position!=='static'?top.offsetHeight:0)+12;
  window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-off),behavior:'smooth'})}
-function secTee(h){const t=h.tee;
+function teeZones(k,cur){
  const Z=[['TL','Trees left','tree',''],['L','Left','arr','rl'],['F','Fairway','arr',''],['R','Right','arr','rr'],['TR','Trees right','tree','']];
+ return`<div class="fw" style="margin-top:12px">${FWSVG}${Z.map(([z,l,i,rot])=>`<button class="z z-${z}" data-a="set" data-k="${k}" data-v="${z}" aria-pressed="${cur===z}" aria-label="${l}">${ic(i,rot)}</button>`).join('')}<button class="fb" data-a="set" data-k="${k}" data-v="FB" aria-pressed="${cur==='FB'}" aria-label="Fairway bunker"></button></div>
+ <div class="row">${tk(k,'FB','bunker','Bunker',cur,'','Fairway bunker')}${tk(k,'P','stake','OB',cur,'bad','Out of bounds or lost')}${tk(k,'T','bolt','Top',cur,'bad','Topped or mishit')}</div>`}
+function secTee(h){const t=h.tee,rt=t.rt||[];
+ const ob=t.res==='P'?`<div class="obq" id="s-ob"><div class="lab">What happened?</div><div class="row" style="margin-top:0">
+  <button class="tk bad" data-a="teeob" data-v="ob" aria-pressed="${t.ob==='ob'}">${ic('stake')}<span>OB / lost · hitting 3</span></button>
+  <button class="tk bad" data-a="teeob" data-v="pa" aria-pressed="${t.ob==='pa'}">${ic('stake')}<span>Penalty area · drop</span></button></div>
+  <button class="obfound" data-a="teefound">Found my 1st ball · undo</button></div>`:'';
+ const re=t.res==='P'&&t.ob==='ob'?rt.map((x,i)=>`<div class="retee" id="s-rt${i}"><div class="lab">Re-tee · hitting ${3+2*i}${i?' · leave blank if you dropped':''}</div>${teeZones(`tee.rt.${i}.res`,x.res)}</div>`).join(''):'';
  return`<div class="sec"><div class="sech"><span class="ico">${ic('tee')}</span><h3>Tee</h3></div>
  <div class="tks g5">${CLUBS.map(([k,l])=>tk('tee.club',k,'club'+k,k==='D'?'Dr':k,t.club,'cl',l)).join('')}</div>
- <div class="fw" style="margin-top:12px">${FWSVG}${Z.map(([k,l,i,rot])=>`<button class="z z-${k}" data-a="set" data-k="tee.res" data-v="${k}" aria-pressed="${t.res===k}" aria-label="${l}">${ic(i,rot)}</button>`).join('')}<button class="fb" data-a="set" data-k="tee.res" data-v="FB" aria-pressed="${t.res==='FB'}" aria-label="Fairway bunker"></button></div>
- <div class="row">${tk('tee.res','FB','bunker','Bunker',t.res,'','Fairway bunker')}${tk('tee.res','P','stake','OB',t.res,'bad','Penalty or out of bounds')}${tk('tee.res','T','bolt','Top',t.res,'bad','Topped or mishit')}</div></div>`}
+ ${teeZones('tee.res',t.res)}${ob}${re}</div>`}
 const LAYT=[['adv','arr','Advance'],['lay','fairway','Layup'],['med','undo','Take medicine']];
 const LAYN={adv:'Advance',lay:'Layup',med:'Take medicine'};
 const LAYR=[['F','fairway','Fairway'],['R','rough','Rough'],['T','tree','Trees'],['B','bunker','Bunker'],['P','stake','Penalty']];
@@ -1684,7 +1700,7 @@ function ixScoring(o){
  ${ixTile('Scrambling',pct(o.scr,o.scrN),`Missed the green, still made par · ${o.scr}/${o.scrN}`)}
  ${ixTile('Sand saves',pct(o.sand,o.sandN),`In a greenside bunker, still made par · ${o.sand}/${o.sandN}`)}
  ${ixTile('Doubles or worse',fx(o.dbl*o.f),`Per round · ${o.dbl} in ${o.holes} holes`)}
- ${ixTile('Penalty strokes',fx(o.dr.pen*o.f),`Per round · ${o.dr.pen} in all`)}
+ ${ixTile('Penalty strokes',fx(o.dr.pen*o.f),`Per round · ${o.dr.pen} in all${o.teeOB||o.teePA?` · tee: ${o.teeOB} OB or lost, ${o.teePA} penalty area`:''}`)}
  ${ixTile('Took medicine',String(L.med[0]),`${L.med[0]} shot${L.med[0]===1?'':'s'} lost · ${rec} advance${rec===1?'':'s'} or layup${rec===1?'':'s'}, ${L.adv[1]+L.lay[1]} found the fairway`)}
  </div>
  ${w?ixSay(`Par ${w.k}s cost you the most: ${sg(w.v)} a hole. ${par.filter(x=>x!==w).map(x=>`par ${x.k}s ${sg(x.v)}`).join(', ')}.${causes.length?` Most doubles start with: ${causes[0][0].toLowerCase()} (${causes[0][1]}).`:''}`):''}</div>`}
@@ -1811,6 +1827,7 @@ function render(){
 function go(view){S.view=view;S.cf=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
+function clearOB(h,pen){const t=h.tee;if(pen)h.pen=Math.max(0,(h.pen||0)-1-(t.rt||[]).filter(x=>x.res==='P').length);t.ob=null;t.rt=[]}
 function setPath(o,path,v){const ks=path.split('.');let t=o;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];const k=ks[ks.length-1];t[k]=t[k]===v?null:v;return t[k]}
 function hole(){const r=curRound();return r?r.holes[S.hi]:null}
 function act(el){
@@ -1856,12 +1873,18 @@ function act(el){
  case'scoreUp':h.score=h.score==null?h.par+5:Math.max(h.score+1,h.par+5);h.manual=holedOut(h);break;
  case'usecount':h.score=logged(h);h.manual=false;break;
  case'pen':h.pen=Math.max(0,(h.pen||0)+ +v);break;
+ case'teeob':{const t=h.tee,nv=t.ob===v?null:v;if(t.ob==='ob'&&nv!=='ob'){h.pen=Math.max(1,(h.pen||0)-(t.rt||[]).filter(x=>x.res==='P').length);t.rt=[]}
+  t.ob=nv;if(nv==='ob'){if(!(t.rt||[]).length)t.rt=[{res:null}];S.scr='#s-rt0'}else if(nv==='pa')S.scr='#s-app';break}
+ case'teefound':h.tee.res=null;clearOB(h,true);break;
  case'tog':{const ks=k.split('.');let t=h;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];t[ks[ks.length-1]]=!t[ks[ks.length-1]];
   break}
  case'set':{const pv=k.split('.').reduce((o,x)=>o==null?o:o[x],h);const nv=setPath(h,k,v);if(pv==null&&nv!=null)S.scr=autoScr(h,k,nv);
-  if(k==='tee.res'){if(nv==='P')h.pen=Math.max(h.pen||0,1)}
+  if(k==='tee.res'){if(nv==='P')h.pen=Math.max(h.pen||0,1);else if(pv==='P')clearOB(h,true)}
+  {const m=k.match(/^tee\.rt\.(\d+)\.res$/);if(m){const i=+m[1],rt=h.tee.rt;
+   if(nv==='P'&&pv!=='P'){h.pen=(h.pen||0)+1;if(i===rt.length-1)rt.push({res:null})}
+   else if(pv==='P'&&nv!=='P'){h.pen=Math.max(0,(h.pen||0)-1-rt.slice(i+1).filter(x=>x.res==='P').length);rt.length=i+1}}}
   if(/^lay\.\d+\.res$/.test(k)&&nv==='P')h.pen=(h.pen||0)+1;
-  if(k==='app.res'){if(nv==='P')h.pen=Math.max(h.pen||0,h.tee.res==='P'?2:1);if(nv==='GB'&&!h.bk.length)h.bk.push({slope:null,sand:null,res:null})}
+  if(k==='app.res'){if(nv==='P')h.pen=Math.max(h.pen||0,teeP(h)+1);if(nv==='GB'&&!h.bk.length)h.bk.push({slope:null,sand:null,res:null})}
   const m=k.match(/^putts\.(\d+)\.br$/);if(m){const p=h.putts[+m[1]];if(p.gx!=null)derive(p);else if(p.line&&p.line!=='on'){const st=p.br==='S';if(st!==(p.line==='left'||p.line==='right'))p.line=null}}
   break}
  case'add':{const soft=r.ground==='dry'?'firm':'soft';
@@ -1946,8 +1969,8 @@ function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span></span>${undo?'<
 function hideToast(){$('#toast').hidden=true}
 async function csv(){
  const rs=periodRounds();const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;
- const L=[['date','course','greens','ground','wind','temperature','hole','par','score','tee_club','tee','took_medicine','approach_club','approach','approach_mishit','penalties','chips_pitches','bunker_shots','putts','putt_detail','note'].join(',')];
- for(const r of rs)r.holes.forEach((h,i)=>L.push([r.date,r.course,r.speed,r.ground,r.wind||'',r.temp||'',i+1+(r.start||0),h.par,h.score??'',h.tee.club||'',h.tee.res||'',medN(h),h.app.club||'',h.app.res||'',h.app.mis?1:0,h.pen||0,h.sg.map(s=>[s.kind,s.lie,s.ground,s.res].join(' ')).join(' | '),h.bk.map(b=>[b.slope,b.sand,b.res].join(' ')).join(' | '),h.putts.length,h.putts.map(p=>[p.d,p.sl,p.br,p.holed?'holed':[p.line,p.pace].join(' ')].join(' ')).join(' | '),h.note||''].map(q).join(',')));
+ const L=[['date','course','greens','ground','wind','temperature','hole','par','score','tee_club','tee','tee_retee','took_medicine','approach_club','approach','approach_mishit','penalties','chips_pitches','bunker_shots','putts','putt_detail','note'].join(',')];
+ for(const r of rs)r.holes.forEach((h,i)=>L.push([r.date,r.course,r.speed,r.ground,r.wind||'',r.temp||'',i+1+(r.start||0),h.par,h.score??'',h.tee.club||'',(h.tee.res==='P'&&h.tee.ob?h.tee.ob:h.tee.res)||'',reT(h).map(x=>x.res).join(' '),medN(h),h.app.club||'',h.app.res||'',h.app.mis?1:0,h.pen||0,h.sg.map(s=>[s.kind,s.lie,s.ground,s.res].join(' ')).join(' | '),h.bk.map(b=>[b.slope,b.sand,b.res].join(' ')).join(' | '),h.putts.length,h.putts.map(p=>[p.d,p.sl,p.br,p.holed?'holed':[p.line,p.pace].join(' ')].join(' ')).join(' | '),h.note||''].map(q).join(',')));
  try{const res=await S.dl.save({filename:`golf-rounds-${today()}.csv`,data:L.join('\n')});if(res&&res.status==='saved')toast('CSV saved')}catch(e){if(e&&e.code==='unavailable'){S.dl=null;render()}else if(e&&e.code!=='cancelled'&&e.code!=='declined')toast('Couldn\'t save')}
 }
 
