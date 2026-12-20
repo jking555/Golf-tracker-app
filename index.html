@@ -761,6 +761,23 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 /* start: one big primary button, always reachable */
 .cta{position:fixed;left:16px;right:16px;width:auto;max-width:528px;margin:0 auto;min-height:56px;bottom:calc(var(--lg-height) + var(--lg-inset) + var(--sab) + 14px);z-index:12;box-shadow:0 12px 28px rgba(1,10,6,.3)}
 #startf{padding-bottom:96px}
+#startf.one{display:flex;flex-direction:column;gap:12px;padding-top:12px;box-sizing:border-box}
+.one .lbl{margin:0 0 6px 2px}
+.one .ob{display:flex;flex-direction:column}
+.one .grow2{flex:1.5 1 auto}.one .grow{flex:1 1 auto}
+.one .grow2>.tiles{flex:1;grid-template-columns:1.35fr 1fr}.one .tile{min-height:96px}
+.one .grow .phrow{flex:1;margin-top:0}.one .phc{min-height:60px}
+.one .phs{display:none}
+.one .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.one .tee{min-height:40px;padding:0}.one .tee i{width:18px;height:18px}
+.one .tks.hs{gap:6px}.one .tks.hs .tk{min-height:40px;border-radius:14px;padding:0}.one .tks.hs .tk b{font:800 1rem var(--fontd)}
+.one .wrow{flex:1;align-items:stretch}.one .wrow .wxb{border-radius:16px;min-height:52px}
+.one .wrow .csum{flex:1;margin-left:0;justify-content:space-between;border-radius:16px;min-height:52px;padding:0 16px}
+.one .wrow .csum .cis{display:flex;flex:1;justify-content:space-around}.one .wrow .csum .cis .ic{width:24px;height:24px}
+.one .datep{min-height:44px;border-radius:14px}.one .datep input{min-height:40px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero .ph-l{height:30px;margin-top:8px}
+@media (max-height:740px){.hero .ph-m{display:none}.hero .ph-l{height:20px;margin-top:4px}#startf.one{gap:8px;padding-top:8px}.one .tile{min-height:68px;padding:10px 12px;gap:6px}.one .phc{min-height:46px;padding:6px 12px}.one .wrow .csum,.one .wrow .wxb{min-height:42px}.one .datep{min-height:40px}}
 .scene{margin-top:0}
 .scene .gtile{background:rgba(255,255,255,.07);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hh-top{display:flex;align-items:center;gap:6px;margin-left:-10px}
@@ -1232,19 +1249,19 @@ function vStart(){
  return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play</div><h2 class="ph-t">New <em>round</em></h2></div>${playHcp().top}</div>${playHcp().line}
  ${S.owner?act.map(r=>{const d=r.holes.filter(x=>x.score!=null).length;return`<button class="resume" data-a="open" data-v="${esc(r.id)}" aria-label="Resume ${esc(r.course)}, ${fmtDate(r.date)}">${ring(d/r.holes.length,{s:56,w:4,c:'var(--volt)',t:d})}<span><b>${esc(r.course)}</b><small>${fmtDate(r.date)}</small></span><span class="go">${ic('play')}</span></button>`}).join(''):''}
  </div></section>
- <section class="gut"><div class="wrap">${S.owner?`<form id="startf">
- <div class="sec-h"><h2>Where</h2></div>
+ <section class="gut"><div class="wrap">${S.owner?`<form id="startf" class="one">
+ <div class="ob grow2"><span class="lbl">Where</span>
  <div class="tiles w">${fsel('f-where','home','tile',`${ic('flag')}<span><b>Crondon Park</b><small>Home</small></span>`,'home','Crondon Park, home')}${fsel('f-where','away','tile',`${ic('pin')}<span><b>Away</b><small>Other course</small></span>`,'home','Away course')}</div>
  <div class="field" id="f-cw" hidden style="margin-top:8px">${ic('pin')}<input id="f-course" aria-label="Course name" list="courselist" value="${esc(S.settings.lastCourse&&slug(S.settings.lastCourse)!==slug(HOME.name)?S.settings.lastCourse:'')}" placeholder="Course name" autocomplete="off"></div>
- <datalist id="courselist">${cs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>
- <div id="f-tl"><div class="sec-h"><h2>Tees</h2></div><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i>${l}`,lt)).join('')}</div></div>
- <div class="sec-h"><h2>Holes</h2></div><div class="tks g3">${[['18','18','All'],['front','9','Front'],['back','9','Back']].map(([v,n,l])=>fsel('f-n',v,'tk big',`<b>${n}</b><span>${l}</span>`,'18',v==='18'?'18 holes':v==='front'?'Front 9':'Back 9')).join('')}</div>
+ <datalist id="courselist">${cs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
+ <div class="pair"><div id="f-tl"><span class="lbl">Tees</span><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i><span class="sr">${l}</span>`,lt,l+' tees')).join('')}</div></div>
+ <div><span class="lbl">Holes</span><div class="tks g3 hs">${[['18','18'],['front','F9'],['back','B9']].map(([v,n])=>fsel('f-n',v,'tk',`<b>${n}</b>`,'18',v==='18'?'18 holes':v==='front'?'Front 9':'Back 9')).join('')}</div></div></div>
  ${(()=>{const hl=Object.entries(S.hcp).map(([id,v])=>v).filter(x=>x&&typeof x.idx==='number'&&x.date).sort((a,b)=>a.date.localeCompare(b.date)).pop();const lp=S.settings.lastPh;
-  return`<div class="phrow"><div class="phc"><span class="lbl">Handicap index</span><b class="num">${hl?hl.idx.toFixed(1):'–'}</b></div><label class="phc"><span class="lbl">Playing handicap</span><input id="f-ph" class="in" type="number" inputmode="numeric" min="0" max="54" step="1" value="${lp!=null?lp:''}" placeholder="Optional" aria-describedby="f-phs"></label></div><p class="phs" id="f-phs">${esc(phText(lp,18))}</p>`})()}
- <div class="sec-h"><h2>Weather</h2></div>
+  return`<div class="ob grow"><span class="lbl">Handicap</span><div class="phrow"><div class="phc"><span class="lbl">Handicap index</span><b class="num">${hl?hl.idx.toFixed(1):'–'}</b></div><label class="phc"><span class="lbl">Playing handicap</span><input id="f-ph" class="in" type="number" inputmode="numeric" min="0" max="54" step="1" value="${lp!=null?lp:''}" placeholder="Optional" aria-describedby="f-phs"></label></div><p class="phs" id="f-phs">${esc(phText(lp,18))}</p></div>`})()}
+ <div class="ob grow"><span class="lbl">Weather · tap to change</span>
  <div class="wrow"><button type="button" id="wx" class="wxb" data-a="wx" data-s="${S.wx?S.wx.st:'idle'}" aria-label="Fill conditions from the weather">${ic('wx')}<span aria-live="polite">${S.wx?esc(S.wx.txt):'Auto'}</span></button><button type="button" id="csum" class="csum" data-a="csopen" aria-label="Adjust conditions">${condIcons2(CT.map(([k])=>[k,defs[k]]))}<span>Adjust</span></button></div>
- ${sheetHtml('start',condRows('start'),false)}
- <div class="sec-h"><h2>Date</h2></div><label class="datep">${ic('cal')}<input id="f-date" type="date" value="${today()}" aria-label="Date"></label>
+ </div>${sheetHtml('start',condRows('start'),false)}
+ <div class="ob"><span class="lbl">Date</span><label class="datep">${ic('cal')}<input id="f-date" type="date" value="${today()}" aria-label="Date"></label></div>
  <button class="cta" type="submit">${ic('flag')}Start round</button></form>`:`<div class="empty">${ic('info')}View only</div>`}
  </div></section>`;
 }
@@ -1912,9 +1929,11 @@ function render(){
  if(S.view==='play'){const r=curRound();if(r){if(S.hi>=r.holes.length)S.hi=0;h=vHole(r)}else h=vStart()}
  else if(S.view==='insights')h=vInsights();else if(S.view==='coach')h=vCoach();else if(S.view==='summary')h=vSummary();else h=vRounds();
  const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=h;
- if(S.view==='play'&&$('#startf'))wxAuto(false);
+ if(S.view==='play'&&$('#startf')){wxAuto(false);fitStart()}
  {const v=$('#h9v');if(v&&v.children.length>1)v.scrollLeft=(+v.dataset.pg)*v.clientWidth}
 }
+function fitStart(){const f=$('#startf.one'),c=f&&f.querySelector('.cta');if(!f||!c)return;const mp=parseFloat(getComputedStyle($('#main')).paddingBottom)||0,res=Math.max(0,innerHeight-c.getBoundingClientRect().top+12-mp);f.style.paddingBottom=res+'px';f.style.minHeight='';const top=f.getBoundingClientRect().top+scrollY,after=$('#main').getBoundingClientRect().bottom-f.getBoundingClientRect().bottom;f.style.minHeight=Math.max(0,innerHeight-top-after)+'px'}
+addEventListener('resize',()=>fitStart());
 function go(view){S.view=view;S.cf=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
