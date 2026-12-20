@@ -183,6 +183,7 @@ textarea.in{min-height:96px;resize:vertical}
 .hn .k-b{box-shadow:inset 0 0 0 1.5px var(--cd)}
 .hn .k-d{color:var(--on-deep);box-shadow:inset 0 0 0 1.5px var(--cd);outline:1.5px solid var(--cd);outline-offset:1.5px}
 .hn .hx{visibility:hidden}
+.hn .k-t{background:color-mix(in srgb,var(--cd) 45%,transparent)}
 .strip{display:flex;gap:0;overflow-x:auto;margin:8px -16px 0;padding:2px 12px;scrollbar-width:none;scroll-snap-type:x proximity}
 .strip::-webkit-scrollbar{display:none}
 
@@ -793,6 +794,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .rd-strip .k-b{background:none;box-shadow:inset 0 0 0 1.5px var(--cd)}
 .rd-strip .k-d{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--cd),inset 0 0 0 3.5px var(--card),inset 0 0 0 5px var(--cd)}
 .rd-strip .k-n{border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.rd-strip .k-t{background:color-mix(in srgb,var(--cd) 30%,transparent)}
 .tcv{font:800 .72rem/1 var(--font);margin-left:-2px;align-self:center}
 .tk .tksm{display:block;margin-top:3px;font:700 .56rem/1 var(--font);opacity:.75;letter-spacing:0}
 .dna{display:block;width:100%;max-width:420px;margin:4px auto 6px;overflow:visible}
@@ -1182,7 +1184,7 @@ function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=h9pg(r),dots=r.ph!=
 function h9arrows(v,pg){const n=v.children.length,w=v.parentNode;const [a,b]=w.querySelectorAll('.h9a');if(a)a.disabled=pg===0;if(b)b.disabled=pg===n-1}
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='h9v')h9s(t)},true);
 let h9t=0;function h9s(v){clearTimeout(h9t);h9t=setTimeout(()=>{const pg=Math.round(v.scrollLeft/Math.max(1,v.clientWidth));if(pg!==+v.dataset.pg){v.dataset.pg=pg;S.h9={hi:S.hi,pg};h9arrows(v,pg)}},120)}
-const shp=(s,p,z)=>`<span class="sh k-${sk(s,p)}"${z?` style="--z:${z}px"`:''}>${s??''}</span>`;
+const shp=(s,p,z)=>`<span class="sh k-${sk(s,p)}${s!=null&&s-p>=3?' k-t':''}"${z?` style="--z:${z}px"`:''}>${s??''}</span>`;
 const tk=(k,v,i,l,cur,cls='',aria)=>`<button class="tk ${cls}" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
 const tgl=(k,i,l,on,cls='',aria)=>`<button class="tk ${cls}" data-a="tog" data-k="${k}" aria-pressed="${!!on}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
 const tip=(key,text,dark)=>`<button class="ib${dark?' dk':''}" data-a="tip" data-v="${key}" aria-expanded="${S.tip===key}" aria-label="More info">${ic('info')}</button>`;
