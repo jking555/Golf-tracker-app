@@ -357,7 +357,7 @@ textarea.in{min-height:96px;resize:vertical}
 .hm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .pq.inr{background:rgba(255,255,255,.26)}
 .pgs{text-align:center;font:700 .72rem var(--font);color:var(--mut);margin-top:6px}
-.rclub{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px}
+.rclub{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
 .wins{list-style:none;margin:0;padding:0;display:grid;gap:10px}.wins li{display:flex;align-items:center;gap:10px;font:700 .95rem var(--font)}.wins .ic{width:20px;height:20px;color:var(--acc);flex:none}
 .gr{display:grid;gap:12px;margin-top:16px}.gr-r{display:flex;align-items:center;gap:12px}.gr-r b{display:block;font:800 .95rem var(--fontd)}.gr-r span{font-size:.85rem;color:var(--mut)}.gr-r em{font-style:normal;color:var(--flag);font-weight:800}
 .gr-n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--card);font:800 1.1rem var(--fontd);color:var(--ink)!important;flex:none}
@@ -823,8 +823,8 @@ const isHome=r=>!!(r&&(r.home||slug(r.course)===slug(HOME.name)));
 const BANDS=[['0-2','0–2'],['3-5','3–5'],['6-9','6–9'],['10-14','10–14'],['15-20','15–20'],['21-30','21–30'],['31+','31+']];
 const OLDB={'0-3':'0-2','3-6':'3-5','6-10':'6-9','10-20':'10-14','20-35':'21-30','35+':'31+'};
 const G2=v=>Math.sign(v)*({0:0,0.5:1,1:2,2:3})[Math.abs(v)];
-function migrate(r){if(r&&r.holes)for(const h of r.holes){for(const l of h.lay||[])if(l.rec){l.t='med';delete l.rec}if(h.tee)h.tee.out=false}if(r&&r.holes)for(const h of r.holes)for(const q of h.putts||[]){if(OLDB[q.d])q.d=OLDB[q.d];if(q.gx!=null&&!q.gv){q.gx=G2(q.gx);q.gy=G2(q.gy)}if(q.gx!=null)q.gv=2}return r}
-const ACLUBS=[['FW','Fairway wood'],['UW','Utility wood'],['4H','4 hybrid'],['5i','5 iron'],['6i','6 iron'],['7i','7 iron'],['8i','8 iron'],['9i','9 iron'],['PW','Pitching wedge'],['50','50°']];
+function migrate(r){if(r&&r.holes)for(const h of r.holes){if(h.app&&h.app.club==='FW')h.app.club='3W';for(const l of h.lay||[])if(l.rec){l.t='med';delete l.rec}if(h.tee)h.tee.out=false}if(r&&r.holes)for(const h of r.holes)for(const q of h.putts||[]){if(OLDB[q.d])q.d=OLDB[q.d];if(q.gx!=null&&!q.gv){q.gx=G2(q.gx);q.gy=G2(q.gy)}if(q.gx!=null)q.gv=2}return r}
+const ACLUBS=[['3W','3 wood'],['UW','Utility wood'],['4H','4 hybrid'],['5i','5 iron'],['6i','6 iron'],['7i','7 iron'],['8i','8 iron'],['9i','9 iron'],['PW','Pitching wedge'],['50','50°'],['54','54°'],['58','58°']];
 const ACN=Object.fromEntries(ACLUBS);
 const CLUBS=[['D','Driver'],['3W','3-wood'],['UW','Utility wood'],['H','Hybrid'],['I','Iron']];
 const CATS=[['tee','Tee','#1f7a4d'],['app','Approach','#6fae83'],['ch','Chipping','#b9a77a'],['pi','Pitching','#9a7b4f'],['bk','Bunkers','#8b8f7a'],['putt','Putting','#3a5a4a'],['pen','Penalties','#cc3025']];
@@ -1074,7 +1074,7 @@ function demoRounds(){
    if(par>3){h.tee.club=pick(['D','3W','UW','UW','H']);const t=rnd();h.tee.res=t<.45?'F':t<.66?'L':t<.77?'R':t<.83?'TL':t<.87?'TR':t<.92?'FB':t<.97?'P':'T';
     if(h.tee.res==='TL'||h.tee.res==='TR'){const m=rnd();if(m<.5){h.lay.push({t:'med',res:'F',mis:false});sc++}else if(m<.8)h.lay.push({t:'adv',res:pick(['F','R','R']),mis:false})}if(h.tee.res==='P'){h.pen=1;sc++}if(h.tee.res==='T')sc++}
    if(par===5)h.lay.push({t:'lay',res:pick(['F','F','R']),mis:false});
-   h.app.club=pick(['FW','UW','4H','5i','6i','7i','7i','8i','9i','PW','50']);
+   h.app.club=pick(['3W','UW','4H','5i','6i','7i','7i','8i','9i','PW','50']);
    const a=rnd();h.app.res=a<.3?'G':a<.4?'L':a<.46?'R':a<.58?'S':a<.66?'SL':a<.7?'SR':a<.75?'Lg':a<.77?'LgL':a<.79?'LgR':a<.9?'GB':a<.95?'P':'X';if(temp==='warm'&&(h.app.res==='S'||h.app.res==='SL')&&rnd()<.6)h.app.res=h.app.res==='S'?'Lg':'LgL';if(temp==='cold'){if(h.app.res==='Lg')h.app.res='S';else if(h.app.res==='LgL')h.app.res='SL';else if(h.app.res==='LgR')h.app.res='SR'}if(h.app.res==='P'){h.pen++;sc++}if(h.app.res==='X')sc++;if(rnd()<.1){h.app.mis=true;sc++}
    if(h.app.res!=='G'){sc++;
     if(h.app.res==='GB'){const b={slope:pick(['up','flat','flat','down']),sand:wet?pick(['wet','wet','firm']):pick(['fluffy','firm']),res:null};const r=rnd();b.res=b.sand==='wet'?(r<.3?'stayed':r<.45?'thin':r<.8?'green':'close'):(r<.1?'stayed':r<.18?'thin':r<.7?'green':'close');if(b.res==='stayed'||b.res==='thin')sc++;h.bk.push(b)}
@@ -1317,7 +1317,7 @@ function secLay(h){const L=h.lay||[];
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
  return`<div class="sec" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
- <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${k==='50'?'50°':k}</button>`).join('')}</div>
+ <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${/^\d+$/.test(k)?k+'°':k}</button>`).join('')}</div>
  <div class="gp">${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><i class="gov"></i><i class="flg"></i><i class="cupd"></i></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
  <div class="row">${tk('app.res','GB','bunker','Bunker',a.res,'','Greenside bunker')}${tk('app.res','P','stake','Penalty',a.res,'bad')}${tgl('app.mis','bolt','Mishit',a.mis,'bad','Mishit: fat, thin or top')}</div></div>`}
 function secAround(h){
