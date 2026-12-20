@@ -89,9 +89,12 @@ body[data-hole] main{padding-bottom:0}
 /* top bar flows into the hero */
 .top{position:sticky;top:0;z-index:20;padding-top:var(--sat);background:var(--deep);color:var(--on-deep)}
 .top .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
-.brand{display:flex;align-items:center;gap:9px;font:800 .78rem var(--fontd);letter-spacing:.16em;text-transform:uppercase}
-.brand svg{width:20px;height:20px}.brand svg.logo{width:42px;height:36px}
-.brand .bn{display:flex;flex-direction:column;line-height:1.05}.brand .bn small{font:600 .6rem var(--font);letter-spacing:.06em;text-transform:none;color:var(--on-deep-mut);margin-top:2px}
+.brand{display:flex;align-items:center;gap:11px;font:800 1.02rem var(--fontd);letter-spacing:.16em;text-transform:uppercase}
+.brand svg{width:20px;height:20px}.brand svg.logo{width:55px;height:47px}
+.brand .bn{display:flex;flex-direction:column;line-height:1.05}.brand .bn b{font-weight:900;letter-spacing:.1em}.brand .dm{-webkit-background-clip:text;background-clip:text;color:transparent;background-size:4.4px 4px;background-position:0 0,2.2px 2px}
+.brand .dm.up{background-color:#c8f23a;background-image:radial-gradient(circle,#7e9a1c .95px,transparent 1.3px),radial-gradient(circle,#7e9a1c .95px,transparent 1.3px)}
+.brand .dm.dn{background-color:#fff;background-image:radial-gradient(circle,#a9a9a2 .95px,transparent 1.3px),radial-gradient(circle,#a9a9a2 .95px,transparent 1.3px)}
+.brand .bn small{font:600 .78rem var(--font);letter-spacing:.06em;text-transform:none;color:var(--on-deep-mut);margin-top:2px}
 .sync{display:flex;align-items:center;gap:7px;font-size:.76rem;font-weight:600;color:var(--on-deep-mut);white-space:nowrap}
 .sync::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--volt)}
 .sync[data-s=busy]::before{background:#f0b13a}.sync[data-s=warn]::before{background:#ff6f62}
@@ -824,7 +827,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 </style>
 
 <header class="top"><div class="gut"><div class="wrap"><div class="bar">
-<div class="brand"><svg class="logo" viewBox="0 0 56 48" aria-hidden="true"><path d="M5 38Q11 4 18 33" fill="none" stroke="#c8f23a" stroke-width="4.4" stroke-linecap="round"/><path d="M27 39H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="5" cy="38" r="5" fill="#fff"/><circle cx="21" cy="39" r="5" fill="#fff"/><ellipse cx="49" cy="40.5" rx="5.5" ry="2.6" fill="#04170f"/><rect x="49" y="13" width="2.8" height="27.5" fill="#fff"/><path d="M51.5 13l4.5 3-4.5 3z" fill="#c8f23a"/></svg><span class="bn"><b>Up &amp; Down</b><small>Track Analyse Improve</small></span></div><span id="sync" class="sync" data-s="busy" role="status">Connecting</span>
+<div class="brand"><svg class="logo" viewBox="0 0 56 48" aria-hidden="true"><path d="M5 38Q11 4 18 33" fill="none" stroke="#c8f23a" stroke-width="4.4" stroke-linecap="round"/><path d="M27 39H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="5" cy="38" r="4" fill="#fff"/><circle cx="21" cy="39" r="4" fill="#fff"/><ellipse cx="49" cy="40.5" rx="5.5" ry="2.6" fill="#04170f"/><rect x="49" y="13" width="2.8" height="27.5" fill="#fff"/><path d="M51.5 13l4.5 3-4.5 3z" fill="#c8f23a"/></svg><span class="bn"><b aria-label="Up &amp; Down"><span class="dm up">Up</span> &amp; <span class="dm dn">Down</span></b><small>Track Analyse Improve</small></span></div><span id="sync" class="sync" data-s="busy" role="status">Connecting</span>
 </div></div></div></header>
 <main id="main"><section class="hero gut"><div class="wrap"><h1 class="h1">Loading</h1></div></section></main>
 <div id="toast" class="toast" hidden role="status"></div>
