@@ -595,6 +595,7 @@ button.hp:active{transform:scale(.94)}
 .pin[aria-current=true]{color:var(--on-deep);background:var(--gl-sheen),var(--gl-fill);-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:inset 0 0 0 1.5px var(--volt),inset 0 1.5px 0 var(--gl-rim),0 6px 16px var(--gl-sh)}
 /* club silhouettes */
 .fh{fill:currentColor;fill-opacity:.22}
+.ic.w-calm .fh{fill:#97C459;fill-opacity:1;stroke:#639922}.ic.w-breezy .fh{fill:#FAC775;fill-opacity:1;stroke:#BA7517}.ic.w-windy .fh{fill:#F09595;fill-opacity:1;stroke:#E24B4A}
 .tk.cl .ic{width:36px;height:30px;transform:scale(1.25)}
 .tk.cl{gap:2px}
 /* fairway and green scenes */
@@ -1158,11 +1159,11 @@ const P={
  clubI:'<path d="M4 21L12 11.5"/><path class="fh" d="M11 10.4l8.4-4.7c1.3-.6 2.5.1 2.5 1.4l-.4 5c-.1 1.4-1 2.1-2.2 2.3l-6.4.9c-1.3.1-2.1-.6-2.1-1.8z"/><path d="M13.6 10.6l6.2-2.3M13.3 12.500l6.4-1.400" opacity=".55"/>'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" ${IB} aria-hidden="true">${P[n]||''}</svg>`;
 const CD=[['speed','Greens',['slow','normal','fast']],['ground','Ground',['dry','damp','wet']],['wind','Wind',['calm','breezy','windy']],['temp','Temp',['cold','mild','warm']]];
-const CI={speed:{slow:'<path d="M4.5 17a7.5 7.5 0 1115 0"/><path d="M12 17l-5-4.2"/>',normal:'<path d="M4.5 17a7.5 7.5 0 1115 0"/><path d="M12 17V9.5"/>',fast:'<path d="M4.5 17a7.5 7.5 0 1115 0"/><path d="M12 17l5-4.2"/>'},
+const CI={speed:{slow:'<circle cx="15" cy="13" r="3.5"/><path d="M8 13h2.5" opacity=".7"/><path d="M3 20h18"/>',normal:'<circle cx="15" cy="13" r="3.5"/><path d="M6 11h4.5M7 15h3.5" opacity=".7"/><path d="M3 20h18"/>',fast:'<circle cx="16" cy="13" r="3.5"/><path d="M3 10h8.5M2 13h9.5M4 16h7.5" opacity=".7"/><path d="M3 20h18"/>'},
  ground:{dry:SUN,damp:DROP,wet:'<path d="M8 6c2.5 3.2 4 5.4 4 7.5a4 4 0 01-8 0c0-2.1 1.5-4.3 4-7.5z"/><path d="M16.5 11c2 2.6 3 4.2 3 5.7a3 3 0 01-6 0c0-1.5 1-3.1 3-5.7z"/>'},
  wind:{calm:'<path d="M7 3v18"/><path class="fh" d="M7 4h5.5v8H7"/>',breezy:'<path d="M6 3v18"/><path class="fh" d="M6 4l11 3-11 3.500z"/><path d="M10 16h8" opacity=".6"/>'.replace('3.500','3.5'),windy:'<path d="M5 3v18"/><path class="fh" d="M5 4h15l-3.500 3.200L20 10.500H5z"/>'.replace('3.500','3.5').replace('3.200','3.2').replace('10.500','10.5')+'<path d="M8 15h10M10 19h7" opacity=".6"/>'},
  temp:{cold:th(15.5),mild:th(11.5),warm:th(8)}};
-const cic=(f,v,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" ${IB} aria-hidden="true">${(CI[f]||{})[v]||''}</svg>`;
+const cic=(f,v,c='')=>`<svg class="ic ${f==='wind'?'w-'+v+' ':''}${c}" viewBox="0 0 24 24" ${IB} aria-hidden="true">${(CI[f]||{})[v]||''}</svg>`;
 const pips=(vals,v)=>{const n=vals.indexOf(v);return`<i class="pips">${vals.map((x,i)=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i>`};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const CATICON={tee:'tee',app:'flag',ch:'chip',pi:'pitch',bk:'bunker',putt:'cup',pen:'stake'};
