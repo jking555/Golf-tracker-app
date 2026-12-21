@@ -1500,7 +1500,7 @@ function vHole(r){
   <div class="sec"><div class="sech"><span class="ico">${ic('note')}</span><h3>Note</h3></div><input id="note-${S.hi}" class="in" data-in="note" value="${esc(h.note||'')}" placeholder="Note" aria-label="Note" autocomplete="off"></div>
  </div></section>
  <nav class="nav" aria-label="Holes"><button class="nb" data-a="prev" ${S.hi===(t10(r)?9:0)?'disabled':''} aria-label="Previous hole">${ic('back')}</button>
- <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:'<span>shots logged</span>'}</div>
+ <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:`<span>${nlog===1?'shot':'shots'} logged</span>`}</div>
  ${S.hi===lastIdx(r)?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
  ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}`;
 }
@@ -1547,7 +1547,7 @@ function doScr(t){
 function teeZones(k,cur){
  const Z=[['TL','Trees left','tree',''],['L','Left','arr','rl'],['F','Fairway','arr',''],['R','Right','arr','rr'],['TR','Trees right','tree','']];
  return`<div class="fw" style="margin-top:12px">${FWSVG}${Z.map(([z,l,i,rot])=>`<button class="z z-${z}" data-a="set" data-k="${k}" data-v="${z}" aria-pressed="${cur===z}" aria-label="${l}">${ic(i,rot)}</button>`).join('')}<button class="fb" data-a="set" data-k="${k}" data-v="FB" aria-pressed="${cur==='FB'}" aria-label="Fairway bunker"></button></div>
- <div class="row">${tk(k,'FB','bunker','Bunker',cur,'','Fairway bunker')}${tk(k,'P','stake','OB',cur,'bad','Out of bounds or lost')}${tk(k,'T','bolt','Top',cur,'bad','Topped or mishit')}</div>`}
+ <div class="row">${tk(k,'FB','bunker','Bunker',cur,'','Fairway bunker')}${tk(k,'P','stake','OB',cur,'bad','Out of bounds or lost')}${tk(k,'T','bolt','Mishit',cur,'bad','Mishit: fat, thin or topped')}</div>`}
 function secTee(h){const t=h.tee,rt=t.rt||[];
  const ob=t.res==='P'?`<div class="obq" id="s-ob"><div class="lab">What happened?</div><div class="row" style="margin-top:0">
   <button class="tk bad" data-a="teeob" data-v="ob" aria-pressed="${t.ob==='ob'}">${ic('stake')}<span>OB / lost · hitting 3</span></button>
