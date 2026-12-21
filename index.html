@@ -1001,6 +1001,13 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .gp>.gg .rgreen{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);pointer-events:none}
 .gp>.gg{position:relative}
 .gp>.gg::before,.gp>.gg::after{display:none!important}
+
+.pen-why{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px}.pen-why span{font:700 .7rem var(--font);padding:4px 9px;border-radius:10px;background:rgba(226,75,74,.12);color:#a32d2d}
+.psheet .pr-list{display:grid;gap:8px;margin-top:10px}
+.pr-b{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border-radius:18px;background:var(--fill);text-align:left;color:var(--ink)}
+.pr-b .ic{width:22px;height:22px;flex:none;color:var(--flag)}.pr-b span{display:flex;flex-direction:column;gap:2px}.pr-b b{font:800 .95rem var(--font)}.pr-b small{font:600 .75rem var(--font);color:var(--mut)}
+.pr-b:active{transform:scale(.97)}
+.pr-x{display:block;width:100%;min-height:48px;margin-top:10px;border-radius:16px;font:700 .9rem var(--font);color:var(--mut)}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
@@ -1091,6 +1098,7 @@ function cause(h){
  if((h.lay||[]).some(l=>l.mis))return'Mishit layup';
  if(h.app?.res==='P')return'Approach penalty';
  if(h.app?.mis)return'Mishit approach';
+ {const m=(h.pen||0)-autoPenL(h).length,R=(h.penR||[]).slice(0,Math.max(0,m));if(m>0)return R.length?{pa:'Into a penalty area',ob:'Out of bounds or lost',unp:'Unplayable lie',oth:'Penalty'}[R[0]]:'Penalty'}
  if((h.bk||[]).some(b=>b.res==='stayed'||b.res==='thin'))return'Bunker shot';
  {const m=(h.sg||[]).find(s=>s.res==='duff'||s.res==='thin');if(m)return(m.res==='duff'?'Duffed':'Thinned')+' '+(m.kind==='pitch'?'pitch':'chip')}
  if((h.putts||[]).length>=3)return'Three-putt';
@@ -1196,7 +1204,7 @@ function readout(p){
 /* ---------- stats ---------- */
 const AXES={L:['L'],R:['R'],S:['S'],Lg:['Lg'],SL:['S','L'],SR:['S','R'],LgL:['Lg','L'],LgR:['Lg','R']};
 function stats(rs){
- const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,teeOB:0,teePA:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
+ const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,teeOB:0,penWhy:{},teePA:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0};
  for(const r of rs)for(const h of r.holes){
   if(h.score==null)continue;
   o.holes++;o.strokes+=h.score;o.par+=h.par;const d=drops(h);for(const k in d)o.dr[k]+=d[k];for(const l of h.lay||[]){const x=o.lt[l.t||'lay'];if(x){x[0]++;if(l.res==='F')x[1]++}}
@@ -1206,6 +1214,7 @@ function stats(rs){
   const np=(h.putts||[]).length;o.putts+=np;if(np>=3)o.threeP++;if(np===1)o.oneP++;
   if(h.app?.res==='G'){o.gpN++;o.gp+=np}
   if((h.bk||[]).length&&h.app?.res!=='G'){o.sandN++;if(h.score<=h.par)o.sand++}
+  for(const x of (h.penR||[]).slice(0,Math.max(0,(h.pen||0)-autoPenL(h).length)))o.penWhy[x]=(o.penWhy[x]||0)+1;
   if(h.par>3&&h.tee?.res==='P'){if(h.tee.ob==='ob')o.teeOB+=1+reT(h).filter(x=>x.res==='P').length;else if(h.tee.ob==='pa')o.teePA++}
   for(const x of reT(h)){o.fwN++;const t=x.res;o.fw[t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X']++}
   if(h.par>3&&h.tee?.res){o.fwN++;const t=h.tee.res;const k=t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X';o.fw[k]++;
@@ -1558,7 +1567,7 @@ function vHole(r){
  <nav class="nav" aria-label="Holes"><button class="nb" data-a="prev" ${S.hi===(t10(r)?9:0)?'disabled':''} aria-label="Previous hole">${ic('back')}</button>
  <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:`<span>${nlog===1?'shot':'shots'} logged</span>`}</div>
  ${S.hi===lastIdx(r)?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
- ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}`;
+ ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}${S.penAsk?penSheet():''}`;
 }
 const OBN={ob:'Out of bounds or lost',pa:'Penalty area'};
 const TEEN={TL:'Trees left',L:'Missed left',F:'Fairway',R:'Missed right',TR:'Trees right',FB:'Fairway bunker',P:'Penalty or OB',T:'Topped or mishit'};
@@ -1573,7 +1582,7 @@ function cfShots(h){const L=[],lab=(a,b)=>(b||[]).find(x=>x[0]===a)?.[1];
  for(const x of h.sg||[])L.push([x.kind==='pitch'?'Pitch':'Chip',lab(x.res,SGRES)||'No result']);
  for(const b of h.bk||[])L.push(['Bunker',lab(b.res,BKRES)||'No result']);
  for(const p of h.putts||[])L.push(['Putt',[p.d?lab(p.d,BANDS)+' ft':'',p.holed?'holed':realPutt(p)?'missed':''].filter(Boolean).join(', ')||'No detail']);
- for(let i=0;i<(h.pen||0);i++)L.push(['Penalty','1 stroke']);
+ {const A=autoPenL(h),R=h.penR||[];for(let i=0;i<(h.pen||0);i++)L.push(['Penalty',i<A.length?'1 stroke, from '+A[i].replace(/^your /,''):(penRN(R[i-A.length])||'1 stroke')])}
  return L}
 function cfHtml(r,h){
  const n=logged(h),v=h.score!=null?h.score:(n||null),num=S.hi+1+(r.start||0),last=S.hi===r.holes.length-1;
@@ -1683,8 +1692,16 @@ function blkQuick(o){
  <div class="panel" style="margin-top:10px"><span class="lbl">Read of misses</span>${rd.length?bar([['Low side',lw,R],['On line',on,G],['High side',hi,Y]],rd.length)+`<p class="qtip">${tipR}</p><div class="qsub"><span>Left to right: ${sub(lr,p=>p.line==='low')} low side</span><span>Right to left: ${sub(rl,p=>p.line==='low')} low side</span></div>`:'<p class="qtip">Add the break on putts you miss to see your read.</p>'}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Results</span>${res.length?bar([['Holed',nh,'#3b6d11'],['Close',nc,G],['Well missed',nw,R]],res.length):'<p class="qtip">No results yet.</p>'}</div>`}
 const autoPenL=h=>{const L=[];for(let i=0;i<teeP(h);i++)L.push(i===0&&h.tee?.ob!=='pa'&&h.tee?.ob?'your OB tee shot':'your tee shot');(h.lay||[]).forEach(l=>{if(l.res==='P')L.push('your layup')});if(h.app?.res==='P')L.push('your approach');return L.slice(0,h.pen||0)};
-function secPen(h){const P=h.pen||0,A=autoPenL(h),a=A.length;
- return`<div class="sec"><div class="sech"><span class="ico">${ic('stake')}</span><h3>Penalty</h3></div>${a?`<p class="pen-auto">${ic('lock')}<span>${a===1?'1 penalty':a+' penalties'} already counted from ${[...new Set(A)].join(', ')}. Add any others here: out of bounds or a penalty area later in the hole, an unplayable, a moved ball.</span></p>`:''}<div class="step"><button class="tk" data-a="pen" data-v="-1" aria-label="One fewer penalty" ${P<=a?'disabled':''}>${ic('minus')}</button><div class="balls" role="group" aria-label="${P} penalty strokes, ${a} counted from shots">${Array.from({length:Math.max(3,P+1)},(_,i)=>i<a?`<span class="bl on lk" aria-label="Counted from ${esc(A[i])}">${gball()}<i>${ic('lock')}</i></span>`:`<button class="bl${i<P?' on':''}" data-a="pen" data-v="${(i<P?i:i+1)-P}" aria-pressed="${i<P}" aria-label="${i<P?'Penalties: set to '+i:'Penalties: set to '+(i+1)}">${gball()}</button>`).join('')}</div><button class="tk" data-a="pen" data-v="1" aria-label="One more penalty">${ic('plus')}</button></div></div>`}
+const PENR=[['pa','drop','Penalty area','Water, ditch or hazard'],['ob','stake','Out of bounds or lost','Stroke and distance'],['unp','x','Unplayable lie','Took a drop'],['oth','flag','Ball moved or other rule','Any other penalty']];
+const penRN=c=>(PENR.find(x=>x[0]===c)||[])[2];
+function secPen(h){const P=h.pen||0,A=autoPenL(h),a=A.length,R=h.penR||[],m=P-a;
+ const balls=Array.from({length:Math.max(3,P+1)},(_,i)=>{
+  if(i<a)return`<span class="bl on lk" aria-label="Counted from ${esc(A[i])}">${gball()}<i>${ic('lock')}</i></span>`;
+  if(i<P){const j=i-a,rn=penRN(R[j]);return`<button class="bl on" data-a="penrm" data-v="${j}" aria-label="Remove penalty${rn?': '+rn:''}">${gball()}</button>`}
+  return`<button class="bl" data-a="penask" aria-label="Add a penalty">${gball()}</button>`}).join('');
+ const why=m>0?`<div class="pen-why">${Array.from({length:m},(_,j)=>`<span>${esc(penRN(R[j])||'Penalty')}</span>`).join('')}</div>`:'';
+ return`<div class="sec"><div class="sech"><span class="ico">${ic('stake')}</span><h3>Penalty</h3></div>${a?`<p class="pen-auto">${ic('lock')}<span>${a===1?'1 penalty':a+' penalties'} already counted from ${[...new Set(A)].join(', ')}. Add any others here: out of bounds or a penalty area later in the hole, an unplayable, a moved ball.</span></p>`:''}<div class="step"><button class="tk" data-a="penrm" data-v="${m-1}" aria-label="One fewer penalty" ${m<=0?'disabled':''}>${ic('minus')}</button><div class="balls" role="group" aria-label="${P} penalty strokes, ${a} counted from shots">${balls}</div><button class="tk" data-a="penask" aria-label="Add a penalty">${ic('plus')}</button></div>${why}</div>`}
+function penSheet(){return`<div class="sheetwrap open"><div class="sheet-bg" data-a="penx"></div><div class="sheet psheet" role="dialog" aria-label="Why the penalty?"><div class="cfh">Why the penalty?</div><div class="pr-list">${PENR.map(([c,i2,l,d])=>`<button class="pr-b" data-a="penadd" data-v="${c}">${ic(i2)}<span><b>${l}</b><small>${d}</small></span></button>`).join('')}</div><button class="pr-x" data-a="penx">Cancel</button></div></div>`}
 function secPutts(h){
  return`<div class="sec" id="s-putt"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span>${pmSw()}</div>
  ${h.putts.map((p,i)=>{if(PM()==='quick')return qCard(p,i);const k=`putts.${i}.`;let g='';
@@ -2028,7 +2045,7 @@ function ixScoring(o){
  ${ixTile('Scrambling',pct(o.scr,o.scrN),`Missed the green, still made par · ${o.scr}/${o.scrN}`)}
  ${ixTile('Sand saves',pct(o.sand,o.sandN),`In a greenside bunker, still made par · ${o.sand}/${o.sandN}`)}
  ${ixTile('Doubles or worse',fx(o.dbl*o.f),`Per round · ${o.dbl} in ${o.holes} holes`)}
- ${ixTile('Penalty strokes',fx(o.dr.pen*o.f),`Per round · ${o.dr.pen} in all${o.teeOB||o.teePA?` · tee: ${o.teeOB} OB or lost, ${o.teePA} penalty area`:''}`)}
+ ${ixTile('Penalty strokes',fx(o.dr.pen*o.f),`Per round · ${o.dr.pen} in all${o.teeOB||o.teePA?` · tee: ${o.teeOB} OB or lost, ${o.teePA} penalty area`:''}${(()=>{const c=o.penWhy||{};const t=PENR.filter(x=>c[x[0]]).map(x=>c[x[0]]+' '+x[2].toLowerCase());return t.length?' · other: '+t.join(', '):''})()}`)}
  ${ixTile('Took medicine',String(L.med[0]),`${L.med[0]} shot${L.med[0]===1?'':'s'} lost · ${rec} advance${rec===1?'':'s'} or layup${rec===1?'':'s'}, ${L.adv[1]+L.lay[1]} found the fairway`)}
  </div>
  ${w?ixSay(`Par ${w.k}s cost you the most: ${sg(w.v)} a hole. ${par.filter(x=>x!==w).map(x=>`par ${x.k}s ${sg(x.v)}`).join(', ')}.${causes.length?` Most doubles start with: ${causes[0][0].toLowerCase()} (${causes[0][1]}).`:''}`):''}</div>`}
@@ -2400,6 +2417,10 @@ function act(el){
  case'scoreUp':h.score=h.score==null?h.par+4:Math.max(h.score+1,h.par+4);h.manual=holedOut(h);break;
  case'usecount':h.score=logged(h);h.manual=false;break;
  case'pen':h.pen=Math.max(autoPenL({...h,pen:99}).length,(h.pen||0)+ +v);break;
+ case'penask':S.penAsk=true;return render();
+ case'penx':S.penAsk=false;return render();
+ case'penadd':S.penAsk=false;h.penR=(h.penR||[]).slice(0,Math.max(0,(h.pen||0)-autoPenL(h).length));h.penR.push(v);h.pen=(h.pen||0)+1;break;
+ case'penrm':{const a0=autoPenL(h).length,j=+v;if(j<0||(h.pen||0)<=a0)break;h.penR=(h.penR||[]).slice();if(j<h.penR.length)h.penR.splice(j,1);h.pen=(h.pen||0)-1;break}
  case'teeob':{const t=h.tee,nv=t.ob===v?null:v;if(t.ob==='ob'&&nv!=='ob'){h.pen=Math.max(1,(h.pen||0)-(t.rt||[]).filter(x=>x.res==='P').length);t.rt=[]}
   t.ob=nv;if(nv==='ob'){if(!(t.rt||[]).length)t.rt=[{res:null}];S.scr='#s-rt0'}else if(nv==='pa')S.scr='#s-app';break}
  case'teefound':h.tee.res=null;clearOB(h,true);break;
