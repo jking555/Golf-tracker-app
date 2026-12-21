@@ -979,6 +979,27 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 #s-putt .card .pz-s{background:rgba(239,159,39,.16)}#s-putt .card .pz-s .lab{color:#854f0b}
 #s-putt .card .pz-b{background:rgba(127,119,221,.15)}#s-putt .card .pz-b .lab{color:#534ab7}
 #s-putt .card .psb{gap:6px}#s-putt .card .psb .pz{margin-top:6px;padding:2px 5px 5px}
+
+/* compact after-tee-shot screen */
+#hb .sec-lay,#hb .sec-app,#hb .sec-sg{padding:10px 12px 12px;margin-top:8px;border-radius:22px}
+#hb .sec-lay .sech,#hb .sec-app .sech,#hb .sec-sg .sech{margin-bottom:6px;gap:8px}
+#hb .sec-lay .ico,#hb .sec-app .ico,#hb .sec-sg .ico{width:28px;height:28px;border-radius:10px}
+#hb .sec-lay .ico .ic,#hb .sec-app .ico .ic,#hb .sec-sg .ico .ic{width:16px;height:16px}
+#hb .sec-lay h3,#hb .sec-app h3,#hb .sec-sg h3{font-size:1.02rem}
+#hb .sec-lay{background:linear-gradient(rgba(55,138,221,.11),rgba(55,138,221,.11)),var(--card)}
+#hb .sec-app{background:linear-gradient(rgba(99,153,34,.12),rgba(99,153,34,.12)),var(--card)}
+#hb .sec-sg{background:linear-gradient(rgba(239,159,39,.14),rgba(239,159,39,.14)),var(--card)}
+#hb .sec-lay>.addrow,#hb .sec-sg>.addrow{margin-top:4px}
+#hb .sec-lay>.addrow button,#hb .sec-sg>.addrow button{min-height:40px}
+#hb .sec-app>.lab{margin:2px 0 3px 2px}
+#hb .sec-app .rclub{margin-bottom:6px;gap:4px}
+#hb .sec-app .rclub button{min-height:34px}
+#hb .sec-app .gp{grid-template-rows:50px 76px 50px;padding:7px;gap:4px;border-radius:28px}
+#hb .sec-app>.row{margin-top:6px}
+#hb .sec-app>.row .tk{min-height:42px;padding:5px 4px}
+
+.gp>.gg .rgreen{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none}
+.gp>.gg{position:relative}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
@@ -1568,12 +1589,14 @@ function cfHtml(r,h){
  <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm · ${last?'finish':'hole '+(num+1)}</button></div></div></div>`}
 function autoScr(h,k,nv){
  if(k==='tee.res'&&nv==='P')return'#s-ob';
- if(/^tee\.rt\.\d+\.res$/.test(k))return nv==='P'?null:'#s-app';
- if(k==='tee.res'||/^lay\.\d+\.res$/.test(k))return'#s-app';
+ if(/^tee\.rt\.\d+\.res$/.test(k))return nv==='P'?null:'#s-lay';
+ if(k==='tee.res')return'#s-lay';
+ if(/^lay\.\d+\.res$/.test(k))return'#s-app';
  if(k==='app.res')return nv==='G'?'#s-putt':nv==='GB'?'#s-sg':'#s-add';
  if(/^(sg|bk)\.\d+\.res$/.test(k))return nv==='green'||nv==='close'?'#s-putt':'#s-add';
  return null}
 function doScr(t){
+ if(t==='#s-lay'&&!document.querySelector('#s-lay'))t='#s-app';
  if(t==='#s-putt'){const cs=document.querySelectorAll('#s-putt .card');if(cs.length)t='#'+cs[cs.length-1].id}
  if(t==='bottom')return window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
  const e=document.querySelector('main '+t)||document.querySelector(t);if(!e)return;
@@ -1597,20 +1620,20 @@ const LAYN={adv:'Advance',lay:'Layup',med:'Take medicine'};
 const LAYR=[['F','fairway','Fairway'],['R','rough','Rough'],['T','tree','Trees'],['B','bunker','Bunker'],['P','stake','Penalty']];
 const layAdd=(more)=>`<div class="addrow lay-add" role="group" aria-label="${more?'Add another':'Add'} advance, layup or take medicine shot">${more?`<span>${ic('plus')}</span>`:''}${LAYT.map(([v,i2,lab])=>`<button data-a="addlay" data-v="${v}">${ic(i2)}${lab}</button>`).join('')}</div>`;
 function secLay(h){const L=h.lay||[];
- if(!L.length)return h.par>3?`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}${layAdd(false)}</div>`:'';
- return`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${L.length?`<span class="cnt">${L.length}</span>`:''}${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}
+ if(!L.length)return h.par>3?`<div class="sec sec-lay" id="s-lay"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}${layAdd(false)}</div>`:'';
+ return`<div class="sec sec-lay" id="s-lay"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${L.length?`<span class="cnt">${L.length}</span>`:''}${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}
  ${L.map((l,i)=>`<div class="card"><div class="ch"><b>${LAYN[l.t]||'Shot '+(i+1)}</b><button class="ib" data-a="del" data-k="lay" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
   <div class="lab">Shot</div><div class="tks g3">${LAYT.map(([v,i2,lab])=>tk(`lay.${i}.t`,v,i2,lab,l.t,v==='med'?'bad':'')).join('')}</div>
   <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}${layAdd(true)}</div>`}
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
- return`<div class="sec" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
+ return`<div class="sec sec-app" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
  <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${/^\d+$/.test(k)?k+'°':k}</button>`).join('')}</div>
- <div class="gp">${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><i class="gov"></i><i class="flg"></i><i class="cupd"></i></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
+ <div class="gp">${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><svg class="rgreen" viewBox="0 0 200 124" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><radialGradient id="rgSh" cx="44%" cy="36%" r="72%"><stop offset="0" stop-color="#86ca6f"/><stop offset=".62" stop-color="#55a04a"/><stop offset="1" stop-color="#327535"/></radialGradient><radialGradient id="rgFr" cx="50%" cy="50%" r="50%"><stop offset=".84" stop-color="#3f8438"/><stop offset="1" stop-color="#265a26"/></radialGradient><pattern id="rgSt" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="10" height="20" fill="#fff" fill-opacity=".1"/></pattern><radialGradient id="rgCup" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#000"/><stop offset=".78" stop-color="#121212"/><stop offset="1" stop-color="#3b3b3b"/></radialGradient></defs><ellipse cx="100" cy="64" rx="96" ry="57" fill="url(#rgFr)"/><ellipse cx="98" cy="62" rx="86" ry="49" fill="url(#rgSh)"/><ellipse cx="98" cy="62" rx="86" ry="49" fill="url(#rgSt)"/><ellipse cx="82" cy="44" rx="44" ry="17" fill="#fff" fill-opacity=".08"/><line x1="104" y1="82" x2="142" y2="92" stroke="#000" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><ellipse cx="102" cy="84" rx="10" ry="5.5" fill="url(#rgCup)"/><ellipse cx="102" cy="82.6" rx="10" ry="4.4" fill="none" stroke="#eef6e6" stroke-opacity=".55" stroke-width="1"/><line x1="103" y1="16" x2="103" y2="83" stroke="#f4f4f4" stroke-width="2.6" stroke-linecap="round"/><path d="M104.3 16 C118 20 126 15.5 139 22 C128 26 118 28 104.3 32 Z" fill="#e8453a"/></svg></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
  <div class="row">${tk('app.res','GB','bunker','Bunker',a.res,'','Greenside bunker')}${tk('app.res','P','stake','Penalty',a.res,'bad')}${tgl('app.mis','bolt','Mishit',a.mis,'bad','Mishit: fat, thin or top')}</div></div>`}
 function secAround(h){
  const n=h.sg.length+h.bk.length;
- return`<div class="sec" id="s-sg"><div class="sech"><span class="ico">${ic('chip')}</span><h3>Chip, pitch, bunker</h3>${n?`<span class="cnt">${n}</span>`:''}</div>
+ return`<div class="sec sec-sg" id="s-sg"><div class="sech"><span class="ico">${ic('chip')}</span><h3>Chip, pitch, bunker</h3>${n?`<span class="cnt">${n}</span>`:''}</div>
  ${h.sg.map((s,i)=>{const k=`sg.${i}.`;return`<div class="card"><div class="ch"><b>${ic(s.kind==='pitch'?'pitch':'chip')}${s.kind==='pitch'?'Pitch':'Chip'}</b><button class="ib" data-a="del" data-k="sg" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
   <div class="tks g3" style="grid-template-columns:repeat(2,1fr)">${tk(k+'kind','chip','chip','Chip',s.kind)}${tk(k+'kind','pitch','pitch','Pitch',s.kind)}</div>
   <div class="lab">Lie</div><div class="tks g3">${tk(k+'lie','fw','fairway','Fringe',s.lie)}${tk(k+'lie','rough','rough','Rough',s.lie)}${tk(k+'lie','tight','tight','Tight',s.lie,'','Tight or bare')}</div>
