@@ -1008,7 +1008,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const HOME={name:'Crondon Park',pars:[4,4,5,3,4,5,3,4,5,4,3,4,5,3,4,4,3,5],si:[5,15,9,13,1,7,17,3,11,4,16,12,2,8,14,6,18,10],
  yards:{black:[414,290,492,177,446,570,156,400,527,423,200,407,589,177,352,400,163,646],white:[400,290,480,160,430,570,125,400,514,406,155,391,589,165,352,367,163,586],yellow:[383,268,466,147,408,538,125,358,493,384,135,371,546,148,324,351,147,566]}};
 const isHome=r=>!!(r&&(r.home||slug(r.course)===slug(HOME.name)));
-const BANDS=[['0-2','0–2'],['3-5','3–5'],['6-9','6–9'],['10-14','10–14'],['15-20','15–20'],['21-30','21–30'],['31+','31+']];
+const BANDS=[['0-2','0–3'],['3-5','3–5'],['6-9','6–9'],['10-14','10–14'],['15-20','15–20'],['21-30','21–30'],['31+','31+']];
 const OLDB={'0-3':'0-2','3-6':'3-5','6-10':'6-9','10-20':'10-14','20-35':'21-30','35+':'31+'};
 const G2=v=>Math.sign(v)*({0:0,0.5:1,1:2,2:3})[Math.abs(v)];
 function migrate(r){if(r&&r.holes)for(const h of r.holes){if(h.app&&h.app.club==='FW')h.app.club='3W';for(const l of h.lay||[])if(l.rec){l.t='med';delete l.rec}if(h.tee)h.tee.out=false}if(r&&r.holes)for(const h of r.holes)for(const q of h.putts||[]){if(OLDB[q.d])q.d=OLDB[q.d];if(q.gx!=null&&!q.gv){q.gx=G2(q.gx);q.gy=G2(q.gy)}if(q.gx!=null)q.gv=2}return r}
