@@ -498,6 +498,42 @@ textarea.in{min-height:96px;resize:vertical}
 .card9 small{font:700 .62rem var(--font);color:var(--mut);margin-top:6px}
 .card9 .sh{--z:32px}
 .card9>div{display:flex;flex-direction:column;align-items:center}
+/* records */
+.rv-hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.rv-seg{display:flex;background:rgba(255,255,255,.08);border-radius:20px;padding:3px}
+.rv-seg button{padding:7px 14px;border-radius:17px;font:700 .78rem var(--font);color:var(--on-deep-mut)}
+.rv-seg button[aria-pressed=true]{background:var(--volt);color:var(--on-volt)}
+.rc-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.rc-row .pl[aria-pressed=true]{background:var(--volt);color:var(--on-volt)}
+.rec-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.rec{display:block;text-align:left;background:var(--card);border-radius:20px;padding:12px 14px;color:var(--ink)}
+.rec:active{transform:scale(.97)}
+.rec b{display:block;font:800 1.7rem/1 var(--fontd);letter-spacing:-.04em;color:var(--acc)}
+.rec span{display:block;font:700 .8rem/1.25 var(--font);margin-top:6px}
+.rec i{display:block;font:600 .7rem var(--font);font-style:normal;color:var(--mut);margin-top:3px}
+.rec.none b{color:var(--mut)}
+.rec-dk{background:var(--deep);color:var(--on-deep);--cu:var(--volt);--cd:#ff8a7e;--on-cd:#2b0603;--sbg:color-mix(in srgb,var(--deep) 86%,#fff);--surf:var(--sbg);border-radius:28px;padding:12px}
+.rec-sub{margin:2px 4px 10px;font:600 .78rem/1.35 var(--font);color:var(--mut)}.rec-dk .rec-sub{color:var(--on-deep-mut)}
+.av-r{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;text-align:center}.av-r+.av-r{margin-top:8px}
+.av-r small{display:block;font:700 .62rem var(--font);color:var(--mut);margin-bottom:3px}
+.av-r span{display:block;border-radius:8px;padding:5px 0;font:800 .66rem var(--fontd);color:#1a2a20}
+.a0{background:#c8f23a}.a1{background:#e3ec9a}.a2{background:#f5cf8e}.a3{background:#f8a585}.a4{background:#ff6f62}
+.wh-tg{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border-radius:22px;padding:13px 16px;text-align:left;font:800 .9rem/1.25 var(--font);background:var(--deep);color:var(--on-deep)}
+.wh-tg span{flex:1}.wh-tg .ic{width:20px;height:20px;flex:none}.wh-tg .ic:first-child{color:var(--volt)}.wh-tg .ic:last-child{transition:transform .25s}
+.wh-tg[aria-pressed=true]{background:var(--volt);color:var(--on-volt)}.wh-tg[aria-pressed=true] .ic{color:inherit}.wh-tg[aria-pressed=true] .ic:last-child{transform:rotate(180deg)}
+.wh-l{display:grid;gap:8px;margin-top:10px}
+.wh-i{background:var(--card);border-radius:22px;overflow:hidden}
+.wh-r{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;text-align:left;color:var(--ink)}
+.wh-r b{font:800 1.3rem/1 var(--fontd);letter-spacing:-.03em;min-width:44px}
+.wh-r span{flex:1;font:600 .78rem var(--font);color:var(--mut)}
+.wh-r em{font:800 1rem var(--fontd);font-style:normal;color:var(--flag)}
+.wh-r .ic{width:18px;height:18px;transition:transform .25s}.wh-i.open .wh-r .ic{transform:rotate(180deg)}
+.wh-b{padding:0 14px 14px}
+.wh-f{display:flex;flex-wrap:wrap;gap:6px}.wh-f span{background:var(--fill);border-radius:12px;padding:5px 9px;font:700 .72rem var(--font)}
+.wh-h{font:700 .66rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px}
+.wh-c{display:flex;align-items:center;gap:8px;font:600 .82rem var(--font);padding:3px 0}.wh-c i{width:10px;height:10px;border-radius:3px}.wh-c span{flex:1}.wh-c b{font:800 .9rem var(--fontd)}.wh-c small{font:600 .72rem var(--font);color:var(--mut);margin-left:4px}
+.wh-u{margin:0;padding:0;list-style:none}.wh-u li{display:flex;justify-content:space-between;gap:10px;font:600 .82rem/1.3 var(--font);padding:4px 0;border-bottom:1px solid var(--line)}.wh-u li:last-child{border:0}.wh-u b{font:800 .82rem var(--fontd);color:var(--flag)}
+.wh-t{display:flex;gap:8px;align-items:flex-start;margin-top:12px;background:color-mix(in srgb,var(--volt) 22%,var(--card));border-radius:14px;padding:9px 11px;font:700 .8rem/1.35 var(--font)}.wh-t .ic{width:17px;height:17px;flex:none;color:var(--acc)}
+.ha-c{font:700 .74rem var(--font);color:var(--mut)}
 /* classic scorecard */
 .scard{--sbg:color-mix(in srgb,var(--deep) 86%,#fff);--surf:var(--sbg);margin-top:18px}
 .sc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -1987,7 +2023,7 @@ function vInsights(){
  return`<section class="hero gut"><div class="wrap"><div class="top-row"><div class="eyebrow">Insights</div>${depthToggle()}</div>${periodChips()}
  ${ixSummary(o,rs)}
  ${!S.demo&&rounds().length<3?`<div class="pill-row"><button class="pl" data-a="demo" aria-label="Preview with sample data">${ic('chart')}Preview</button></div>`:''}</div></section>
- ${S.depth==='quick'?quickBlock(o,F):o.holes?ixFull(o,F,rs):`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`}`;
+ ${S.depth==='quick'?quickBlock(o,F):o.holes?ixFull(o,F,rs):`<section class="gut"><div class="wrap">${blkHcp()}</div></section>`}${homeAvgBlock(rs)}`;
 }
 function vCoach(){
  const rs=periodRounds();
@@ -2004,13 +2040,110 @@ function vCoach(){
  ${S.depth==='quick'?quickBlock(o,F):o.holes?`<section class="gut"><div class="wrap">${blkKey(o)}</div></section>${accGroup(o)}`:''}
  ${S.depth==='quick'?'':`<section class="gut"><div class="wrap">${secH('list','Rounds')}<div class="panel"><div class="rw h" aria-hidden="true"><span></span><span style="width:38px">${ic('flag')}</span><span style="width:34px">${ic('cup')}</span><span style="width:40px;color:var(--acc)">${ic('tee')}</span><span style="width:40px;color:var(--sky)">${ic('ongreen')}</span></div>${rows}</div></div></section>`}`;
 }
-function vRounds(){return vRoundsList()+backupBlock()}
+const rvHead=()=>`<div class="rv-hd"><div class="eyebrow">${S.rv==='records'?'Records':'Rounds'}</div><div class="rv-seg" role="group" aria-label="Show"><button data-a="rv" data-v="rounds" aria-pressed="${S.rv!=='records'}">Rounds</button><button data-a="rv" data-v="records" aria-pressed="${S.rv==='records'}">Records</button></div></div>`;
+function vRounds(){return S.rv==='records'?vRecords():vRoundsList()+backupBlock()}
+function recData(course){
+ const all=rounds().filter(r=>r.status!=='active'&&r.course===course);
+ const full=all.filter(r=>r.holes.length===18&&r.holes.every(h=>h.score!=null));
+ const per=full.map(r=>{const o=stats([r]),H=r.holes,sfOk=r.ph!=null&&r.si&&r.si.length===18;
+  const sc=H.reduce((t,h)=>t+h.score,0);let run=0,best=0;for(const h of H){if(h.score-h.par<2){run++;best=Math.max(best,run)}else run=0}
+  let pit=0,chp=0;for(const h of H){const sg=h.sg||[];if(!sg.length||(h.bk||[]).length)continue;const s=sg[sg.length-1],p=(h.putts||[])[0];
+   if(s.kind==='pitch'){if(!p||['0-2','3-5','6-9'].includes(p.d))pit++}else if(!p||p.d==='0-2')chp++}
+  const lg=H.some(h=>(h.putts||[]).length);
+  return{r,gross:sc,net:r.ph!=null?sc-r.ph:null,sf:sfOk?H.reduce((t,h,i)=>t+Math.max(0,2+h.par+shotsOn(r,i)-h.score),0):null,
+   dbl:H.filter(h=>h.score-h.par>=2).length,run:best,bird:H.filter(h=>h.score<h.par).length,
+   pit,chp,ud:o.scr,ss:o.sand,putts:lg?o.putts:null,one:lg?o.oneP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}});
+ const best=(k,lo,min=1)=>{const v=per.filter(x=>x[k]!=null&&x[k]>=(lo?-1e9:min));if(!v.length)return null;const b=lo?Math.min(...v.map(x=>x[k])):Math.max(...v.map(x=>x[k]));return{v:b,rs:v.filter(x=>x[k]===b).map(x=>x.r)}};
+ const holes=Array.from({length:18},()=>({par:null,sc:[],hs:[]}));
+ for(const r of all)r.holes.forEach((h,i)=>{const n=i+(r.start||0);if(n<18&&h.score!=null){holes[n].par=h.par;holes[n].sc.push(h.score);holes[n].hs.push(h)}});
+ return{all,full,best,holes};
+}
+const WTIP={tee:'Club down off this tee and find the fairway first.',app:'Aim for the fat part of the green, not the flag.',ch:'From tight lies, take a putter or hybrid/rescue and run it.',pi:'Pick a landing spot and commit to one pitch you trust.',bk:'Open the face and hit the sand behind the ball; just get out.',putt:'Lag the first putt to 3 ft and take your two-putt.',pen:'Play away from the trouble, even if it costs distance.'};
+function worstHoles(H,A,nR,ord,f1){
+ const need=Math.max(2,Math.ceil(nR/2));
+ const W=H.map((h,i)=>({i,n:i+1,h,a:A[i]})).filter(x=>x.h.sc.length>=need&&x.a>0).sort((a,b)=>b.a-a.a).slice(0,3);
+ if(!W.length)return`<div class="empty" style="margin-top:10px">${ic('check')}No hole is costing you shots regularly</div>`;
+ return`<div class="wh-l">${W.map(x=>{const op=S.whOpen===x.n,hs=x.h.hs,N=hs.length,par=x.h.par;
+  let body='';if(op){
+   const dr={};for(const h of hs){if(h.score-par<2)continue;const d=drops(h);for(const k in d)dr[k]=(dr[k]||0)+d[k]}
+   const cats=CATS.filter(([k])=>dr[k]>0).sort((a,b)=>dr[b[0]]-dr[a[0]]);
+   const cz={};for(const h of hs)if(h.score>par){const c=cause(h);if(c!=='Not enough detail logged')cz[c]=(cz[c]||0)+1}
+   const cl=Object.entries(cz).sort((a,b)=>b[1]-a[1]).slice(0,3);
+   const dbl=hs.filter(h=>h.score-par>=2).length;
+   const tee=hs.filter(h=>h.tee&&h.tee.res),fw=tee.filter(h=>h.tee.res==='F').length,gir=hs.filter(h=>h.app&&h.app.res==='G').length,pl=hs.filter(h=>(h.putts||[]).length),pt=pl.reduce((t,h)=>t+h.putts.length,0);
+   const CN={D:'Driver','3W':'3 wood',UW:'Utility wood',H:'Hybrid/rescue',I:'Iron'};
+   const byC={};for(const h of tee){const c=h.tee.club;if(!c)continue;const o=byC[c]||(byC[c]={n:0,ov:0,fw:0});o.n++;o.ov+=h.score-par;if(h.tee.res==='F')o.fw++}
+   const CL=Object.entries(byC).sort((a,b)=>b[1].n-a[1].n);
+   let clubTip='';if(CL.length>1){const sorted=[...CL].sort((a,b)=>a[1].ov/a[1].n-b[1].ov/b[1].n),bst=sorted[0],wst=sorted[sorted.length-1];
+    if(wst[1].ov/wst[1].n-bst[1].ov/bst[1].n>=0.5)clubTip=`With ${CN[bst[0]]||bst[0]} off this tee you average ${f1(bst[1].ov/bst[1].n)}, against ${f1(wst[1].ov/wst[1].n)} with ${CN[wst[0]]||wst[0]}.`}
+   const clubs=par>3&&CL.length?`<div class="wh-h">Club off the tee</div>${CL.map(([c,o])=>`<div class="wh-c"><span>${CN[c]||esc(c)} <small>${o.n}× · fairway ${o.fw}/${o.n}</small></span><b>${f1(o.ov/o.n)}</b></div>`).join('')}`:'';
+   const lt=h=>{const L=h.lay||[];return L.some(l=>l.t==='lay')?'lay':L.some(l=>l.t==='adv')?'adv':L.some(l=>l.t==='med')?'med':(!L.length&&par===5?'go':null)};
+   const LN={lay:'Laid up',adv:'Advanced it',go:'Went for the green'};
+   const byL={};for(const h of hs){const t=lt(h);if(!t||t==='med')continue;const o=byL[t]||(byL[t]={n:0,ov:0,g:0});o.n++;o.ov+=h.score-par;if(h.app&&h.app.res==='G')o.g++}
+   const LL=Object.entries(byL).sort((a,b)=>b[1].n-a[1].n);
+   let layTip='';if(LL.length>1){const s2=[...LL].sort((a,b)=>a[1].ov/a[1].n-b[1].ov/b[1].n),b0=s2[0],w0=s2[s2.length-1];
+    if(w0[1].ov/w0[1].n-b0[1].ov/b0[1].n>=0.5)layTip=`${LN[b0[0]]} here you average ${f1(b0[1].ov/b0[1].n)}, against ${f1(w0[1].ov/w0[1].n)} when you ${{lay:'laid up',adv:'advanced it',go:'went for the green'}[w0[0]]}.`}
+   const lays=LL.length?`<div class="wh-h">Second shot</div>${LL.map(([t,o])=>`<div class="wh-c"><span>${LN[t]} <small>${o.n}× · green ${o.g}/${o.n}</small></span><b>${f1(o.ov/o.n)}</b></div>`).join('')}`:'';
+   const tips=[clubTip,layTip].filter(Boolean);
+   const facts=[par>3&&tee.length?`Fairway ${fw} of ${tee.length}`:'',`Green ${gir} of ${N}`,pl.length?`${(pt/pl.length).toFixed(1)} putts`:'',`Doubles ${dbl} of ${N}`].filter(Boolean);
+   body=`<div class="wh-b"><div class="wh-f">${facts.map(f=>`<span>${f}</span>`).join('')}</div>
+   ${clubs}${lays}
+   ${cats.length?`<div class="wh-h">What's creating your doubles or worse</div>${cats.map(([k,l,c])=>`<div class="wh-c"><i style="background:${c}"></i><span>${l}</span><b>${dr[k]}</b></div>`).join('')}`:''}
+   ${cl.length?`<div class="wh-h">What keeps happening</div><ul class="wh-u">${cl.map(([c,n])=>`<li>${esc(c)}<b>${n}×</b></li>`).join('')}</ul>`:''}
+   ${tips.length||cats.length?(tips.length?tips:[WTIP[cats[0][0]]]).map(t=>`<div class="wh-t">${ic('target')}<span>${t}</span></div>`).join(''):`<p class="rec-sub">Log your shots on this hole to see why it costs you.</p>`}</div>`}
+  return`<div class="wh-i${op?' open':''}"><button class="wh-r" data-a="whopen" data-v="${x.n}" aria-expanded="${op}"><b>${ord(x.n)}</b><span>Par ${par} · played ${N}×</span><em>${f1(x.a)}</em>${ic('chevd')}</button>${body}</div>`}).join('')}</div>`;
+}
+function homeAvgBlock(rs){
+ const cs={};for(const r of rs)if(r.status!=='active')cs[r.course]=(cs[r.course]||0)+1;
+ const course=cs[HOME.name]?HOME.name:Object.keys(cs).sort((a,b)=>cs[b]-cs[a])[0];if(!course)return'';
+ const all=rs.filter(r=>r.status!=='active'&&r.course===course),nR=all.length;
+ const H=Array.from({length:18},()=>({par:null,sc:[],hs:[]}));
+ for(const r of all)r.holes.forEach((h,i)=>{const n=i+(r.start||0);if(n<18&&h.score!=null){H[n].par=h.par;H[n].sc.push(h.score);H[n].hs.push(h)}});
+ if(!H.every(h=>h.sc.length))return'';
+ let avg='';
+  const A=H.map(h=>h.sc.reduce((t,v)=>t+v-h.par,0)/h.sc.length);
+  const col=v=>v<.25?'a0':v<.75?'a1':v<1.25?'a2':v<1.75?'a3':'a4';
+  const f1=v=>(v>=0?'+':'')+v.toFixed(1);
+  const row=o=>`<div class="av-r">${A.slice(o,o+9).map((v,j)=>`<div><small>${o+j+1}</small><span class="${col(v)}">${f1(v)}</span></div>`).join('')}</div>`;
+  const mx=Math.max(...A),mn=Math.min(...A),nm=x=>A.map((v,i)=>v===x?i+1:0).filter(Boolean);
+  const ord=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?'rd':'th');
+  const lst=a=>a.map(ord).join(' and ');
+  avg=`${secH('chart','Hole averages',`<span class="ha-c">${esc(course)}</span>`)}<div class="panel">${row(0)}${row(9)}<p class="rec-sub" style="margin:12px 2px 0">Nemesis: ${lst(nm(mx))}, ${f1(mx)} on average. Best: ${lst(nm(mn))}, ${f1(mn)}.</p></div><button class="wh-tg" data-a="wh" aria-pressed="${!!S.wh}">${ic('target')}<span>How do we improve on your nemesis hole?</span>${ic('chevd')}</button>${S.wh?worstHoles(H,A,nR,ord,f1):''}`;
+ return`<section class="gut"><div class="wrap">${avg}</div></section>`;
+}
+function vRecords(){
+ const cs={};for(const r of rounds())if(r.status!=='active')cs[r.course]=(cs[r.course]||0)+1;
+ const names=Object.keys(cs).sort((a,b)=>(b===HOME.name)-(a===HOME.name)||cs[b]-cs[a]);
+ const course=names.includes(S.rc)?S.rc:names[0];
+ const head=`<section class="hero gut"><div class="wrap">${rvHead()}${course?`<h1 class="h1" style="font-size:2.4rem;line-height:.95;margin-top:10px">${esc(course)}</h1><div class="meta" style="margin-top:12px"><span class="mc">${course===HOME.name?'Home · ':''}${cs[course]} round${cs[course]===1?'':'s'}</span></div>${names.length>1?`<div class="rc-row">${names.map(n=>`<button class="pl" data-a="rc" data-v="${esc(n)}" aria-pressed="${n===course}">${esc(n)}</button>`).join('')}</div>`:''}`:`<h1 class="h1">No <em>records</em></h1>`}</div></section>`;
+ if(!course)return head;
+ const D=recData(course);
+ const dt=b=>{const d=b.rs.slice(0,2).map(r=>pdate(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})).join(', ');return d+(b.rs.length>2?` +${b.rs.length-2}`:'')};
+ const tile=(k,lab,lo,fmt)=>{const b=D.best(k,lo);return b?`<button class="rec" data-a="sum" data-v="${esc(b.rs[0].id)}"><b>${fmt?fmt(b.v):b.v}</b><span>${lab}</span><i>${dt(b)}</i></button>`:`<div class="rec none"><b>–</b><span>${lab}</span><i>None yet</i></div>`};
+ const grp=(icon,t,tiles)=>`${secH(icon,t)}<div class="rec-g">${tiles.join('')}</div>`;
+ const H=D.holes,ok=H.every(h=>h.sc.length);
+ let ecl='';
+ if(ok){
+  const E=H.map(h=>Math.min(...h.sc)),par=H.reduce((t,h)=>t+h.par,0),tot=E.reduce((a,b)=>a+b,0);
+  const tb=(o,lab)=>{const c=f=>H.slice(o,o+9).map((h,j)=>f(h,o+j)).join('');const sp=H.slice(o,o+9).reduce((t,h)=>t+h.par,0),se=E.slice(o,o+9).reduce((a,b)=>a+b,0);
+   return`<table class="sc-t"><tr><th class="lb">Hole</th>${c((h,i)=>`<th>${i+1}</th>`)}<th class="tw">${lab}</th></tr><tr><td class="lb">Par</td>${c(h=>`<td>${h.par}</td>`)}<td class="tt">${sp}</td></tr><tr class="sc-s"><td class="lb">Best</td>${c((h,i)=>`<td>${shp(E[i],h.par)}</td>`)}<td class="tt">${se}</td></tr></table>`};
+  ecl=`${secH('cup','Eclectic',`<span class="cnt">${tot} · ${rel(tot-par)}</span>`)}<div class="rec-dk"><p class="rec-sub">Your best score on every hole, added up.</p><div class="sc-grid">${tb(0,'Out')}${tb(9,'In')}</div></div>`;
+ }
+ if(!D.full.length)return head+`<section class="gut"><div class="wrap"><div class="empty" style="margin-top:24px">${ic('flag')}Finish an 18-hole round here to set records</div>${ecl}</div></section>`;
+ return head+`<section class="gut"><div class="wrap" style="padding-bottom:20px">
+ ${grp('flag','Scoring',[tile('gross','Best gross',1),tile('net','Best net',1),tile('sf','Best Stableford'),tile('dbl','Fewest doubles',1),tile('run','Holes without a double'),tile('bird','Most birdies')])}
+ ${grp('target','Short game',[tile('pit','Pitches inside 10 ft'),tile('chp','Chips inside 3 ft'),tile('ud','Up and downs'),tile('ss','Sand saves')])}
+ ${grp('cup','Putting',[tile('kk','Holed from 3–5 ft'),tile('putts','Fewest putts',1),tile('one','Most one-putts')])}
+ ${grp('bolt','Long game',[tile('fw','Most fairways'),tile('gir','Most greens in reg')])}
+ ${ecl}</div></section>`;
+}
+
 function vRoundsList(){
  const rs=rounds();
- if(!rs.length)return`<section class="hero gut"><div class="wrap"><div class="eyebrow">Rounds</div><h1 class="h1">No<br><em>rounds</em></h1>${S.owner?`<div class="pill-row"><button class="pl" data-a="tab" data-v="play">${ic('flag')}Start</button></div>`:''}</div></section>`;
+ if(!rs.length)return`<section class="hero gut"><div class="wrap">${rvHead()}<h1 class="h1">No<br><em>rounds</em></h1>${S.owner?`<div class="pill-row"><button class="pl" data-a="tab" data-v="play">${ic('flag')}Start</button></div>`:''}</div></section>`;
  const sc=rs.filter(r=>r.status!=='active').map(r=>{const x=stats([r]);return x.holes?x.strokes*x.f:null}).filter(v=>v!=null).slice(0,10).reverse();
  const best=sc.length?Math.round(Math.min(...sc)):null;
- return`<section class="hero gut"><div class="wrap"><div class="eyebrow">Rounds</div>
+ return`<section class="hero gut"><div class="wrap">${rvHead()}
  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:6px"><h1 class="h1" style="font-size:3.4rem;line-height:.85"><em>${rs.length}</em></h1><div style="padding-bottom:6px">${spark(sc)}</div></div>
  ${best!=null?`<div class="meta" style="margin-top:16px"><span class="mc">${ic('flag')}${best}</span></div>`:''}</div></section>
  <section class="gut"><div class="wrap" style="padding-top:6px">${rs.map(r=>{const x=stats([r]);const act=r.status==='active';
@@ -2131,6 +2264,10 @@ function act(el){
  case'xp':S.xp=(S.xp===v||(S.xp===undefined&&el.dataset.first==='1'))?'':v;return render();
  case'depth':S.depth=v;LS.set('gst-depth',v);return render();
  case'sf':{S.sf=!S.sf;LS.set('gst-sf',S.sf);const c=$('.scard');if(c){c.classList.toggle('sf',S.sf);c.querySelector('[data-a=sf]')?.setAttribute('aria-pressed',S.sf)}return}
+ case'rv':S.rv=v;render();window.scrollTo(0,0);return;
+ case'rc':S.rc=v;return render();
+ case'wh':S.wh=!S.wh;return render();
+ case'whopen':S.whOpen=S.whOpen===+v?null:+v;return render();
  case'story':{S.story=!S.story;LS.set('gst-story',S.story);const c=$('.scard');if(c){c.classList.toggle('story',S.story);const b=c.querySelector('[data-a=story]');b.setAttribute('aria-pressed',S.story);b.lastElementChild.textContent=S.story?'Hide the story':'Show the story'}return}
  case'demo':if(S.demo){S.confirm='demo';render();window.scrollTo(0,0);return}demoOn();return;
  case'demooff':demoOff();return;
