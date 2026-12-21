@@ -945,6 +945,11 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 
 .pen-auto{display:flex;gap:8px;align-items:flex-start;margin:2px 0 10px;padding:9px 11px;border-radius:14px;background:var(--fill);font:600 .78rem/1.35 var(--font);color:var(--mut)}.pen-auto .ic{width:15px;height:15px;flex:none;margin-top:1px}
 .bl.lk{position:relative;display:inline-grid;place-items:center;border-radius:50%;cursor:default}.bl.lk i{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--flag);color:#fff;display:grid;place-items:center}.bl.lk i .ic{width:10px;height:10px}
+
+.rec-unl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 4px;padding:14px 14px 14px 12px;border-radius:22px;background:linear-gradient(135deg,#ffe27a,#f5b82e);color:#3a2600;box-shadow:0 6px 20px rgba(245,184,46,.35)}
+.rec-unl .ru-m .ic{width:38px;height:38px}.rec-unl>div:nth-child(2){flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}.rec-unl b{font:800 1.05rem/1.15 var(--fontd)}.rec-unl span{font:600 .8rem/1.3 var(--font);opacity:.8}
+.ru-b{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;border-radius:22px;background:#3a2600;color:#ffd75e;font:800 .82rem var(--font)}.ru-b .ic{width:16px;height:16px}
+.rec-lock{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:var(--fill);font:600 .82rem/1.4 var(--font);color:var(--mut)}.rec-lock b{color:var(--ink,inherit)}.rec-lock .ic{width:18px;height:18px;flex:none;margin-top:1px}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
@@ -2081,9 +2086,12 @@ const recM=r=>{const o=stats([r]),H=r.holes,sfOk=r.ph!=null&&r.si&&r.si.length==
    pit,chp,ud:o.scr,ss:o.sand,putts:lg?o.putts:null,one:lg?o.oneP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}};
 const RECK=[['gross','Best gross',1],['net','Best net',1],['sf','Best Stableford'],['dbl','Fewest doubles',1],['run','Holes without a double'],['bird','Most birdies'],['pit','Pitches inside 10 ft'],['chp','Chips inside 3 ft'],['ud','Up and downs'],['ss','Sand saves'],['kk','Holed from 3–5 ft'],['putts','Fewest putts',1],['one','Most one-putts'],['fw','Most fairways'],['gir','Most greens in reg']];
 const isFull=r=>r.holes.length===18&&r.holes.every(h=>h.score!=null);
+const REC_MIN=5,rkey=x=>(x.date||'')+'|'+String(x.createdAt||0).padStart(15,'0');
+const fullBefore=r=>rounds().filter(x=>x.id!==r.id&&x.status!=='active'&&isFull(x)&&rkey(x)<rkey(r)).length;
+const fullDone=()=>rounds().filter(x=>x.status!=='active'&&isFull(x)).length;
 function newRecords(r,any){
- if(!isFull(r))return[];
- const key=x=>(x.date||'')+'|'+String(x.createdAt||0).padStart(15,'0');
+ if(!isFull(r)||fullBefore(r)<REC_MIN)return[];
+ const key=rkey;
  const prior=rounds().filter(x=>x.id!==r.id&&x.status!=='active'&&(any||x.course===r.course)&&isFull(x)&&key(x)<key(r)).map(recM);
  if(!prior.length)return[];
  const me=recM(r),out=[];
@@ -2160,6 +2168,8 @@ function vRecords(){
  const isAll=S.rc==='*'&&names.length>0,course=isAll?null:names.includes(S.rc)?S.rc:names[0],nAll=Object.values(cs).reduce((a,b)=>a+b,0);
  const head=`<section class="hero gut"><div class="wrap">${rvHead()}${names.length?`<h1 class="h1" style="font-size:2.4rem;line-height:.95;margin-top:10px">${isAll?'All courses':esc(course)}</h1><div class="meta" style="margin-top:12px"><span class="mc">${isAll?`Personal records anywhere · ${nAll} round${nAll===1?'':'s'}`:`${course===HOME.name?'Home course · ':''}${cs[course]} round${cs[course]===1?'':'s'}`}</span></div><div class="rc-row">${names.map(n=>`<button class="pl" data-a="rc" data-v="${esc(n)}" aria-pressed="${n===course}">${esc(n)}</button>`).join('')}<button class="pl" data-a="rc" data-v="*" aria-pressed="${isAll}">${ic('flag')}All courses</button></div>`:`<h1 class="h1">No <em>records</em></h1>`}</div></section>`;
  if(!names.length)return head;
+ const nF=fullDone(),togo=Math.max(0,REC_MIN-nF);
+ const lockL=togo?`<div class="gut"><div class="wrap"><p class="rec-lock">${ic('lock')}<span><b>Records unlock after ${REC_MIN} rounds · ${togo} to go.</b> Medals start showing on your scorecard after that.</span></p></div></div>`:'';
  const D=recData(course);
  const dt=b=>{const d=b.rs.slice(0,2).map(r=>pdate(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})).join(', ');return d+(b.rs.length>2?` +${b.rs.length-2}`:'')};
  const tile=(k,lab,lo,fmt)=>{const b=D.best(k,lo);return b?`<button class="rec" data-a="sum" data-v="${esc(b.rs[0].id)}"><b>${fmt?fmt(b.v):b.v}</b><span>${lab}</span><i>${dt(b)}</i></button>`:`<div class="rec none"><b>–</b><span>${lab}</span><i>None yet</i></div>`};
@@ -2173,7 +2183,7 @@ function vRecords(){
   ecl=`${secH('cup','Eclectic',`<span class="cnt">${tot} · ${rel(tot-par)}</span>`)}<div class="rec-dk"><p class="rec-sub">Your best score on every hole, added up.</p><div class="sc-grid">${tb(0,'Out')}${tb(9,'In')}</div></div>`;
  }
  if(!D.full.length)return head+`<section class="gut"><div class="wrap"><div class="empty" style="margin-top:24px">${ic('flag')}Finish an 18-hole round ${isAll?'':'here '}to set records</div>${ecl}</div></section>`;
- return head+`<section class="gut"><div class="wrap" style="padding-bottom:20px">
+ return head+lockL+`<section class="gut"><div class="wrap" style="padding-bottom:20px">
  ${grp('flag','Scoring',[tile('gross','Best gross',1),tile('net','Best net',1),tile('sf','Best Stableford'),tile('dbl','Fewest doubles',1),tile('run','Holes without a double'),tile('bird','Most birdies')])}
  ${grp('target','Short game',[tile('pit','Pitches inside 10 ft'),tile('chp','Chips inside 3 ft'),tile('ud','Up and downs'),tile('ss','Sand saves')])}
  ${grp('cup','Putting',[tile('kk','Holed from 3–5 ft'),tile('putts','Fewest putts',1),tile('one','Most one-putts')])}
@@ -2245,6 +2255,7 @@ function vSummary(){
  return`<section class="hero gut"><div class="wrap"><div class="top-row"><div class="hh-top" style="min-width:0"><button class="ib dk" data-a="tab" data-v="rounds" aria-label="Back to rounds">${ic('back')}</button><span class="t">${esc(r.course)} · ${fmtDate(r.date)}</span></div>${depthToggle()}</div>
  ${o.holes?`<div class="sum-n"><div class="sn-g"><b>${o.strokes}</b><span>${rel(o.strokes-o.par)}</span><small>Gross</small></div>${r.ph!=null&&o.holes===r.holes.length?`<div class="sn-n"><b>${o.strokes-r.ph}</b><span>${rel(o.strokes-r.ph-o.par)}</span><small>Net · ${r.ph} shots</small></div>`:''}</div>`:`<h1 class="h1">No <em>score</em></h1>`}
  ${condIcons(r)?`<div class="meta" style="margin-top:14px"><span class="mc" style="gap:8px">${condIcons(r)}</span></div>`:''}
+ ${r.status!=='active'&&isFull(r)&&fullBefore(r)===REC_MIN-1?`<div class="rec-unl"><div class="ru-m"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg></div><div><b>Your records are set</b><span>5 rounds in, these are the numbers to beat.</span></div><button class="ru-b" data-a="recgo">See your records${ic('chev')}</button></div>`:''}
  ${scoreCard(r,o)}
  <div class="orbs"><div class="orb"><div class="num">${o.putts}</div><span>Putts</span></div><div class="orb">${ring(pc(o.fw.F,o.fwN),{s:64,w:3.4,c:'var(--volt)',t:`${o.fw.F}/${o.fwN}`})}<span>Fairways</span></div><div class="orb">${ring(pc(o.gir,o.girN),{s:64,w:3.4,c:'var(--volt)',t:`${o.gir}/${o.girN}`})}<span>GIR</span></div><div class="orb"><div class="num">${o.dbl}</div><span>Doubles</span></div></div>
  <div class="pill-row">${S.owner?`<button class="pl" data-a="open" data-v="${esc(r.id)}" aria-label="Edit round">${ic('edit')}Edit</button>`:''}<button class="pl" data-a="tab" data-v="insights" aria-label="All insights">${ic('chart')}Insights</button></div></div></section>
@@ -2310,6 +2321,7 @@ function act(el){
  case'depth':S.depth=v;LS.set('gst-depth',v);return render();
  case'sf':{S.sf=!S.sf;LS.set('gst-sf',S.sf);const c=$('.scard');if(c){c.classList.toggle('sf',S.sf);c.querySelector('[data-a=sf]')?.setAttribute('aria-pressed',S.sf)}return}
  case'rv':S.rv=v;render();window.scrollTo(0,0);return;
+ case'recgo':S.rv='records';S.rc=null;return go('rounds');
  case'rc':S.rc=v;return render();
  case'wh':S.wh=!S.wh;return render();
  case'whopen':S.whOpen=S.whOpen===+v?null:+v;return render();
