@@ -950,6 +950,12 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .rec-unl .ru-m .ic{width:38px;height:38px}.rec-unl>div:nth-child(2){flex:1;min-width:150px;display:flex;flex-direction:column;gap:2px}.rec-unl b{font:800 1.05rem/1.15 var(--fontd)}.rec-unl span{font:600 .8rem/1.3 var(--font);opacity:.8}
 .ru-b{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px;border-radius:22px;background:#3a2600;color:#ffd75e;font:800 .82rem var(--font)}.ru-b .ic{width:16px;height:16px}
 .rec-lock{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;border-radius:18px;background:var(--fill);font:600 .82rem/1.4 var(--font);color:var(--mut)}.rec-lock b{color:var(--ink,inherit)}.rec-lock .ic{width:18px;height:18px;flex:none;margin-top:1px}
+
+/* bigger hole target on the quick putt grid */
+.pg5 .pq.cup::before,.pg5 .pq.cup::after{display:none!important}
+.pg5:not(.qg) .pq.cup,.pg5:not(.qg) .pq.cup:active{z-index:3;transform:scale(1.7);border-radius:50%}
+.pg5.qg .pq.cup,.pg5.qg .pq.cup:active{z-index:3;transform:scale(1.5);border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.3)}
+.pg5.qg .pq.cup[aria-pressed=true]{box-shadow:0 0 0 2.5px var(--volt),0 3px 10px rgba(0,0,0,.3)}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
