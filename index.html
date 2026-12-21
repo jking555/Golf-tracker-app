@@ -567,11 +567,19 @@ textarea.in{min-height:96px;resize:vertical}
 .sc-l{display:none}
 @media (min-width:720px),(orientation:landscape) and (max-height:540px){.sc-p{display:none}.sc-l{display:block}}
 .sc-bd{display:flex;flex-wrap:wrap;gap:6px;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--spring),opacity .35s,margin .45s}
-.scard.story .sc-bd{max-height:420px;opacity:1}
+.scard.story .sc-bd{max-height:1200px;opacity:1}
 .scard.story .sc-bd.top{margin-bottom:10px}.scard.story .sc-bd.bot{margin-top:10px}
 .sc-bd>div{border-radius:14px;padding:7px 10px;font:600 .74rem/1.35 var(--font)}
 .sc-bd b{font-weight:800;margin-right:4px}
 .sc-bd .sg{background:rgba(200,242,58,.15);color:#e2f7a0}.sc-bd .sb{background:rgba(255,138,126,.18);color:#ffc9c2}
+.sc-bd .srec{position:relative;overflow:hidden;background:linear-gradient(135deg,#ffe27a,#f5b82e);color:#3a2600;display:flex;align-items:center;gap:6px;box-shadow:0 0 0 1px rgba(255,226,122,.6),0 4px 14px rgba(245,184,46,.35)}
+.sc-bd .srec .ic{width:20px;height:20px}
+.sc-bd .srec.all{background:linear-gradient(135deg,#fff1b0,#e9a800)}.sc-bd .srec em{font-style:normal;font:800 .6rem var(--font);letter-spacing:.06em;text-transform:uppercase;background:#3a2600;color:#ffd75e;border-radius:8px;padding:3px 6px;margin-left:2px}
+.sc-bd .srh{width:100%;display:flex;align-items:center;gap:8px;padding:2px 2px 0;background:none;color:#ffd75e;font:800 .9rem/1.2 var(--fontd);letter-spacing:-.01em}.sc-bd .srh .ic{width:24px;height:24px}.sc-bd .srec small{opacity:.7;font-weight:700}
+.sc-bd .srec::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-100%);animation:srsh 3.2s ease-in-out infinite}
+@keyframes srsh{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.sc-bd .srec::after{animation:none}}
+.sc-st{display:inline-flex;align-items:center;gap:2px;margin-left:2px;color:#f5b82e;font:800 .74rem var(--font)}.sc-st .ic{width:17px;height:17px}.sc-tg[aria-pressed=true] .sc-st{color:#8a5a00}
 .sc-bd .sn{background:rgba(255,255,255,.08);color:var(--on-deep);width:100%}
 .kpis{display:flex;margin-top:22px;border-top:1px solid rgba(255,255,255,.14);padding-top:14px}
 .kp{flex:1}.kp+.kp{padding-left:14px;border-left:1px solid rgba(255,255,255,.14)}
@@ -2054,17 +2062,31 @@ function vCoach(){
 }
 const rvHead=()=>`<div class="rv-hd"><div class="eyebrow">${S.rv==='records'?'Records':'Rounds'}</div><div class="rv-seg" role="group" aria-label="Show"><button data-a="rv" data-v="rounds" aria-pressed="${S.rv!=='records'}">Rounds</button><button data-a="rv" data-v="records" aria-pressed="${S.rv==='records'}">Records</button></div></div>`;
 function vRounds(){return S.rv==='records'?vRecords():vRoundsList()+backupBlock()}
-function recData(course){
- const all=rounds().filter(r=>r.status!=='active'&&r.course===course);
- const full=all.filter(r=>r.holes.length===18&&r.holes.every(h=>h.score!=null));
- const per=full.map(r=>{const o=stats([r]),H=r.holes,sfOk=r.ph!=null&&r.si&&r.si.length===18;
+const recM=r=>{const o=stats([r]),H=r.holes,sfOk=r.ph!=null&&r.si&&r.si.length===18;
   const sc=H.reduce((t,h)=>t+h.score,0);let run=0,best=0;for(const h of H){if(h.score-h.par<2){run++;best=Math.max(best,run)}else run=0}
   let pit=0,chp=0;for(const h of H){const sg=h.sg||[];if(!sg.length||(h.bk||[]).length)continue;const s=sg[sg.length-1],p=(h.putts||[])[0];
    if(s.kind==='pitch'){if(!p||['0-2','3-5','6-9'].includes(p.d))pit++}else if(!p||p.d==='0-2')chp++}
   const lg=H.some(h=>(h.putts||[]).length);
   return{r,gross:sc,net:r.ph!=null?sc-r.ph:null,sf:sfOk?H.reduce((t,h,i)=>t+Math.max(0,2+h.par+shotsOn(r,i)-h.score),0):null,
    dbl:H.filter(h=>h.score-h.par>=2).length,run:best,bird:H.filter(h=>h.score<h.par).length,
-   pit,chp,ud:o.scr,ss:o.sand,putts:lg?o.putts:null,one:lg?o.oneP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}});
+   pit,chp,ud:o.scr,ss:o.sand,putts:lg?o.putts:null,one:lg?o.oneP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}};
+const RECK=[['gross','Best gross',1],['net','Best net',1],['sf','Best Stableford'],['dbl','Fewest doubles',1],['run','Holes without a double'],['bird','Most birdies'],['pit','Pitches inside 10 ft'],['chp','Chips inside 3 ft'],['ud','Up and downs'],['ss','Sand saves'],['kk','Holed from 3–5 ft'],['putts','Fewest putts',1],['one','Most one-putts'],['fw','Most fairways'],['gir','Most greens in reg']];
+const isFull=r=>r.holes.length===18&&r.holes.every(h=>h.score!=null);
+function newRecords(r,any){
+ if(!isFull(r))return[];
+ const key=x=>(x.date||'')+'|'+String(x.createdAt||0).padStart(15,'0');
+ const prior=rounds().filter(x=>x.id!==r.id&&x.status!=='active'&&(any||x.course===r.course)&&isFull(x)&&key(x)<key(r)).map(recM);
+ if(!prior.length)return[];
+ const me=recM(r),out=[];
+ for(const [k,l,lo] of RECK){const v=me[k];if(v==null)continue;const pv=prior.map(x=>x[k]).filter(x=>x!=null);
+  if(!pv.length){if(!lo&&v>0)out.push([l,v,null]);continue}
+  const b=lo?Math.min(...pv):Math.max(...pv);if(lo?v<b:v>b&&v>0)out.push([l,v,b])}
+ return out;
+}
+function recData(course){
+ const all=rounds().filter(r=>r.status!=='active'&&(course==null||r.course===course));
+ const full=all.filter(r=>r.holes.length===18&&r.holes.every(h=>h.score!=null));
+ const per=full.map(recM);
  const best=(k,lo,min=1)=>{const v=per.filter(x=>x[k]!=null&&x[k]>=(lo?-1e9:min));if(!v.length)return null;const b=lo?Math.min(...v.map(x=>x[k])):Math.max(...v.map(x=>x[k]));return{v:b,rs:v.filter(x=>x[k]===b).map(x=>x.r)}};
  const holes=Array.from({length:18},()=>({par:null,sc:[],hs:[]}));
  for(const r of all)r.holes.forEach((h,i)=>{const n=i+(r.start||0);if(n<18&&h.score!=null){holes[n].par=h.par;holes[n].sc.push(h.score);holes[n].hs.push(h)}});
@@ -2126,14 +2148,14 @@ function homeAvgBlock(rs){
 function vRecords(){
  const cs={};for(const r of rounds())if(r.status!=='active')cs[r.course]=(cs[r.course]||0)+1;
  const names=Object.keys(cs).sort((a,b)=>(b===HOME.name)-(a===HOME.name)||cs[b]-cs[a]);
- const course=names.includes(S.rc)?S.rc:names[0];
- const head=`<section class="hero gut"><div class="wrap">${rvHead()}${course?`<h1 class="h1" style="font-size:2.4rem;line-height:.95;margin-top:10px">${esc(course)}</h1><div class="meta" style="margin-top:12px"><span class="mc">${course===HOME.name?'Home · ':''}${cs[course]} round${cs[course]===1?'':'s'}</span></div>${names.length>1?`<div class="rc-row">${names.map(n=>`<button class="pl" data-a="rc" data-v="${esc(n)}" aria-pressed="${n===course}">${esc(n)}</button>`).join('')}</div>`:''}`:`<h1 class="h1">No <em>records</em></h1>`}</div></section>`;
- if(!course)return head;
+ const isAll=S.rc==='*'&&names.length>0,course=isAll?null:names.includes(S.rc)?S.rc:names[0],nAll=Object.values(cs).reduce((a,b)=>a+b,0);
+ const head=`<section class="hero gut"><div class="wrap">${rvHead()}${names.length?`<h1 class="h1" style="font-size:2.4rem;line-height:.95;margin-top:10px">${isAll?'All courses':esc(course)}</h1><div class="meta" style="margin-top:12px"><span class="mc">${isAll?`Personal records anywhere · ${nAll} round${nAll===1?'':'s'}`:`${course===HOME.name?'Home course · ':''}${cs[course]} round${cs[course]===1?'':'s'}`}</span></div><div class="rc-row">${names.map(n=>`<button class="pl" data-a="rc" data-v="${esc(n)}" aria-pressed="${n===course}">${esc(n)}</button>`).join('')}<button class="pl" data-a="rc" data-v="*" aria-pressed="${isAll}">${ic('flag')}All courses</button></div>`:`<h1 class="h1">No <em>records</em></h1>`}</div></section>`;
+ if(!names.length)return head;
  const D=recData(course);
  const dt=b=>{const d=b.rs.slice(0,2).map(r=>pdate(r.date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})).join(', ');return d+(b.rs.length>2?` +${b.rs.length-2}`:'')};
  const tile=(k,lab,lo,fmt)=>{const b=D.best(k,lo);return b?`<button class="rec" data-a="sum" data-v="${esc(b.rs[0].id)}"><b>${fmt?fmt(b.v):b.v}</b><span>${lab}</span><i>${dt(b)}</i></button>`:`<div class="rec none"><b>–</b><span>${lab}</span><i>None yet</i></div>`};
  const grp=(icon,t,tiles)=>`${secH(icon,t)}<div class="rec-g">${tiles.join('')}</div>`;
- const H=D.holes,ok=H.every(h=>h.sc.length);
+ const H=D.holes,ok=!isAll&&H.every(h=>h.sc.length);
  let ecl='';
  if(ok){
   const E=H.map(h=>Math.min(...h.sc)),par=H.reduce((t,h)=>t+h.par,0),tot=E.reduce((a,b)=>a+b,0);
@@ -2141,7 +2163,7 @@ function vRecords(){
    return`<table class="sc-t"><tr><th class="lb">Hole</th>${c((h,i)=>`<th>${i+1}</th>`)}<th class="tw">${lab}</th></tr><tr><td class="lb">Par</td>${c(h=>`<td>${h.par}</td>`)}<td class="tt">${sp}</td></tr><tr class="sc-s"><td class="lb">Best</td>${c((h,i)=>`<td>${shp(E[i],h.par)}</td>`)}<td class="tt">${se}</td></tr></table>`};
   ecl=`${secH('cup','Eclectic',`<span class="cnt">${tot} · ${rel(tot-par)}</span>`)}<div class="rec-dk"><p class="rec-sub">Your best score on every hole, added up.</p><div class="sc-grid">${tb(0,'Out')}${tb(9,'In')}</div></div>`;
  }
- if(!D.full.length)return head+`<section class="gut"><div class="wrap"><div class="empty" style="margin-top:24px">${ic('flag')}Finish an 18-hole round here to set records</div>${ecl}</div></section>`;
+ if(!D.full.length)return head+`<section class="gut"><div class="wrap"><div class="empty" style="margin-top:24px">${ic('flag')}Finish an 18-hole round ${isAll?'':'here '}to set records</div>${ecl}</div></section>`;
  return head+`<section class="gut"><div class="wrap" style="padding-bottom:20px">
  ${grp('flag','Scoring',[tile('gross','Best gross',1),tile('net','Best net',1),tile('sf','Best Stableford'),tile('dbl','Fewest doubles',1),tile('run','Holes without a double'),tile('bird','Most birdies')])}
  ${grp('target','Short game',[tile('pit','Pitches inside 10 ft'),tile('chp','Chips inside 3 ft'),tile('ud','Up and downs'),tile('ss','Sand saves')])}
@@ -2179,7 +2201,7 @@ function scStory(r,o){
  const teeD=B.filter(x=>/^(Tee shot|Topped|Fairway bunker)/.test(x[2])).length;
  const top=CATS.map(([k,l])=>[l,o.dr[k]]).sort((a,b)=>b[1]-a[1])[0];
  let line='';if(B.length&&teeD>=2)line=`Tee shots started ${teeD} of your ${B.length} doubles.`;else if(top&&top[1]>0)line=`Most shots dropped: ${top[0].toLowerCase()} (${top[1]}).`;
- return{good,bad,line,gs:new Set(G.map(x=>x[0])),bs:new Set(B.map(x=>x[0]))};
+ return{good,bad,line,...(()=>{const c=newRecords(r),A=rounds().some(x=>x.course!==r.course&&x.status!=='active'&&isFull(x))?newRecords(r,true):[],ak=new Set(A.map(x=>x[0]));return{recs:c.map(x=>[...x,ak.has(x[0])]),recsAll:[]}})(),gs:new Set(G.map(x=>x[0])),bs:new Set(B.map(x=>x[0]))};
 }
 function scoreCard(r,o){
  if(!r.holes.some(h=>h.score!=null))return'';
@@ -2201,9 +2223,11 @@ function scoreCard(r,o){
  const port=ch.map((c,i)=>tbl(c,many?(i===ch.length-1?[tot(c,lab(c)),tot(hs,'Tot')]:[tot(c,lab(c))]):[tot(c,'Tot')])).join('');
  const land=tbl(hs,many?[...ch.map(c=>tot(c,lab(c))),tot(hs,'Tot')]:[tot(hs,'Tot')]);
  const bd=(cls,items)=>`<div class="sc-bd ${cls}">${items}</div>`;
- const top=sy.good.map(([n,t])=>`<div class="sg"><b>${typeof n==='number'?n:esc(n)}</b>${esc(t)}</div>`).join('');
+ const recH=sy.recs.length?`<div class="srh"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg><span>New personal record${sy.recs.length>1?'s':''} at ${esc(r.course)}</span></div>`+sy.recs.map(([l,v,b,an])=>`<div class="srec${an?' all':''}"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg><b>${esc(l)} ${v}</b>${b!=null?`<small>was ${b}</small>`:''}${an?`<em>All courses</em>`:''}</div>`).join(''):'';
+ const recA=sy.recsAll.length?`<div class="srh"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg><span>New all-course personal record${sy.recsAll.length>1?'s':''}</span></div>`+sy.recsAll.map(([l,v,b])=>`<div class="srec all"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg><b>${esc(l)} ${v}</b>${b!=null?`<small>was ${b}</small>`:''}</div>`).join(''):'';
+ const top=recA+recH+sy.good.map(([n,t])=>`<div class="sg"><b>${typeof n==='number'?n:esc(n)}</b>${esc(t)}</div>`).join('');
  const bot=sy.bad.map(([n,d,t])=>`<div class="sb"><b>${n} · +${d}</b>${esc(t)}</div>`).join('')+(sy.line?`<div class="sn">${esc(sy.line)}</div>`:'');
- return`<div class="scard${S.story?' story':''}${S.sf&&sfOk?' sf':''}"><div class="sc-hd"><span>Scorecard</span><div class="sc-bt">${sfOk?`<button class="sc-tg" data-a="sf" aria-pressed="${!!S.sf}" aria-label="Stableford points"><span>Stableford</span></button>`:''}<button class="sc-tg" data-a="story" aria-pressed="${!!S.story}">${ic('list')}<span>${S.story?'Hide the story':'Show the story'}</span></button></div></div>
+ return`<div class="scard${S.story?' story':''}${S.sf&&sfOk?' sf':''}"><div class="sc-hd"><span>Scorecard</span><div class="sc-bt">${sfOk?`<button class="sc-tg" data-a="sf" aria-pressed="${!!S.sf}" aria-label="Stableford points"><span>Stableford</span></button>`:''}<button class="sc-tg" data-a="story" aria-pressed="${!!S.story}"${sy.recs.length?` aria-label="Story, ${sy.recs.length} new record${sy.recs.length>1?'s':''}"`:''}>${ic('list')}<span>${S.story?'Hide the story':'Show the story'}</span>${sy.recs.length+sy.recsAll.length?`<i class="sc-st"><svg class="ic st-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l2.2 5.5L10.5 10 7 2zm10 0h-4l-1.6 4 2.1 4.4L17 2z" fill="#c8352b"/><path d="M8.6 2h1.6l2.3 5.7-.9 2L8.6 2zm6.8 0h-1.6l-1.6 4 .8 1.8L15.4 2z" fill="#2c5fb0"/><circle cx="12" cy="15.5" r="6.2" fill="#f5b82e" stroke="#a86b00" stroke-width="1.2"/><circle cx="12" cy="15.5" r="4" fill="none" stroke="#fff3c4" stroke-width="1"/><path d="M12 12.9l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z" fill="#fff3c4"/></svg>${sy.recs.length+sy.recsAll.length}</i>`:''}</button></div></div>
  ${bd('top',top||`<div class="sn">No standout saves this time.</div>`)}<div class="sc-grid"><div class="sc-p">${port}</div><div class="sc-l">${land}</div></div>${bd('bot',bot||`<div class="sn">No doubles. Steady round.</div>`)}</div>`;
 }
 function vSummary(){
@@ -2280,7 +2304,7 @@ function act(el){
  case'rc':S.rc=v;return render();
  case'wh':S.wh=!S.wh;return render();
  case'whopen':S.whOpen=S.whOpen===+v?null:+v;return render();
- case'story':{S.story=!S.story;LS.set('gst-story',S.story);const c=$('.scard');if(c){c.classList.toggle('story',S.story);const b=c.querySelector('[data-a=story]');b.setAttribute('aria-pressed',S.story);b.lastElementChild.textContent=S.story?'Hide the story':'Show the story'}return}
+ case'story':{S.story=!S.story;LS.set('gst-story',S.story);const c=$('.scard');if(c){c.classList.toggle('story',S.story);const b=c.querySelector('[data-a=story]');b.setAttribute('aria-pressed',S.story);b.querySelector('span').textContent=S.story?'Hide the story':'Show the story'}return}
  case'demo':if(S.demo){S.confirm='demo';render();window.scrollTo(0,0);return}demoOn();return;
  case'demooff':demoOff();return;
  case'fsel':if(/^f-(speed|ground|wind|temp)$/.test(k))el.parentNode.dataset.u=1;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));if(/^f-(speed|ground|wind|temp)$/.test(k))condSum();if(k==='f-where'){const tl=$('#f-tl');if(tl)tl.hidden=v!=='home';const w=$('#f-cw');if(w){w.hidden=v==='home';if(v!=='home')$('#f-course').focus()}}return;
