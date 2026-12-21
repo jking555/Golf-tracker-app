@@ -942,6 +942,9 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .stk.more{flex:0 0 40px}.stk.more .ic{width:20px;height:20px}
 .stk[aria-pressed=true]{transform:none}
 
+
+.pen-auto{display:flex;gap:8px;align-items:flex-start;margin:2px 0 10px;padding:9px 11px;border-radius:14px;background:var(--fill);font:600 .78rem/1.35 var(--font);color:var(--mut)}.pen-auto .ic{width:15px;height:15px;flex:none;margin-top:1px}
+.bl.lk{position:relative;display:inline-grid;place-items:center;border-radius:50%;cursor:default}.bl.lk i{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--flag);color:#fff;display:grid;place-items:center}.bl.lk i .ic{width:10px;height:10px}
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
@@ -1344,7 +1347,7 @@ const P={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/>',cal:'<rect x="4.5" y="5.5" width="15" height="14" rx="3"/><path d="M4.5 10h15M9 3.5v4M15 3.5v4"/>',
  arr:'<path d="M12 19V5M6.5 10.5L12 5l5.5 5.5"/>',arrdn:'<path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/>',tree:'<path d="M12 3L6.5 11h3L5.5 17h13l-4-6h3z"/><path d="M12 17v4"/>',
  bunker:'<path d="M3 17c1.5-5 5-8 9-8s7.5 3 9 8z"/><path d="M8 14h.01M12 12.5h.01M16 14h.01M10 16h.01M14 16h.01"/>',
- stake:'<path d="M8 3.5h8v7H8zM12 10.5V21M8 7h8"/>',bolt:'<path d="M13.5 3L5.5 13.5H11L10 21l8.5-10.5H13z"/>',
+ stake:'<path d="M8 3.5h8v7H8zM12 10.5V21M8 7h8"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>',bolt:'<path d="M13.5 3L5.5 13.5H11L10 21l8.5-10.5H13z"/>',
  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
  ongreen:'<path d="M12 3v11M12 4h5l-1.7 2.2L17 8.5h-5"/><ellipse cx="12" cy="18" rx="8.5" ry="3"/>',
  duff:'<path d="M12 4v10M8 10.5l4 4 4-4M4 19.5h16"/>',thin:'<path d="M3 12h13M13 7.5l5.5 4.5-5.5 4.5"/><path d="M3 18h18" opacity=".45"/>',
@@ -1492,7 +1495,7 @@ function vHole(r){
  </div></section>
  <section class="hbody gut" id="hb"><div class="wrap">
   ${h.par>3?secTee(h):''}${secLay(h)}${secApp(h)}${secAround(h)}
-  <div class="sec"><div class="sech"><span class="ico">${ic('stake')}</span><h3>Penalty</h3></div><div class="step"><button class="tk" data-a="pen" data-v="-1" aria-label="One fewer penalty">${ic('minus')}</button><div class="balls" role="group" aria-label="${h.pen||0} penalty strokes">${Array.from({length:Math.max(3,(h.pen||0)+1)},(_,i)=>`<button class="bl${i<(h.pen||0)?' on':''}" data-a="pen" data-v="${(i<(h.pen||0)?i:i+1)-(h.pen||0)}" aria-pressed="${i<(h.pen||0)}" aria-label="${i<(h.pen||0)?'Penalties: set to '+i:'Penalties: set to '+(i+1)}">${gball()}</button>`).join('')}</div><button class="tk" data-a="pen" data-v="1" aria-label="One more penalty">${ic('plus')}</button></div></div>
+  ${secPen(h)}
   ${secPutts(h)}
   <div class="sec"><div class="sech"><span class="ico">${ic('note')}</span><h3>Note</h3></div><input id="note-${S.hi}" class="in" data-in="note" value="${esc(h.note||'')}" placeholder="Note" aria-label="Note" autocomplete="off"></div>
  </div></section>
@@ -1621,6 +1624,9 @@ function blkQuick(o){
  <div class="panel"><span class="lbl">Pace of misses</span>${pa.length?bar([['Short',sh,R],['Good',gd,G],['Long',lo,Y]],pa.length)+`<p class="qtip">${tipP}</p><div class="qsub"><span>Uphill: ${sub(up,p=>p.pace==='short')} short</span><span>Downhill: ${sub(dn,p=>p.pace==='long')} long</span></div>`:'<p class="qtip">No misses with pace yet.</p>'}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Read of misses</span>${rd.length?bar([['Low side',lw,R],['On line',on,G],['High side',hi,Y]],rd.length)+`<p class="qtip">${tipR}</p><div class="qsub"><span>Left to right: ${sub(lr,p=>p.line==='low')} low side</span><span>Right to left: ${sub(rl,p=>p.line==='low')} low side</span></div>`:'<p class="qtip">Add the break on putts you miss to see your read.</p>'}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Results</span>${res.length?bar([['Holed',nh,'#3b6d11'],['Close',nc,G],['Well missed',nw,R]],res.length):'<p class="qtip">No results yet.</p>'}</div>`}
+const autoPenL=h=>{const L=[];for(let i=0;i<teeP(h);i++)L.push(i===0&&h.tee?.ob!=='pa'&&h.tee?.ob?'your OB tee shot':'your tee shot');(h.lay||[]).forEach(l=>{if(l.res==='P')L.push('your layup')});if(h.app?.res==='P')L.push('your approach');return L.slice(0,h.pen||0)};
+function secPen(h){const P=h.pen||0,A=autoPenL(h),a=A.length;
+ return`<div class="sec"><div class="sech"><span class="ico">${ic('stake')}</span><h3>Penalty</h3></div>${a?`<p class="pen-auto">${ic('lock')}<span>${a===1?'1 penalty':a+' penalties'} already counted from ${[...new Set(A)].join(', ')}. Add any others here: out of bounds or a penalty area later in the hole, an unplayable, a moved ball.</span></p>`:''}<div class="step"><button class="tk" data-a="pen" data-v="-1" aria-label="One fewer penalty" ${P<=a?'disabled':''}>${ic('minus')}</button><div class="balls" role="group" aria-label="${P} penalty strokes, ${a} counted from shots">${Array.from({length:Math.max(3,P+1)},(_,i)=>i<a?`<span class="bl on lk" aria-label="Counted from ${esc(A[i])}">${gball()}<i>${ic('lock')}</i></span>`:`<button class="bl${i<P?' on':''}" data-a="pen" data-v="${(i<P?i:i+1)-P}" aria-pressed="${i<P}" aria-label="${i<P?'Penalties: set to '+i:'Penalties: set to '+(i+1)}">${gball()}</button>`).join('')}</div><button class="tk" data-a="pen" data-v="1" aria-label="One more penalty">${ic('plus')}</button></div></div>`}
 function secPutts(h){
  return`<div class="sec" id="s-putt"><div class="sech"><span class="ico">${ic('cup')}</span><h3>Putts</h3><span class="cnt">${h.putts.length}</span>${pmSw()}</div>
  ${h.putts.map((p,i)=>{if(PM()==='quick')return qCard(p,i);const k=`putts.${i}.`;let g='';
@@ -2328,7 +2334,7 @@ function act(el){
  case'score':h.score=h.score===+v?null:+v;h.manual=holedOut(h)&&h.score!=null;break;
  case'scoreUp':h.score=h.score==null?h.par+4:Math.max(h.score+1,h.par+4);h.manual=holedOut(h);break;
  case'usecount':h.score=logged(h);h.manual=false;break;
- case'pen':h.pen=Math.max(0,(h.pen||0)+ +v);break;
+ case'pen':h.pen=Math.max(autoPenL({...h,pen:99}).length,(h.pen||0)+ +v);break;
  case'teeob':{const t=h.tee,nv=t.ob===v?null:v;if(t.ob==='ob'&&nv!=='ob'){h.pen=Math.max(1,(h.pen||0)-(t.rt||[]).filter(x=>x.res==='P').length);t.rt=[]}
   t.ob=nv;if(nv==='ob'){if(!(t.rt||[]).length)t.rt=[{res:null}];S.scr='#s-rt0'}else if(nv==='pa')S.scr='#s-app';break}
  case'teefound':h.tee.res=null;clearOB(h,true);break;
