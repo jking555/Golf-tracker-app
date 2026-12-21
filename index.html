@@ -534,6 +534,7 @@ textarea.in{min-height:96px;resize:vertical}
 .wh-u{margin:0;padding:0;list-style:none}.wh-u li{display:flex;justify-content:space-between;gap:10px;font:600 .82rem/1.3 var(--font);padding:4px 0;border-bottom:1px solid var(--line)}.wh-u li:last-child{border:0}.wh-u b{font:800 .82rem var(--fontd);color:var(--flag)}
 .wh-t{display:flex;gap:8px;align-items:flex-start;margin-top:12px;background:color-mix(in srgb,var(--volt) 22%,var(--card));border-radius:14px;padding:9px 11px;font:700 .8rem/1.35 var(--font)}.wh-t .ic{width:17px;height:17px;flex:none;color:var(--acc)}
 .ha-c{font:700 .74rem var(--font);color:var(--mut)}
+.lay-add{margin-top:8px}
 /* classic scorecard */
 .scard{--sbg:color-mix(in srgb,var(--deep) 86%,#fff);--surf:var(--sbg);margin-top:18px}
 .sc-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -1469,7 +1470,7 @@ function vHole(r){
   ${holeStrip(r)}
  </div></section>
  <section class="hbody gut" id="hb"><div class="wrap">
-  ${h.par>3?secTee(h):''}${secApp(h)}${secLay(h)}${secAround(h)}${secAdd()}
+  ${h.par>3?secTee(h):''}${secLay(h)}${secApp(h)}${secAround(h)}${secAdd(h)}
   <div class="sec"><div class="sech"><span class="ico">${ic('stake')}</span><h3>Penalty</h3></div><div class="step"><button class="tk" data-a="pen" data-v="-1" aria-label="One fewer penalty">${ic('minus')}</button><div class="balls" role="group" aria-label="${h.pen||0} penalty strokes">${Array.from({length:Math.max(3,(h.pen||0)+1)},(_,i)=>`<button class="bl${i<(h.pen||0)?' on':''}" data-a="pen" data-v="${(i<(h.pen||0)?i:i+1)-(h.pen||0)}" aria-pressed="${i<(h.pen||0)}" aria-label="${i<(h.pen||0)?'Penalties: set to '+i:'Penalties: set to '+(i+1)}">${gball()}</button>`).join('')}</div><button class="tk" data-a="pen" data-v="1" aria-label="One more penalty">${ic('plus')}</button></div></div>
   ${secPutts(h)}
   <div class="sec"><div class="sech"><span class="ico">${ic('note')}</span><h3>Note</h3></div><input id="note-${S.hi}" class="in" data-in="note" value="${esc(h.note||'')}" placeholder="Note" aria-label="Note" autocomplete="off"></div>
@@ -1535,12 +1536,13 @@ function secTee(h){const t=h.tee,rt=t.rt||[];
 const LAYT=[['adv','arr','Advance'],['lay','fairway','Layup'],['med','undo','Take medicine']];
 const LAYN={adv:'Advance',lay:'Layup',med:'Take medicine'};
 const LAYR=[['F','fairway','Fairway'],['R','rough','Rough'],['T','tree','Trees'],['B','bunker','Bunker'],['P','stake','Penalty']];
+const layAdd=(more)=>`<div class="addrow lay-add" role="group" aria-label="${more?'Add another':'Add'} advance, layup or take medicine shot">${more?`<span>${ic('plus')}</span>`:''}${LAYT.map(([v,i2,lab])=>`<button data-a="addlay" data-v="${v}">${ic(i2)}${lab}</button>`).join('')}</div>`;
 function secLay(h){const L=h.lay||[];
- if(!L.length)return'';
+ if(!L.length)return h.par>3?`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}${layAdd(false)}</div>`:'';
  return`<div class="sec"><div class="sech"><span class="ico">${ic('undo')}</span><h3>Advance, layup, medicine</h3>${L.length?`<span class="cnt">${L.length}</span>`:''}${tip('lay')}</div>${tipBox('lay','Any shot between the tee shot and the approach. Advance: a recovery that still moves you forward. Layup: a planned short shot. Take medicine: punching out sideways, counted as a shot lost.')}
  ${L.map((l,i)=>`<div class="card"><div class="ch"><b>${LAYN[l.t]||'Shot '+(i+1)}</b><button class="ib" data-a="del" data-k="lay" data-v="${i}" aria-label="Remove this shot">${ic('x')}</button></div>
   <div class="lab">Shot</div><div class="tks g3">${LAYT.map(([v,i2,lab])=>tk(`lay.${i}.t`,v,i2,lab,l.t,v==='med'?'bad':'')).join('')}</div>
-  <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}</div>`}
+  <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}${layAdd(true)}</div>`}
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
  return`<div class="sec" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
@@ -1559,7 +1561,7 @@ function secAround(h){
   <div class="lab">Lie</div><div class="tks g3">${tk(k+'slope','up','up','Up',b.slope,'','Uphill')}${tk(k+'slope','flat','flat','Flat',b.slope)}${tk(k+'slope','down','down','Down',b.slope,'','Downhill')}</div>
   <div class="lab">Sand</div><div class="tks g3">${tk(k+'sand','fluffy','fluffy','Fluffy',b.sand)}${tk(k+'sand','firm','compact','Firm',b.sand,'','Compacted')}${tk(k+'sand','wet','drop','Wet',b.sand,'','Wet or claggy')}</div>
   <div class="lab">Result</div><div class="tks g5">${[['close','target','Close<small class="tksm">inside 6 ft</small>','Close, inside 6 ft'],['green','ongreen','Green','On the green'],['missed','x','Miss','Missed the green'],['stayed','stuck','Stuck','Stayed in'],['thin','thin','Thin','Thinned']].map(([v,i2,l,a])=>tk(k+'res',v,i2,l,b.res,v==='stayed'||v==='thin'?'bad':'',a)).join('')}</div></div>`}).join('')}</div>`}
-function secAdd(){return`<div class="addrow" id="s-add" role="group" aria-label="Add another shot"><span>${ic('plus')}</span><button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button><button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
+function secAdd(h){return`<div class="addrow" id="s-add" role="group" aria-label="Add another shot"><span>${ic('plus')}</span>${h&&h.par>3?'':`<button data-a="add" data-v="lay" aria-label="Add advance, layup or take medicine shot">${ic('arr')}Advance</button>`}<button data-a="add" data-v="chip" aria-label="Add chip">${ic('chip')}Chip</button><button data-a="add" data-v="pitch" aria-label="Add pitch">${ic('pitch')}Pitch</button><button data-a="add" data-v="bk" aria-label="Add bunker shot">${ic('bunker')}Bunker</button></div>`}
 const PM=()=>S.settings.putt==='quick'?'quick':'pro';
 const pmSw=()=>`<div class="pmsw" role="group" aria-label="Putting detail"><button data-a="pmode" data-v="quick" aria-pressed="${PM()==='quick'}">Quick</button><button data-a="pmode" data-v="pro" aria-pressed="${PM()==='pro'}">Pro</button></div>`;
 const QM=c=>c?Math.sign(c)*(Math.abs(c)<=2?1:2):0;
@@ -2308,6 +2310,7 @@ function act(el){
   if(v==='putt'){if(h.putts.length){const lp=h.putts[h.putts.length-1];if(lp.holed)lp.holed=false}h.putts.push({d:null,sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
   else if(v==='lay'){(h.lay=h.lay||[]).push({t:null,res:null,mis:false})}
   else if(v==='bk')h.bk.push({slope:null,sand:null,res:null});else h.sg.push({kind:v,lie:null,ground:soft,res:null});break}
+ case'addlay':(h.lay=h.lay||[]).push({t:v,res:null,mis:false});break;
  case'del':h[k].splice(+v,1);break;
  case'pr':{const p=h.putts[+el.dataset.i];if(el.dataset.holed){p.holed=!p.holed;if(p.holed){p.line='on';p.pace='good'}else{p.line=null;p.pace=null}}
   else{const same=!p.holed&&p.line===el.dataset.line&&p.pace===el.dataset.pace;p.holed=false;p.line=same?null:el.dataset.line;p.pace=same?null:el.dataset.pace}break}
