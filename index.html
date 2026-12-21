@@ -925,6 +925,15 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 #splash{position:fixed;inset:0;z-index:100;width:100%;padding:0;border:0;display:grid;place-items:center;background:#002f20;transition:opacity .6s ease,visibility .6s;-webkit-tap-highlight-color:transparent}
 #splash video{width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));aspect-ratio:9/16;object-fit:cover;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
 #splash.out{opacity:0;visibility:hidden}
+
+/* slim score row (option B) */
+.stk,.hero .stk{min-height:38px;height:38px;flex:1 0 46px;flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:0 4px;border-radius:14px}
+.stk:not(.more) svg{display:none}
+.stk b{font-size:1rem}
+.stk .snm{font-size:.6rem}
+.stk.more{flex:0 0 40px}.stk.more .ic{width:20px;height:20px}
+.stk[aria-pressed=true]{transform:none}
+
 </style>
 
 <button type="button" id="splash" aria-label="Skip intro"><video src="intro.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video></button>
@@ -1356,6 +1365,7 @@ const cic=(f,v,c='')=>`<svg class="ic ${f==='wind'?'w-'+v+' ':''}${c}" viewBox="
 const pips=(vals,v)=>{const n=vals.indexOf(v);return`<i class="pips">${vals.map((x,i)=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i>`};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
 const CATICON={tee:'tee',app:'flag',ch:'chip',pi:'pitch',bk:'bunker',putt:'cup',pen:'stake'};
+const NMS={'-3':'Alb','-2':'Eag','-1':'Bir','0':'Par','1':'Bog','2':'Dbl','3':'Tpl'};
 const NM={'-2':'Eagle','-1':'Birdie','0':'Par','1':'Bogey','2':'Double','3':'Triple','4':'+4'};
 const sk=(s,p)=>s==null?'n':s-p<=-2?'e':s-p===-1?'u':s===p?'p':s-p===1?'b':'d';
 function phText(P,n){if(P==null||P===''||!(+P>=0))return'Optional. Shows the holes where you get a shot.';P=Math.round(+P);if(!P)return'No shots given.';
@@ -1429,7 +1439,7 @@ function vStart(){
 const gball=(c='')=>`<svg class="gb ${c}" viewBox="0 0 40 40" aria-hidden="true"><use href="#gball"/></svg>`;
 function scTok(v,p,cur){const d=v-p,k=sk(v,p);const bx=d<=-2?32:d===-1?30:d===0?25:d===1?17:9;
  const trail=d>=1?`<path d="M${bx+5} 33.5H${27}" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="1.5 2.5"/>`:'';
- return`<button class="stk s-${k}" data-a="score" data-v="${v}" aria-pressed="${cur===v}" aria-label="${v}, ${NM[d]||'score'}"><svg viewBox="0 0 44 40" aria-hidden="true"><path class="gr" d="M2 36.5h40"/><ellipse class="cu" cx="32" cy="36" rx="6" ry="2"/><path class="pl" d="M32 7v29"/><path class="fl" d="M32 7l10.5 4.200L32 15.500z"/>${trail}<use href="#gball" x="${bx-4.6}" y="${d<=-2?33:29}" width="9.200" height="9.200"/></svg><b>${v}</b><small class="snm">${NM[d]||(d>0?'+'+d:d)}</small></button>`.replace(/10\.500/g,'10.5').replace(/9\.200/g,'9.2')}
+ return`<button class="stk s-${k}" data-a="score" data-v="${v}" aria-pressed="${cur===v}" aria-label="${v}, ${NM[d]||'score'}"><svg viewBox="0 0 44 40" aria-hidden="true"><path class="gr" d="M2 36.5h40"/><ellipse class="cu" cx="32" cy="36" rx="6" ry="2"/><path class="pl" d="M32 7v29"/><path class="fl" d="M32 7l10.5 4.200L32 15.500z"/>${trail}<use href="#gball" x="${bx-4.6}" y="${d<=-2?33:29}" width="9.200" height="9.200"/></svg><b>${v}</b><small class="snm">${NMS[d]||(d>0?'+'+d:d)}</small></button>`.replace(/10\.500/g,'10.5').replace(/9\.200/g,'9.2')}
 const FWSVG=(()=>{let t='';const rnd=(i)=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x)};
  for(let i=0;i<46;i++){const left=i%2===0;const x=left?rnd(i)*50+3:250+rnd(i+90)*46;const y=rnd(i+7)*158+4;const r=7+rnd(i+3)*6;t+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="${i%3?'#1d6038':'#26703f'}"/><circle cx="${(x-2).toFixed(0)}" cy="${(y-2.5).toFixed(0)}" r="${(r*.5).toFixed(1)}" fill="#3a8a52" opacity=".55"/>`}
  let st='';for(let y=0;y<164;y+=16)st+=`<rect x="90" y="${y}" width="120" height="8" fill="#6fcb80" opacity=".55"/>`;
