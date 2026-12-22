@@ -103,8 +103,10 @@ body[data-hole] main{padding-bottom:0}
 .ph-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ph-t{font:800 1.9rem/1 var(--fontd);letter-spacing:-.04em;margin-top:6px}.ph-t em{font-style:normal;color:var(--volt)}
 .ph-h{text-align:right}.ph-n{font:800 1.7rem/1.05 var(--fontd);color:var(--volt);margin-top:4px}.ph-d{font-size:.78rem;color:var(--on-deep-mut);margin-top:2px}.ph-d span{opacity:.85}
-.ph-l{display:block;width:100%;height:40px;margin-top:12px;overflow:visible}
-.ph-m{display:flex;justify-content:space-between;font-size:.72rem;color:var(--on-deep-mut);margin-top:4px}
+.ph-l{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}.ph-l text{font:600 11.5px var(--font);fill:var(--on-deep-mut)}
+.ph-r{display:flex;align-items:center;justify-content:flex-end;gap:10px}.ph-u{min-height:34px;padding:0 13px;border-radius:17px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.26);color:var(--on-deep);font:700 .76rem var(--font);position:relative}.ph-u::after{content:"";position:absolute;inset:-5px}
+.hqf{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hqf[hidden]{display:none}.hqf .in{flex:1;min-width:0;min-height:44px;background:rgba(255,255,255,.1);color:var(--on-deep)}.hqf .in::placeholder{color:var(--on-deep-mut)}.hqf button{min-height:44px;padding:0 22px;border-radius:22px;background:var(--volt);color:var(--on-volt);font:800 .9rem var(--font)}.hqf p{width:100%;color:#ffb3a9;font:700 .8rem var(--font)}
+.ph-m{display:flex;justify-content:space-between;padding-left:26px;font-size:.72rem;color:var(--on-deep-mut);margin-top:4px}
 .hero .art{position:absolute;right:-70px;bottom:-34px;width:300px;opacity:.95;pointer-events:none}
 .hero .art svg{width:100%;height:auto;display:block}
 .pill-row{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
@@ -877,7 +879,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .one .ob{display:flex;flex-direction:column}
 .one .grow2{flex:1.5 1 auto}.one .grow{flex:1 1 auto}
 .one .grow2>.tiles{flex:1;grid-template-columns:1.35fr 1fr}.one .tile{min-height:96px}
-.one .grow .phrow{flex:1;margin-top:0}.one .phc{min-height:60px}
+.one .phc{min-height:48px;padding:0 14px;border-radius:14px;background:var(--card)}.one .phc .in{min-height:44px}.one .phc .in::placeholder{font-size:1rem}
 .one .phs{display:none}
 .one .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .one .tee{min-height:40px;padding:0}.one .tee i{width:18px;height:18px}
@@ -885,10 +887,10 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .one .wrow{flex:1;align-items:stretch}.one .wrow .wxb{border-radius:16px;min-height:52px}
 .one .wrow .csum{flex:1;margin-left:0;justify-content:space-between;border-radius:16px;min-height:52px;padding:0 16px}
 .one .wrow .csum .cis{display:flex;flex:1;justify-content:space-around}.one .wrow .csum .cis .ic{width:24px;height:24px}
-.one .datep{min-height:44px;border-radius:14px}.one .datep input{min-height:40px}
+.one .datep{min-height:48px;border-radius:14px;padding:0 12px;gap:8px}.one .datep .ic{width:20px;height:20px;flex:none}.one .datep input{min-height:44px;min-width:0;padding:0}.one .datep input::-webkit-calendar-picker-indicator{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.hero .ph-l{height:30px;margin-top:8px}
-@media (max-height:740px){.hero .ph-m{display:none}.hero .ph-l{height:20px;margin-top:4px}#startf.one{gap:8px;padding-top:8px}.one .tile{min-height:68px;padding:10px 12px;gap:6px}.one .phc{min-height:46px;padding:6px 12px}.one .wrow .csum,.one .wrow .wxb{min-height:42px}.one .datep{min-height:40px}}
+.hero .ph-l{margin-top:8px}
+@media (max-height:820px){.hero .ph-m{display:none}.hero .ph-l{margin-top:4px}.hero:has(#ph-g){padding-bottom:12px}#startf.one{gap:8px;padding-top:8px}.one .lbl{margin-bottom:4px}.one .tile{min-height:50px;padding:6px 14px;gap:10px;flex-direction:row;align-items:center;justify-content:flex-start;border-radius:18px}.one .tile .ic{width:24px;height:24px}.one .wrow .csum,.one .wrow .wxb{min-height:42px}.one .phc,.one .datep{min-height:44px}.one .phc .in,.one .datep input{min-height:40px}}
 .scene{margin-top:0}
 .scene .gtile{background:rgba(255,255,255,.07);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hh-top{display:flex;align-items:center;gap:6px;margin-left:-10px}
@@ -1590,7 +1592,7 @@ function vStart(){
  const TEE=[['black','Black','#141414'],['white','White','#f4f4ef'],['yellow','Yellow','#f2c31b']];
  const lt=S.settings.lastTee||'yellow';
  const CT=[['speed','Greens'],['ground','Ground'],['wind','Wind'],['temp','Temp']];const defs={speed:'normal',ground:'dry',wind:'calm',temp:'mild'};
- return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play<button class="dtg" data-a="demo" aria-pressed="${S.demo}" aria-label="Demo mode">Demo<i></i></button></div><h2 class="ph-t">New <em>round</em></h2></div>${playHcp().top}</div>${playHcp().line}
+ return`<section class="hero gut"><div class="wrap"><div class="ph-top"><div><div class="eyebrow">Play<button class="dtg" data-a="demo" aria-pressed="${S.demo}" aria-label="Demo mode">Demo<i></i></button></div><h2 class="ph-t">New <em>round</em></h2></div><div id="ph-t">${playHcp().top}</div></div>${S.owner&&!S.demo?`<form id="hqf" class="hqf" novalidate hidden><input id="hq-in" class="in" inputmode="decimal" placeholder="New handicap" aria-label="New handicap index" autocomplete="off"><button type="submit">Save</button><p id="hq-err" role="alert" hidden></p></form>`:''}<div id="ph-g">${playHcp().line}</div>
  ${S.owner?act.map(r=>{const d=r.holes.filter(x=>x.score!=null).length;return`<button class="resume" data-a="open" data-v="${esc(r.id)}" aria-label="Resume ${esc(r.course)}, ${fmtDate(r.date)}">${ring(d/r.holes.length,{s:56,w:4,c:'var(--volt)',t:d})}<span><b>${esc(r.course)}</b><small>${fmtDate(r.date)}</small></span><span class="go">${ic('play')}</span></button>`}).join(''):''}
  </div></section>
  <section class="gut"><div class="wrap">${S.owner?`<form id="startf" class="one">
@@ -1600,12 +1602,11 @@ function vStart(){
  <datalist id="courselist">${cs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
  <div class="pair"><div id="f-tl"><span class="lbl">Tees</span><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i><span class="sr">${l}</span>`,lt,l+' tees')).join('')}</div></div>
  <div><span class="lbl">Holes</span><div class="tks g3 hs">${[['18','18'],['front','F9'],['back','B9']].map(([v,n])=>fsel('f-n',v,'tk',`<b>${n}</b>`,'18',v==='18'?'18 holes':v==='front'?'Front 9':'Back 9')).join('')}</div></div></div>
- ${(()=>{const hl=Object.entries(S.hcp).map(([id,v])=>v).filter(x=>x&&typeof x.idx==='number'&&x.date).sort((a,b)=>a.date.localeCompare(b.date)).pop();const lp=S.settings.lastPh;
-  return`<div class="ob grow"><span class="lbl">Handicap</span><div class="phrow"><div class="phc"><span class="lbl">Handicap index</span><b class="num">${hl?hl.idx.toFixed(1):'–'}</b></div><label class="phc"><span class="lbl">Playing handicap</span><input id="f-ph" class="in" type="number" inputmode="numeric" min="0" max="54" step="1" value="${lp!=null?lp:''}" placeholder="Optional" aria-describedby="f-phs"></label></div><p class="phs" id="f-phs">${esc(phText(lp,18))}</p></div>`})()}
  <div class="ob grow"><span class="lbl">Weather · tap to change</span>
  <div class="wrow"><button type="button" id="wx" class="wxb" data-a="wx" data-s="${S.wx?S.wx.st:'idle'}" aria-label="Fill conditions from the weather">${ic('wx')}<span aria-live="polite">${S.wx?esc(S.wx.txt):'Auto'}</span></button><button type="button" id="csum" class="csum" data-a="csopen" aria-label="Adjust conditions">${condIcons2(CT.map(([k])=>[k,defs[k]]),wxTc(defs.temp))}<span>Adjust</span></button></div>
  </div>${sheetHtml('start',condRows('start'),false)}
- <div class="ob"><span class="lbl">Date</span><label class="datep">${ic('cal')}<input id="f-date" type="date" value="${today()}" aria-label="Date"></label></div>
+ <div class="pair"><div><span class="lbl">Playing handicap</span><label class="phc"><input id="f-ph" class="in" type="number" inputmode="numeric" min="0" max="54" step="1" value="${S.settings.lastPh!=null?S.settings.lastPh:''}" placeholder="Optional" aria-label="Playing handicap" aria-describedby="f-phs"></label><p class="phs" id="f-phs">${esc(phText(S.settings.lastPh,18))}</p></div>
+ <div><span class="lbl">Date</span><label class="datep">${ic('cal')}<input id="f-date" type="date" value="${today()}" aria-label="Date"></label></div></div>
  <button class="cta" type="submit">${ic('flag')}Start round</button></form>`:`<div class="empty">${ic('info')}View only</div>`}
  </div></section>`;
 }
@@ -2024,22 +2025,34 @@ function quickBlock(o,F){
  ${winsBlock(o)}${blkGrid(o,false,false)}</div></section>`}
 /* ---------- handicap ---------- */
 function playHcp(){
- const A=hcpList();if(!A.length)return{top:'',line:''};
+ const A=hcpList(),can=S.owner&&!S.demo,ub=l=>can?`<button type="button" class="ph-u" data-a="hq" aria-expanded="false" aria-controls="hqf">${l}</button>`:'';
+ if(!A.length)return{top:can?`<div class="ph-h"><div class="eyebrow">Handicap</div><div class="ph-r">${ub('Add')}</div></div>`:'',line:''};
  const last=A[A.length-1],lt=pdate(last.date).getTime(),M=864e5*30.5;
  let L=A.filter(x=>lt-pdate(x.date).getTime()<=M*6.2);if(L.length<2)L=A.slice(-6);
  const base=A.filter(x=>lt-pdate(x.date).getTime()>=M*2.8).pop()||A[0];
  const dd=Math.round((last.idx-base.idx)*10)/10,mo=Math.max(1,Math.round((lt-pdate(base.date).getTime())/M));
  const chg=base===last?'':`<div class="ph-d">${dd<0?'▼ ':dd>0?'▲ ':''}${Math.abs(dd).toFixed(1)}<span> in ${mo} month${mo>1?'s':''}</span></div>`;
- const top=`<div class="ph-h"><div class="eyebrow">Handicap</div><div class="ph-n num">${last.idx.toFixed(1)}</div>${chg}</div>`;
+ const top=`<div class="ph-h"><div class="eyebrow">Handicap</div><div class="ph-r">${ub('Update')}<div class="ph-n num">${last.idx.toFixed(1)}</div></div>${chg}</div>`;
  if(L.length<2)return{top,line:''};
- const W=300,H=40,p=5,ts=L.map(x=>pdate(x.date).getTime()),t0=ts[0],t1=ts[ts.length-1]||t0+1,vs=L.map(x=>x.idx);let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<1){const m=(hi+lo)/2;lo=m-.5;hi=m+.5}
- const X=t=>p+(t-t0)/((t1-t0)||1)*(W-2*p),Y=v=>H-p-(v-lo)/(hi-lo)*(H-2*p);
- const pts=L.map((x,i)=>`${X(ts[i]).toFixed(1)},${Y(x.idx).toFixed(1)}`).join(' ');
- const ms=[];const d0=pdate(L[0].date),d1=pdate(last.date);for(let d=new Date(d0.getFullYear(),d0.getMonth(),1);d<=d1;d.setMonth(d.getMonth()+1))ms.push(d.toLocaleString('en-GB',{month:'short'}).slice(0,3));
- const lab=ms.length>6?ms.filter((_,i)=>i%Math.ceil(ms.length/6)===0):ms;
- const line=`<svg class="ph-l" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Handicap trend, ${L[0].idx.toFixed(1)} to ${last.idx.toFixed(1)}"><polyline points="${pts}" fill="none" stroke="var(--volt)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="ph-m">${lab.map(m=>`<span>${m}</span>`).join('')}</div>`;
+ L=L.slice(-20);
+ const W=343,H=Math.round(Math.max(52,Math.min(104,52+(innerHeight-640)*.5))),l=30,rt=8,tp=8,bt=8,n=L.length,vs=L.map(x=>x.idx);
+ let lo=Math.floor(Math.min(...vs)),hi=Math.ceil(Math.max(...vs));if(hi-lo<2){if(hi-Math.max(...vs)<=Math.min(...vs)-lo)hi=lo+2;else lo=hi-2}
+ const st=[1,2,5,10,20].find(x=>(hi-lo)/x<=(H>80?4:H>58?3:2))||20;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const X=i=>l+(W-l-rt)*i/(n-1),Y=v=>tp+(H-tp-bt)*(1-(v-lo)/(hi-lo));
+ let grid='';for(let v=lo;v<=hi;v+=st)grid+=`<line x1="${l}" x2="${W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(255,255,255,.13)"/><text x="0" y="${(Y(v)+4).toFixed(1)}">${v}</text>`;
+ const sd=d=>pdate(d).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ const line=`<svg class="ph-l" viewBox="0 0 ${W} ${H}" role="img" aria-label="Handicap over ${n} updates, ${L[0].idx.toFixed(1)} to ${last.idx.toFixed(1)}">${grid}<polyline points="${L.map((x,i)=>X(i).toFixed(1)+','+Y(x.idx).toFixed(1)).join(' ')}" fill="none" stroke="var(--volt)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${L.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.idx).toFixed(1)}" r="4.5" fill="var(--volt)"/>`).join('')}</svg><div class="ph-m"><span>${sd(L[0].date)}</span><span>${sd(last.date)}</span></div>`;
  return{top,line};
 }
+/* repaints only the header, so choices already made in the start form stay put */
+function paintHcp(){const p=playHcp(),t=$('#ph-t'),g=$('#ph-g');if(t)t.innerHTML=p.top;if(g)g.innerHTML=p.line;fitStart()}
+function parseHcp(raw){raw=raw.trim().replace(',','.');const v=parseFloat(raw);if(!/^\+?-?\d{1,2}(\.\d)?$/.test(raw)||isNaN(v)||v<-10||v>54)return null;return Math.round((raw.startsWith('+')?-Math.abs(v):v)*10)/10}
+function hqOpen(on){const f=$('#hqf'),b=$('.ph-u');if(!f)return;f.hidden=!on;if(b)b.setAttribute('aria-expanded',on);$('#hq-err').hidden=true;const i=$('#hq-in');if(on)i.focus();else{i.value='';i.blur()}fitStart()}
+document.addEventListener('submit',e=>{if(e.target.id!=='hqf')return;e.preventDefault();
+ const v=parseHcp($('#hq-in').value),er=$('#hq-err');if(v==null){er.textContent='Use a number like 21.4';er.hidden=false;return}
+ /* a second update on the same day corrects the first */
+ const t=hcpList().filter(x=>x.date===today()).pop();saveHcp(t?t.id:uid(),{date:today(),idx:v,createdAt:t?t.createdAt:Date.now()});S.hp=null;hqOpen(false);paintHcp();toast('Handicap updated')});
+document.addEventListener('input',e=>{if(e.target.id==='hq-in'){const er=$('#hq-err');if(er)er.hidden=true}});
 function hcpList(){
  return Object.entries(S.hcp).map(([id,v])=>({id,...v})).filter(x=>x.date&&typeof x.idx==='number').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
 }
@@ -2473,6 +2486,7 @@ function act(el){
  case'period':S.period=v;return render();
  case'pf':S.pf[k]=v;return render();
  case'where':S.where=v;return render();
+ case'hq':return hqOpen($('#hqf')?.hidden);
  case'hdel':saveHcp(v,null);S.hp=null;return render();
  case'hpt':S.hp=+v;return render();
  case'tip':S.tip=S.tip===v?null:v;return render();
@@ -2571,10 +2585,9 @@ function act(el){
 document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];e.target.value='';if(f)importBackup(f)});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;act(el)});
 document.addEventListener('submit',e=>{if(e.target.id!=='hcpf')return;e.preventDefault();
- const raw=$('#h-idx').value.trim().replace(',','.'),v=parseFloat(raw),er=$('#h-err');
- if(!/^\+?-?\d{1,2}(\.\d)?$/.test(raw)||isNaN(v)||v<-10||v>54){er.textContent='Use a number like 21.4';er.hidden=false;return}
- const plus=raw.startsWith('+');const idx=plus?-Math.abs(v):v;
- saveHcp(uid(),{date:$('#h-date').value||today(),idx:Math.round(idx*10)/10,createdAt:Date.now()});$('#h-idx').value='';$('#h-idx').blur();S.hp=null;render();toast('Index added');
+ const idx=parseHcp($('#h-idx').value),er=$('#h-err');
+ if(idx==null){er.textContent='Use a number like 21.4';er.hidden=false;return}
+ saveHcp(uid(),{date:$('#h-date').value||today(),idx,createdAt:Date.now()});$('#h-idx').value='';$('#h-idx').blur();S.hp=null;render();toast('Index added');
 });
 document.addEventListener('input',e=>{if(e.target.id==='f-ph'){const s=$('#f-phs'),n=document.querySelector('[data-k="f-n"][aria-pressed=true]');if(s)s.textContent=phText(e.target.value,n&&n.dataset.v!=='18'?9:18)}});
 document.addEventListener('input',e=>{if(e.target.id==='h-idx'){const er=$('#h-err');if(er)er.hidden=true}});
