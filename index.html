@@ -2245,11 +2245,11 @@ const recM=r=>{const o=stats([r]),H=r.holes,sfOk=r.ph!=null&&r.si&&r.si.length==
   const sc=H.reduce((t,h)=>t+h.score,0);let run=0,best=0;for(const h of playOrder(r)){if(h.score-h.par<2){run++;best=Math.max(best,run)}else run=0}
   let pit=0,chp=0;for(const h of H){const sg=h.sg||[];if(!sg.length||(h.bk||[]).length)continue;const s=sg[sg.length-1],p=(h.putts||[])[0];
    if(s.kind==='pitch'){if(!p||['0-2','3-5','6-9'].includes(p.d))pit++}else if(!p||p.d==='0-2')chp++}
-  const lg=H.some(h=>(h.putts||[]).length);
+  const lg=H.some(h=>(h.putts||[]).length),pa=lg&&H.every(h=>(h.putts||[]).length||logged(h)===h.score); /* pa: putts logged on every hole, or holed from off the green */
   return{r,gross:sc,net:r.ph!=null?sc-r.ph:null,sf:sfOk?H.reduce((t,h,i)=>t+Math.max(0,2+h.par+shotsOn(r,i)-h.score),0):null,
    dbl:H.filter(h=>h.score-h.par>=2).length,run:best,bird:H.filter(h=>h.score<h.par).length,
-   pit,chp,ud:o.scr,ss:o.sand,putts:lg?o.putts:null,one:lg?o.oneP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}};
-const RECK=[['gross','Best gross',1],['net','Best net',1],['sf','Best Stableford'],['dbl','Fewest doubles',1],['run','Holes without a double'],['bird','Most birdies'],['pit','Pitches inside 10 ft'],['chp','Chips inside 3 ft'],['ud','Up and downs'],['ss','Sand saves'],['kk','Holed from 3–5 ft'],['putts','Fewest putts',1],['one','Most one-putts'],['fw','Most fairways'],['gir','Most greens in reg']];
+   pit,chp,ud:o.scr,ss:o.sand,putts:pa?o.putts:null,one:lg?o.oneP:null,thr:pa?o.threeP:null,kk:o.P.filter(p=>p.d==='3-5'&&p.holed).length,fw:o.fw.F,gir:o.gir}};
+const RECK=[['gross','Best gross',1],['net','Best net',1],['sf','Best Stableford'],['dbl','Fewest doubles',1],['run','Holes without a double'],['bird','Most birdies'],['pit','Pitches inside 10 ft'],['chp','Chips inside 3 ft'],['ud','Up and downs'],['ss','Sand saves'],['kk','Holed from 3–5 ft'],['putts','Fewest putts',1],['thr','Fewest three-putts',1],['one','Most one-putts'],['fw','Most fairways'],['gir','Most greens in reg']];
 const isFull=r=>r.holes.length===18&&r.holes.every(h=>h.score!=null);
 const REC_MIN=5,rkey=x=>(x.date||'')+'|'+String(x.createdAt||0).padStart(15,'0');
 const fullBefore=r=>rounds().filter(x=>x.id!==r.id&&x.status!=='active'&&isFull(x)&&rkey(x)<rkey(r)).length;
@@ -2355,7 +2355,7 @@ function vRecords(){
  return head+lockL+`<section class="gut"><div class="wrap" style="padding-bottom:20px">
  ${grp('flag','Scoring',[tile('gross','Best gross',1),tile('net','Best net',1),...nines,tile('sf','Best Stableford'),tile('dbl','Fewest doubles',1),tile('run','Holes without a double'),tile('bird','Most birdies')])}
  ${grp('target','Short game',[tile('pit','Pitches inside 10 ft'),tile('chp','Chips inside 3 ft'),tile('ud','Up and downs'),tile('ss','Sand saves')])}
- ${grp('cup','Putting',[tile('kk','Holed from 3–5 ft'),tile('putts','Fewest putts',1),tile('one','Most one-putts')])}
+ ${grp('cup','Putting',[tile('kk','Holed from 3–5 ft'),tile('putts','Fewest putts',1),tile('thr','Fewest three-putts',1),tile('one','Most one-putts')])}
  ${grp('bolt','Long game',[tile('fw','Most fairways'),tile('gir','Most greens in reg')])}
  ${ecl}</div></section>`;
 }
