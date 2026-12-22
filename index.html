@@ -623,6 +623,11 @@ select.in{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xml
 .dtg[aria-pressed=true]{color:var(--volt);border-color:var(--volt)}.dtg[aria-pressed=true] i{background:var(--volt)}.dtg[aria-pressed=true] i::after{transform:translateX(10px);background:#04170f}
 .empty{color:var(--mut);font:700 .9rem var(--font);display:flex;align-items:center;gap:8px;padding:6px 0}
 .empty .ic{width:20px;height:20px}
+.cad{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,12,7,.6)}.cad[hidden]{display:none}.cad-on{overflow:hidden}
+.cad-n{position:relative;width:100%;max-width:400px;padding:20px 20px 24px;border-radius:28px;background:var(--deep);color:var(--on-deep);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(1,10,6,.45);animation:rise .35s var(--ease) both}
+.cad-h{display:flex;align-items:center;gap:8px;min-height:28px;padding-right:44px;font:700 .82rem var(--font);color:var(--on-deep-mut)}.cad-h .ic{width:20px;height:20px;color:var(--volt)}
+.cad-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--on-deep)}.cad-x .ic{width:22px;height:22px}
+.cad-n p{margin:14px 0 0;font:800 1.35rem/1.3 var(--fontd);letter-spacing:-.02em}.cad-n .cad-a{margin-top:10px;font:700 1.05rem/1.4 var(--font);letter-spacing:0;color:var(--volt)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--lg-height) + var(--sab) + 32px);z-index:40;background:light-dark(rgba(20,34,27,.96),rgba(32,58,43,.96));color:#fff;border-radius:22px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.3);font:700 .9rem var(--font);min-height:48px}
 body[data-hole] .toast{bottom:calc(100px + var(--sab))}
 .toast button{min-height:44px;border-radius:16px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;padding:0 14px;flex:none}
@@ -1060,6 +1065,7 @@ setTimeout(end,12000);
 </div></div></div></header>
 <main id="main"><section class="hero gut"><div class="wrap"><h1 class="h1">Loading</h1></div></section></main>
 <div id="toast" class="toast" hidden role="status"></div>
+<div id="cad" class="cad" hidden></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbg" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#eef1ec"/><stop offset="1" stop-color="#aebbb3"/></radialGradient><clipPath id="gbc"><circle cx="20" cy="20" r="19"/></clipPath><symbol id="gball" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="url(#gbg)"/><g clip-path="url(#gbc)" fill="#7e9186" fill-opacity=".38"><circle cx="11.9" cy="5.9" r="1.35"/><circle cx="17.3" cy="5.9" r="1.35"/><circle cx="22.7" cy="5.9" r="1.35"/><circle cx="28.1" cy="5.9" r="1.35"/><circle cx="9.2" cy="10.6" r="1.35"/><circle cx="14.6" cy="10.6" r="1.35"/><circle cx="20.0" cy="10.6" r="1.35"/><circle cx="25.4" cy="10.6" r="1.35"/><circle cx="30.8" cy="10.6" r="1.35"/><circle cx="6.5" cy="15.3" r="1.35"/><circle cx="11.9" cy="15.3" r="1.35"/><circle cx="17.3" cy="15.3" r="1.35"/><circle cx="22.7" cy="15.3" r="1.35"/><circle cx="28.1" cy="15.3" r="1.35"/><circle cx="33.5" cy="15.3" r="1.35"/><circle cx="3.8" cy="20.0" r="1.35"/><circle cx="9.2" cy="20.0" r="1.35"/><circle cx="14.6" cy="20.0" r="1.35"/><circle cx="20.0" cy="20.0" r="1.35"/><circle cx="25.4" cy="20.0" r="1.35"/><circle cx="30.8" cy="20.0" r="1.35"/><circle cx="36.2" cy="20.0" r="1.35"/><circle cx="6.5" cy="24.7" r="1.35"/><circle cx="11.9" cy="24.7" r="1.35"/><circle cx="17.3" cy="24.7" r="1.35"/><circle cx="22.7" cy="24.7" r="1.35"/><circle cx="28.1" cy="24.7" r="1.35"/><circle cx="33.5" cy="24.7" r="1.35"/><circle cx="9.2" cy="29.4" r="1.35"/><circle cx="14.6" cy="29.4" r="1.35"/><circle cx="20.0" cy="29.4" r="1.35"/><circle cx="25.4" cy="29.4" r="1.35"/><circle cx="30.8" cy="29.4" r="1.35"/><circle cx="11.9" cy="34.1" r="1.35"/><circle cx="17.3" cy="34.1" r="1.35"/><circle cx="22.7" cy="34.1" r="1.35"/><circle cx="28.1" cy="34.1" r="1.35"/></g><ellipse cx="14" cy="11" rx="6" ry="3.6" fill="#fff" fill-opacity=".6" transform="rotate(-30 14 11)"/></symbol></defs></svg>
 
 
@@ -2023,6 +2029,35 @@ function quickBlock(o,F){
  return`<section class="gut"><div class="wrap">${secH('target','Work on')}${prio(o,F)}
  ${causes.length?`${secH('bolt','Doubles')}<div class="chips" style="margin-top:0">${causes.map(([c,n])=>`<span class="chp">${esc(c)} ${n}</span>`).join('')}</div>`:''}
  ${winsBlock(o)}${blkGrid(o,false,false)}</div></section>`}
+/* ---------- caddie note ----------
+   One general putting habit, shown once when a round starts. Only finished rounds from the 3 months
+   before it count. Each habit uses the closest match with 3 rounds: same ground and green speed,
+   then same ground, then any. A habit needs 8 misses, a clear lean, and to show in 2 rounds or more. */
+function caddieNote(r){
+ const from=pdate(r.date);from.setDate(from.getDate()-91);const c=ymd(from),wet=x=>x.ground!=='dry';
+ const R=rounds().filter(x=>x.id!==r.id&&x.status==='done'&&x.date>=c&&x.date<=r.date).map(x=>({x,M:stats([x]).P.filter(p=>!made(p))}));
+ const same=R.filter(o=>wet(o.x)===wet(r));
+ const habit=(use,key,A,B)=>{
+  for(const [L,cond] of[[same.filter(o=>o.x.speed===r.speed),true],[same,true],[R,false]]){
+   const G=L.map(o=>o.M.filter(use)).filter(m=>m.length);const all=G.flat();if(G.length<3||all.length<8)continue;
+   const n=v=>all.filter(p=>p[key]===v).length,top=n(A)>=n(B)?A:B,opp=top===A?B:A;
+   const days=G.filter(m=>m.filter(p=>p[key]===top).length>m.filter(p=>p[key]===opp).length).length;
+   return n(top)/all.length>=.5&&n(top)>=2*n(opp)&&days>=2?{v:top,cond}:null}
+  return null};
+ const pace=habit(p=>p.pace,'pace','short','long'),read=habit(p=>(p.br==='LR'||p.br==='RL')&&['high','low','on'].includes(p.line),'line','low','high');
+ if(!pace&&!read)return null;
+ const pt=pace&&{short:'leaving putts short',long:'running putts long'}[pace.v],rt=read&&{low:'under-reading the break',high:'over-reading the break'}[read.v];
+ const pa=pace&&{short:'be a bit bolder with your pace',long:'take a little pace off'}[pace.v],ra=read&&{low:'allow a bit more break',high:'play a little less break'}[read.v];
+ const IN=' in these conditions',cond=!!(pace?.cond||read?.cond);let t;
+ if(pt&&rt&&pace.cond!==read.cond)t=`You’ve generally been ${pace.cond?pt:rt}${IN}, and ${pace.cond?rt:pt} overall.`;
+ else t=`You’ve ${cond?'generally ':''}been ${[pt,rt].filter(Boolean).join(' and ')}${cond?IN:' lately'}.`;
+ return{h:cond?`Caddie note · ${r.ground}`:'Caddie note',t,a:cap([pa,ra].filter(Boolean).join(' and '))+' today.'}}
+/* sits outside #main so redraws and the glass nav leave it alone */
+function cadShow(r){const n=caddieNote(r),e=$('#cad');if(!n)return;
+ e.innerHTML=`<div class="cad-n" role="dialog" aria-modal="true" aria-labelledby="cad-h" aria-describedby="cad-t"><div class="cad-h" id="cad-h">${ic('flag')}${esc(n.h)}</div><button type="button" class="cad-x" data-a="cadx" aria-label="Close caddie note">${ic('x')}</button><div id="cad-t"><p>${esc(n.t)}</p><p class="cad-a">${esc(n.a)}</p></div></div>`;
+ e.hidden=false;document.documentElement.classList.add('cad-on');e.querySelector('.cad-x').focus({preventScroll:true})}
+function cadHide(){const e=$('#cad');e.hidden=true;e.innerHTML='';document.documentElement.classList.remove('cad-on')}
+document.addEventListener('keydown',e=>{if($('#cad').hidden)return;if(e.key==='Escape')cadHide();else if(e.key==='Tab'){e.preventDefault();$('.cad-x').focus()}});
 /* ---------- handicap ---------- */
 function playHcp(){
  const A=hcpList(),can=S.owner&&!S.demo,ub=l=>can?`<button type="button" class="ph-u" data-a="hq" aria-expanded="false" aria-controls="hqf">${l}</button>`:'';
@@ -2486,6 +2521,7 @@ function act(el){
  case'period':S.period=v;return render();
  case'pf':S.pf[k]=v;return render();
  case'where':S.where=v;return render();
+ case'cadx':return cadHide();
  case'hq':return hqOpen($('#hqf')?.hidden);
  case'hdel':saveHcp(v,null);S.hp=null;return render();
  case'hpt':S.hp=+v;return render();
@@ -2596,7 +2632,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='startf')return;e.preven
  const name=home?HOME.name:($('#f-course').value.trim()||'My course');
  const nv=sel('f-n')||'18',n=nv==='18'?18:9,off=nv==='back'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
  const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),ph:(v=>v===''||!(+v>=0)?null:Math.min(54,Math.round(+v)))($('#f-ph')?.value??''),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
- S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);
+ S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);cadShow(r);
 });
 let noteT;
 document.addEventListener('input',e=>{const t=e.target;
