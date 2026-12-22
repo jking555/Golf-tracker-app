@@ -623,6 +623,9 @@ select.in{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xml
 .dtg[aria-pressed=true]{color:var(--volt);border-color:var(--volt)}.dtg[aria-pressed=true] i{background:var(--volt)}.dtg[aria-pressed=true] i::after{transform:translateX(10px);background:#04170f}
 .empty{color:var(--mut);font:700 .9rem var(--font);display:flex;align-items:center;gap:8px;padding:6px 0}
 .empty .ic{width:20px;height:20px}
+.cadb{display:inline-flex;align-items:center;gap:6px;margin-left:auto;min-height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--volt);color:var(--on-volt);font:800 .86rem var(--font)}.cadb .ic{width:18px;height:18px}
+.cadb.go{position:relative;z-index:2;animation:cadgo 3.6s linear infinite}
+@keyframes cadgo{0%{transform:none;box-shadow:0 0 0 0 rgba(200,242,58,.9)}3%{transform:scale(1.22) rotate(-13deg)}6%{transform:scale(1.22) translateX(-7px) rotate(12deg)}9%{transform:scale(1.22) translateX(7px) rotate(-12deg)}12%{transform:scale(1.22) translateX(-7px) rotate(11deg)}15%{transform:scale(1.2) translateX(6px) rotate(-10deg)}18%{transform:scale(1.17) translateX(-5px) rotate(8deg)}21%{transform:scale(1.13) translateX(3px) rotate(-5deg)}25%{transform:none;box-shadow:0 0 0 0 rgba(120,170,0,.75)}37%{transform:scale(1.1)}50%{transform:none;box-shadow:0 0 0 18px rgba(120,170,0,0)}50.1%{box-shadow:0 0 0 0 rgba(120,170,0,.75)}62%{transform:scale(1.1)}75%{transform:none;box-shadow:0 0 0 18px rgba(120,170,0,0)}100%{transform:none;box-shadow:0 0 0 0 rgba(120,170,0,0)}}
 .cad{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(2,12,7,.6)}.cad[hidden]{display:none}.cad-on{overflow:hidden}
 .cad-n{position:relative;width:100%;max-width:400px;padding:20px 20px 24px;border-radius:28px;background:var(--deep);color:var(--on-deep);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(1,10,6,.45);animation:rise .35s var(--ease) both}
 .cad-h{display:flex;align-items:center;gap:8px;min-height:28px;padding-right:44px;font:700 .82rem var(--font);color:var(--on-deep-mut)}.cad-h .ic{width:20px;height:20px;color:var(--volt)}
@@ -1740,7 +1743,7 @@ function secLay(h){const L=h.lay||[];
   <div class="lab">Finished</div><div class="tks g3">${LAYR.map(([v,i2,lab])=>tk(`lay.${i}.res`,v,i2,lab,l.res,v==='P'||v==='T'?'bad':'')).join('')}${tgl(`lay.${i}.mis`,'bolt','Mishit',l.mis,'bad')}</div></div>`).join('')}${layAdd(true)}</div>`}
 function secApp(h){const a=h.app;
  const cell=(k,l,rot)=>`<button class="g" data-a="set" data-k="app.res" data-v="${k}" aria-pressed="${a.res===k}" aria-label="${l}">${ic('arr',rot)}</button>`;
- return`<div class="sec sec-app" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3></div>
+ return`<div class="sec sec-app" id="s-app"><div class="sech"><span class="ico">${ic('flag')}</span><h3>${h.par===3?'Tee to green':'Approach'}</h3>${holeNote(curRound(),S.hi)?cadBtn(h):''}</div>
  <div class="lab">Club (optional)</div><div class="ruler rclub" role="group" aria-label="Approach club">${ACLUBS.map(([k,l])=>`<button data-a="set" data-k="app.club" data-v="${k}" aria-pressed="${a.club===k}" aria-label="${l}">${/^\d+$/.test(k)?k+'°':k}</button>`).join('')}</div>
  <div class="gp">${cell('LgL','Long left','rul')}${cell('Lg','Long','')}${cell('LgR','Long right','rur')}${cell('L','Left','rl')}<button class="g gg" data-a="set" data-k="app.res" data-v="G" aria-pressed="${a.res==='G'}" aria-label="On the green"><svg class="rgreen" viewBox="4 7 192 114" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="rgSh" cx="44%" cy="36%" r="72%"><stop offset="0" stop-color="#86ca6f"/><stop offset=".62" stop-color="#55a04a"/><stop offset="1" stop-color="#327535"/></radialGradient><radialGradient id="rgFr" cx="50%" cy="50%" r="50%"><stop offset=".84" stop-color="#3f8438"/><stop offset="1" stop-color="#265a26"/></radialGradient><pattern id="rgSt" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="10" height="20" fill="#fff" fill-opacity=".1"/></pattern><radialGradient id="rgCup" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#000"/><stop offset=".78" stop-color="#121212"/><stop offset="1" stop-color="#3b3b3b"/></radialGradient></defs><ellipse cx="100" cy="64" rx="96" ry="57" fill="url(#rgFr)"/><ellipse cx="98" cy="62" rx="86" ry="49" fill="url(#rgSh)"/><ellipse cx="98" cy="62" rx="86" ry="49" fill="url(#rgSt)"/><ellipse cx="82" cy="44" rx="44" ry="17" fill="#fff" fill-opacity=".08"/><line x1="104" y1="82" x2="142" y2="92" stroke="#000" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/><ellipse cx="102" cy="84" rx="10" ry="5.5" fill="url(#rgCup)"/><ellipse cx="102" cy="82.6" rx="10" ry="4.4" fill="none" stroke="#eef6e6" stroke-opacity=".55" stroke-width="1"/><line x1="103" y1="16" x2="103" y2="83" stroke="#f4f4f4" stroke-width="2.6" stroke-linecap="round"/><path d="M104.3 16 C118 20 126 15.5 139 22 C128 26 118 28 104.3 32 Z" fill="#e8453a"/></svg></button>${cell('R','Right','rr')}${cell('SL','Short left','rdl')}${cell('S','Short','rd')}${cell('SR','Short right','rdr')}</div>
  <div class="row">${tk('app.res','GB','bunker','Bunker',a.res,'','Greenside bunker')}${tk('app.res','P','stake','Penalty',a.res,'bad')}${tgl('app.mis','bolt','Mishit',a.mis,'bad','Mishit: fat, thin or top')}</div></div>`}
@@ -2040,12 +2043,27 @@ function caddieNote(r){
  const R=cadRounds(r),B=[];const a=r.wind==='windy'?null:cadApp(r,R),p=cadPutt(r,R);
  if(a)B.push({i:'target',l:'Approach',...a});if(p)B.push({i:'cup',l:'Putting',...p});
  return B.length?{h:`Caddie note · ${r.ground}${r.wind==='windy'?', windy':''}`,B}:null}
-/* Approach: windy rounds, mishits, bunkers and penalties are left out. Nearer temperature and ground
-   count for more: full within 5°C, half at 10, a quarter from 15; the other ground counts half. */
+/* How much a past round counts for approaches: full within 5°C of today, half at 10, a quarter from
+   15; the other ground counts half. */
+function cadW(x,r){const tc=q=>q.tc!=null?q.tc:{cold:5,mild:14,warm:22}[q.temp]??14,d=Math.abs(tc(x)-tc(r));
+ return(d<=5?1:d<=10?1-(d-5)*.1:d<=15?.5-(d-10)*.05:.25)*(isWet(x)===isWet(r)?1:.5)}
+const cadTip=(d,s)=>cap([d&&{S:'take one more club',Lg:'take one less club'}[d],s&&`aim a touch further ${s==='L'?'right':'left'}`].filter(Boolean).join(' and '))+'.';
+/* One home hole: the last 12 months, needing 4 missed greens with three quarters of them the same way,
+   and no more greens hit than missed. Par 3s only compare rounds from the same tee. */
+function holeNote(r,hi){
+ if(!r||!isHome(r)||r.wind==='windy')return null;
+ const num=hi+(r.start||0),from=pdate(r.date);from.setDate(from.getDate()-365);const c=ymd(from);let hit=0;const M=[];
+ for(const x of rounds()){if(x.id===r.id||x.status!=='done'||!isHome(x)||x.wind==='windy'||x.date<c||x.date>r.date)continue;
+  const h=x.holes[num-(x.start||0)];if(!h||!h.app||h.app.mis||(r.holes[hi].par===3&&x.tee!==r.tee))continue;
+  if(h.app.res==='G')hit++;else if(AXES[h.app.res])M.push({w:cadW(x,r),a:AXES[h.app.res]})}
+ if(M.length<4||hit>M.length)return null;
+ const all=M.reduce((t,o)=>t+o.w,0),big=ks=>ks.find(k=>M.reduce((t,o)=>t+(o.a.includes(k)?o.w:0),0)/all>=.75)||null;
+ const d=big(['S','Lg']),s=big(['L','R']);if(!d&&!s)return null;
+ const far={S:'short',Lg:'long'}[d],side={L:'left',R:'right'}[s];
+ return{h:`Caddie note · hole ${num+1}`,B:[{i:'target',l:r.holes[hi].par===3?'Tee to green':'Approach',t:`When you miss this green, it’s usually ${far&&side?far+' and '+side:far||'to the '+side}.`,a:cadTip(d,s)}]}}
+/* Approach: windy rounds, mishits, bunkers and penalties are left out. */
 function cadApp(r,R){
- const tc=x=>x.tc!=null?x.tc:{cold:5,mild:14,warm:22}[x.temp]??14;
- const tw=d=>d<=5?1:d<=10?1-(d-5)*.1:d<=15?.5-(d-10)*.05:.25;
- const G=R.filter(x=>x.wind!=='windy').map(x=>({w:tw(Math.abs(tc(x)-tc(r)))*(isWet(x)===isWet(r)?1:.5),
+ const G=R.filter(x=>x.wind!=='windy').map(x=>({w:cadW(x,r),
   A:x.holes.filter(h=>h.app&&!h.app.mis&&AXES[h.app.res]).map(h=>AXES[h.app.res])})).filter(o=>o.A.length);
  if(G.length<3||G.reduce((t,o)=>t+o.A.length,0)<8)return null;
  const n=(o,k)=>o.A.filter(a=>a.includes(k)).length,W=k=>G.reduce((t,o)=>t+o.w*n(o,k),0),all=G.reduce((t,o)=>t+o.w*o.A.length,0);
@@ -2054,8 +2072,7 @@ function cadApp(r,R){
  const side={L:'left',R:'right'}[s],far={S:'short',Lg:'long'}[d];
  const say=d&&s?`missing ${far} and ${side}`:d?{S:'coming up short',Lg:'going long'}[d]:`missing to the ${side}`;
  const near=G.filter(o=>o.w>=.75).length>=3;
- const club=d&&{S:'take one more club',Lg:'take one less club'}[d],aim=s&&`aim a touch further ${s==='L'?'right':'left'}`;
- return{t:`You’ve ${near?'generally ':''}been ${say}${near?' in conditions like today’s':' lately'}.`,a:cap([club,aim].filter(Boolean).join(' and '))+'.'}}
+ return{t:`You’ve ${near?'generally ':''}been ${say}${near?' in conditions like today’s':' lately'}.`,a:cadTip(d,s)}}
 /* Putting: each habit uses the closest match with enough rounds: same ground and green speed, then
    same ground, then any. */
 function cadPutt(r,Rs){
@@ -2076,11 +2093,18 @@ function cadPutt(r,Rs){
  if(pt&&rt&&pace.cond!==read.cond)t=`You’ve generally been ${pace.cond?pt:rt}${IN}, and ${pace.cond?rt:pt} overall.`;
  else t=`You’ve ${cond?'generally ':''}been ${[pt,rt].filter(Boolean).join(' and ')}${cond?IN:' lately'}.`;
  return{t,a:cap([pa,ra].filter(Boolean).join(' and '))+'.'}}
+/* The button shakes once it scrolls into view and keeps going until it is tapped or the approach is
+   logged. cadT holds when each hole's button was first seen, so a redraw carries on mid-cycle. */
+const cadT={},cadK=()=>S.cur+':'+S.hi;
+function cadBtn(h){const t=cadT[cadK()],go=t&&t!=='done'&&!h.app.res;
+ return`<button class="cadb${go?' go':''}"${go?` style="animation-delay:-${(Date.now()-t)%CADMS}ms"`:''} data-a="cadh" aria-haspopup="dialog" aria-label="Caddie note for this hole">${ic('flag')}Caddie</button>`}
+const CADMS=3600,cadIO='IntersectionObserver'in window?new IntersectionObserver(L=>L.forEach(e=>{if(!e.isIntersecting)return;cadIO.disconnect();const k=cadK(),h=hole();if(cadT[k]||!h||h.app.res)return;cadT[k]=Date.now();e.target.classList.add('go')}),{rootMargin:'-60px 0px -150px 0px',threshold:.9}):null;
+function cadWatch(){if(!cadIO)return;cadIO.disconnect();const b=$('#main .cadb');if(b&&!cadT[cadK()])cadIO.observe(b)}
 /* sits outside #main so redraws and the glass nav leave it alone */
-function cadShow(r){const n=caddieNote(r),e=$('#cad');if(!n)return;
+function cadShow(n){const e=$('#cad');if(!n)return;
  e.innerHTML=`<div class="cad-n" role="dialog" aria-modal="true" aria-labelledby="cad-h" aria-describedby="cad-t"><div class="cad-h" id="cad-h">${ic('flag')}${esc(n.h)}</div><button type="button" class="cad-x" data-a="cadx" aria-label="Close caddie note">${ic('x')}</button><div id="cad-t">${n.B.map(b=>`<div class="cad-b"><span>${ic(b.i)}${b.l}</span><p>${esc(b.t)}</p><p class="cad-a">${esc(b.a)}</p></div>`).join('')}</div></div>`;
  e.hidden=false;document.documentElement.classList.add('cad-on');e.querySelector('.cad-x').focus({preventScroll:true})}
-function cadHide(){const e=$('#cad');e.hidden=true;e.innerHTML='';document.documentElement.classList.remove('cad-on')}
+function cadHide(){const e=$('#cad');e.hidden=true;e.innerHTML='';document.documentElement.classList.remove('cad-on');$('#main .cadb')?.focus({preventScroll:true})}
 document.addEventListener('keydown',e=>{if($('#cad').hidden)return;if(e.key==='Escape')cadHide();else if(e.key==='Tab'){e.preventDefault();$('.cad-x').focus()}});
 /* ---------- handicap ---------- */
 function playHcp(){
@@ -2528,6 +2552,7 @@ function render(){
  else if(S.view==='insights')h=vInsights();else if(S.view==='coach')h=vCoach();else if(S.view==='summary')h=vSummary();else h=vRounds();
  const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=(S.view==='play'&&!curRound()&&S.confirm!=='demo'?'':demoBanner())+h;
  if(S.view==='play'&&$('#startf')){wxAuto(false);fitStart()}
+ cadWatch();
  {const v=$('#h9v');if(v&&v.children.length>1)v.scrollLeft=(+v.dataset.pg)*v.clientWidth}
 }
 function fitStart(){const f=$('#startf.one'),c=f&&f.querySelector('.cta');if(!f||!c)return;const mp=parseFloat(getComputedStyle($('#main')).paddingBottom)||0,res=Math.max(0,innerHeight-c.getBoundingClientRect().top+12-mp);f.style.paddingBottom=res+'px';f.style.minHeight='';const top=f.getBoundingClientRect().top+scrollY,after=$('#main').getBoundingClientRect().bottom-f.getBoundingClientRect().bottom;f.style.minHeight=Math.max(0,innerHeight-top-after)+'px'}
@@ -2546,6 +2571,7 @@ function act(el){
  case'pf':S.pf[k]=v;return render();
  case'where':S.where=v;return render();
  case'cadx':return cadHide();
+ case'cadh':{cadT[cadK()]='done';const b=$('#main .cadb');if(b){b.classList.remove('go');b.style.animationDelay=''}return cadShow(holeNote(r,S.hi))}
  case'hq':return hqOpen($('#hqf')?.hidden);
  case'hdel':saveHcp(v,null);S.hp=null;return render();
  case'hpt':S.hp=+v;return render();
@@ -2656,7 +2682,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='startf')return;e.preven
  const name=home?HOME.name:($('#f-course').value.trim()||'My course');
  const nv=sel('f-n')||'18',n=nv==='18'?18:9,off=nv==='back'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
  const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),ph:(v=>v===''||!(+v>=0)?null:Math.min(54,Math.round(+v)))($('#f-ph')?.value??''),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
- S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);render();window.scrollTo(0,0);cadShow(r);
+ S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);document.activeElement?.blur?.();render();window.scrollTo(0,0);cadShow(caddieNote(r));
 });
 let noteT;
 document.addEventListener('input',e=>{const t=e.target;
