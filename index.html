@@ -627,7 +627,8 @@ select.in{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xml
 .cad-n{position:relative;width:100%;max-width:400px;padding:20px 20px 24px;border-radius:28px;background:var(--deep);color:var(--on-deep);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 20px 50px rgba(1,10,6,.45);animation:rise .35s var(--ease) both}
 .cad-h{display:flex;align-items:center;gap:8px;min-height:28px;padding-right:44px;font:700 .82rem var(--font);color:var(--on-deep-mut)}.cad-h .ic{width:20px;height:20px;color:var(--volt)}
 .cad-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:22px;color:var(--on-deep)}.cad-x .ic{width:22px;height:22px}
-.cad-n p{margin:14px 0 0;font:800 1.35rem/1.3 var(--fontd);letter-spacing:-.02em}.cad-n .cad-a{margin-top:10px;font:700 1.05rem/1.4 var(--font);letter-spacing:0;color:var(--volt)}
+.cad-b{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.14)}.cad-b>span{display:flex;align-items:center;gap:6px;font:700 .8rem var(--font);color:var(--on-deep-mut)}.cad-b>span .ic{width:18px;height:18px;color:var(--volt)}
+.cad-n p{margin:8px 0 0;font:800 1.2rem/1.3 var(--fontd);letter-spacing:-.02em}.cad-n .cad-a{margin-top:6px;font:700 1rem/1.4 var(--font);letter-spacing:0;color:var(--volt)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--lg-height) + var(--sab) + 32px);z-index:40;background:light-dark(rgba(20,34,27,.96),rgba(32,58,43,.96));color:#fff;border-radius:22px;padding:6px 8px 6px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.3);font:700 .9rem var(--font);min-height:48px}
 body[data-hole] .toast{bottom:calc(100px + var(--sab))}
 .toast button{min-height:44px;border-radius:16px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;padding:0 14px;flex:none}
@@ -2030,13 +2031,36 @@ function quickBlock(o,F){
  ${causes.length?`${secH('bolt','Doubles')}<div class="chips" style="margin-top:0">${causes.map(([c,n])=>`<span class="chp">${esc(c)} ${n}</span>`).join('')}</div>`:''}
  ${winsBlock(o)}${blkGrid(o,false,false)}</div></section>`}
 /* ---------- caddie note ----------
-   One general putting habit, shown once when a round starts. Only finished rounds from the 3 months
-   before it count. Each habit uses the closest match with 3 rounds: same ground and green speed,
-   then same ground, then any. A habit needs 8 misses, a clear lean, and to show in 2 rounds or more. */
+   General habits, shown once when a round starts. Only finished rounds from the 3 months before it
+   count. A habit needs 3 rounds, 8 misses, a clear lean, and to show in 2 rounds or more. */
+const isWet=x=>x.ground!=='dry';
+function cadRounds(r){const from=pdate(r.date);from.setDate(from.getDate()-91);const c=ymd(from);
+ return rounds().filter(x=>x.id!==r.id&&x.status==='done'&&x.date>=c&&x.date<=r.date)}
 function caddieNote(r){
- const from=pdate(r.date);from.setDate(from.getDate()-91);const c=ymd(from),wet=x=>x.ground!=='dry';
- const R=rounds().filter(x=>x.id!==r.id&&x.status==='done'&&x.date>=c&&x.date<=r.date).map(x=>({x,M:stats([x]).P.filter(p=>!made(p))}));
- const same=R.filter(o=>wet(o.x)===wet(r));
+ const R=cadRounds(r),B=[];const a=r.wind==='windy'?null:cadApp(r,R),p=cadPutt(r,R);
+ if(a)B.push({i:'target',l:'Approach',...a});if(p)B.push({i:'cup',l:'Putting',...p});
+ return B.length?{h:`Caddie note · ${r.ground}${r.wind==='windy'?', windy':''}`,B}:null}
+/* Approach: windy rounds, mishits, bunkers and penalties are left out. Nearer temperature and ground
+   count for more: full within 5°C, half at 10, a quarter from 15; the other ground counts half. */
+function cadApp(r,R){
+ const tc=x=>x.tc!=null?x.tc:{cold:5,mild:14,warm:22}[x.temp]??14;
+ const tw=d=>d<=5?1:d<=10?1-(d-5)*.1:d<=15?.5-(d-10)*.05:.25;
+ const G=R.filter(x=>x.wind!=='windy').map(x=>({w:tw(Math.abs(tc(x)-tc(r)))*(isWet(x)===isWet(r)?1:.5),
+  A:x.holes.filter(h=>h.app&&!h.app.mis&&AXES[h.app.res]).map(h=>AXES[h.app.res])})).filter(o=>o.A.length);
+ if(G.length<3||G.reduce((t,o)=>t+o.A.length,0)<8)return null;
+ const n=(o,k)=>o.A.filter(a=>a.includes(k)).length,W=k=>G.reduce((t,o)=>t+o.w*n(o,k),0),all=G.reduce((t,o)=>t+o.w*o.A.length,0);
+ const lean=(a,b)=>{const top=W(a)>=W(b)?a:b,opp=top===a?b:a;return W(top)/all>=.5&&W(top)>=2*W(opp)&&G.filter(o=>n(o,top)>n(o,opp)).length>=2?top:null};
+ const d=lean('S','Lg'),s=lean('L','R');if(!d&&!s)return null;
+ const side={L:'left',R:'right'}[s],far={S:'short',Lg:'long'}[d];
+ const say=d&&s?`missing ${far} and ${side}`:d?{S:'coming up short',Lg:'going long'}[d]:`missing to the ${side}`;
+ const near=G.filter(o=>o.w>=.75).length>=3;
+ const club=d&&{S:'take one more club',Lg:'take one less club'}[d],aim=s&&`aim a touch further ${s==='L'?'right':'left'}`;
+ return{t:`You’ve ${near?'generally ':''}been ${say}${near?' in conditions like today’s':' lately'}.`,a:cap([club,aim].filter(Boolean).join(' and '))+'.'}}
+/* Putting: each habit uses the closest match with enough rounds: same ground and green speed, then
+   same ground, then any. */
+function cadPutt(r,Rs){
+ const R=Rs.map(x=>({x,M:stats([x]).P.filter(p=>!made(p))}));
+ const same=R.filter(o=>isWet(o.x)===isWet(r));
  const habit=(use,key,A,B)=>{
   for(const [L,cond] of[[same.filter(o=>o.x.speed===r.speed),true],[same,true],[R,false]]){
    const G=L.map(o=>o.M.filter(use)).filter(m=>m.length);const all=G.flat();if(G.length<3||all.length<8)continue;
@@ -2051,10 +2075,10 @@ function caddieNote(r){
  const IN=' in these conditions',cond=!!(pace?.cond||read?.cond);let t;
  if(pt&&rt&&pace.cond!==read.cond)t=`You’ve generally been ${pace.cond?pt:rt}${IN}, and ${pace.cond?rt:pt} overall.`;
  else t=`You’ve ${cond?'generally ':''}been ${[pt,rt].filter(Boolean).join(' and ')}${cond?IN:' lately'}.`;
- return{h:cond?`Caddie note · ${r.ground}`:'Caddie note',t,a:cap([pa,ra].filter(Boolean).join(' and '))+' today.'}}
+ return{t,a:cap([pa,ra].filter(Boolean).join(' and '))+'.'}}
 /* sits outside #main so redraws and the glass nav leave it alone */
 function cadShow(r){const n=caddieNote(r),e=$('#cad');if(!n)return;
- e.innerHTML=`<div class="cad-n" role="dialog" aria-modal="true" aria-labelledby="cad-h" aria-describedby="cad-t"><div class="cad-h" id="cad-h">${ic('flag')}${esc(n.h)}</div><button type="button" class="cad-x" data-a="cadx" aria-label="Close caddie note">${ic('x')}</button><div id="cad-t"><p>${esc(n.t)}</p><p class="cad-a">${esc(n.a)}</p></div></div>`;
+ e.innerHTML=`<div class="cad-n" role="dialog" aria-modal="true" aria-labelledby="cad-h" aria-describedby="cad-t"><div class="cad-h" id="cad-h">${ic('flag')}${esc(n.h)}</div><button type="button" class="cad-x" data-a="cadx" aria-label="Close caddie note">${ic('x')}</button><div id="cad-t">${n.B.map(b=>`<div class="cad-b"><span>${ic(b.i)}${b.l}</span><p>${esc(b.t)}</p><p class="cad-a">${esc(b.a)}</p></div>`).join('')}</div></div>`;
  e.hidden=false;document.documentElement.classList.add('cad-on');e.querySelector('.cad-x').focus({preventScroll:true})}
 function cadHide(){const e=$('#cad');e.hidden=true;e.innerHTML='';document.documentElement.classList.remove('cad-on')}
 document.addEventListener('keydown',e=>{if($('#cad').hidden)return;if(e.key==='Escape')cadHide();else if(e.key==='Tab'){e.preventDefault();$('.cad-x').focus()}});
