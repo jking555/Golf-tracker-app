@@ -1344,6 +1344,10 @@ function gxy(p){
  const x=p.line==='on'?0:p.line==='left'?-2:p.line==='right'?2:p.line==='high'?(p.br==='LR'?-2:2):(p.br==='LR'?2:-2);
  return[x,p.pace==='long'?2:p.pace==='short'?-2:0];
 }
+/* once a shot reaches the green the first putt opens by itself. auto marks it, so it goes again if that result is changed before it's used */
+const okRes=x=>x.res==='green'||x.res==='close';
+const onGreen=h=>h.app?.res==='G'||(h.sg||[]).some(okRes)||(h.bk||[]).some(okRes);
+function autoPutt(h){if(h.blob||h.putts.length||(h.score!=null&&logged(h)>=h.score))return;h.putts.push({d:null,sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null,auto:1})}
 function leaveBand(p){const r=rng(p.gx,p.gy);return r<=2?'0-2':r===3?'3-5':'6-9'}
 function qual(x,y){const m=rng(x,y);return m===1?'ex':(m===2&&y>0)?'vg':null}
 const QL={ex:'Excellent miss',vg:'Very good miss'};
@@ -2715,6 +2719,7 @@ function act(el){
    else if(pv==='P'&&nv!=='P'){h.pen=Math.max(0,(h.pen||0)-1-rt.slice(i+1).filter(x=>x.res==='P').length);rt.length=i+1}}}
   if(/^lay\.\d+\.res$/.test(k)&&nv==='P')h.pen=(h.pen||0)+1;
   if(k==='app.res'){if(nv==='P')h.pen=Math.max(h.pen||0,teeP(h)+1);if(nv==='GB'&&!h.bk.length)h.bk.push({slope:null,sand:null,res:null})}
+  if(nv!=null&&((k==='app.res'&&nv==='G')||(/^(sg|bk)\.\d+\.res$/.test(k)&&(nv==='green'||nv==='close')))){autoPutt(h);S.scr='#s-putt'}
   const m=k.match(/^putts\.(\d+)\.br$/);if(m){const p=h.putts[+m[1]];if(p.gx!=null)derive(p);else if(p.line&&p.line!=='on'){const st=p.br==='S';if(st!==(p.line==='left'||p.line==='right'))p.line=null}}
   break}
  case'add':{const soft=r.ground==='dry'?'firm':'soft';
@@ -2736,6 +2741,7 @@ function act(el){
  case'next':if(!S.cfgo&&needCf(h)){S.cf='next';return render()}S.cfgo=false;if(aceAsk(r,h,'next'))return;if(t10(r)&&S.hi===17){S.hi=0;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}else if(S.hi<r.holes.length-1){S.hi++;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
  case'finish':{if(!S.cfgo&&needCf(h)){S.cf='finish';return render()}S.cfgo=false;if(aceAsk(r,h,'finish'))return;if(!S.finok&&blankIdx(r).length){S.fin=true;return render()}S.finok=S.fin=false;r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
  }
+ if(h.putts.length===1&&h.putts[0].auto&&!realPutt(h.putts[0])&&!onGreen(h))h.putts=[];
  if(holedOut(h)&&!h.manual&&!h.blob)h.score=logged(h);
  if(r.holes.length===18&&!r.from&&(h.score!=null||logged(h)>0)&&r.holes.every((x,i)=>i===S.hi||(x.score==null&&!logged(x)))){r.from=S.hi===9?9:0;r.fa=r.from?1:0}
  persist(r);render();
