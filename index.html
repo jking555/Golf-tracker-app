@@ -965,6 +965,9 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .cfb{display:flex;gap:8px;margin-top:14px}
 .cfb button{flex:1;min-height:52px;border-radius:26px;background:var(--fill);font:800 .95rem var(--fontd)}
 .cfb button.go{flex:2;background:var(--sel);color:var(--on-sel)}
+.cfb.col{flex-direction:column}.cfb.col button,.cfb.col button.go{flex:none}.cfb button.rd{background:color-mix(in srgb,#d8594c 20%,var(--fill));color:light-dark(#8a231a,#ffb4a8)}
+.mvg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:12px}.mvg button{min-height:52px;border-radius:14px;background:var(--fill)}.mvg b{display:block;font:800 1.05rem var(--fontd)}.mvg small{font:650 .7rem var(--font);color:var(--mut)}
+.hcr{display:flex;align-items:center;gap:10px;min-height:26px;margin-top:5px}.hcr .hcap{flex:1;min-width:0}.clrb{position:relative;flex:none;height:26px;padding:0 11px;border-radius:13px;background:rgba(255,255,255,.12);color:var(--on-deep);font:700 .74rem var(--font)}.clrb::after{content:'';position:absolute;inset:-8px -4px}
 .cfb.eq button.go{flex:1.15}.cfb small{display:block;margin-top:2px;font:650 .74rem/1.2 var(--font);opacity:.85}
 .brand{min-width:0;flex:1}
 .brand .logo{display:block;width:100%;max-width:250px;height:auto}
@@ -1128,6 +1131,26 @@ const blankIdx=r=>orderIdx(r).filter(i=>r.holes[i].score==null);
 /* where to pick a round back up: the first blank hole after the last one scored, else any blank, else the start */
 function resumeHi(r){const o=orderIdx(r);let l=-1;o.forEach((i,j)=>{if(r.holes[i].score!=null||logged(r.holes[i]))l=j});if(l<0)return o[0];
  const cur=r.holes[o[l]];if(cur.score==null)return o[l];const nx=o.slice(l+1).find(i=>r.holes[i].score==null);return nx??blankIdx(r)[0]??o[0]}
+/* clear a hole, or move what's on it to a blank one. Each hole keeps its own par */
+const hasData=h=>!!(h.score!=null||logged(h)||h.tee?.res||h.tee?.club||h.app?.club||(h.penR||[]).length||(h.note||'').trim());
+const freeIdx=r=>r.holes.map((_,i)=>i).filter(i=>i!==S.hi&&!hasData(r.holes[i]));
+function clrHole(r,to){
+ const i=S.hi,h=r.holes[i],u={id:r.id,hi:i,from:r.from,fa:r.fa,H:[[i,h]]},ka=r.id+':'+i,kb=r.id+':'+to;let msg=`Hole ${holeNo(r,i)} cleared`;
+ if(to!=null){const d=r.holes[to];u.H.push([to,d]);r.holes[to]={...clone(h),par:d.par};if(h.par===d.par&&!needCf(h))r.holes[to].cfk=cfSig(r.holes[to]);
+  if(S.hon.ex[ka]){u.ex=[[ka,S.hon.ex[ka]],[kb,S.hon.ex[kb]]];S.hon.ex[kb]=S.hon.ex[ka];delete S.hon.ex[ka];saveHon()}
+  msg=`Moved to hole ${holeNo(r,to)}`+(h.par!==d.par?`, a par ${d.par}. Check the shots`:'')}
+ r.holes[i]=blankHole(h.par);
+ if(r.holes.length===18){const f=r.holes.slice(0,9).some(hasData),b=r.holes.slice(9).some(hasData);
+  if(to!=null&&(i<9)!==(to<9)&&f!==b){r.from=b?9:0;r.fa=0}
+  else if(!f&&!b&&r.fa){r.from=0;r.fa=0}}
+ if(to!=null){S.hi=to;LS.set('gst-hi',to)}
+ clearTimeout(noteT);persist(r);S.undo=u;render();window.scrollTo(0,0);toast(msg,true)}
+function clrHtml(r){const h=r.holes[S.hi],n=holeNo(r,S.hi),k=logged(h),F=freeIdx(r),mv=S.clr==='move';
+ const what=[h.score!=null?`a score of ${h.score}`:'',k?`${k} shot${k===1?'':'s'}`:''].filter(Boolean).join(' and ');
+ return`<div class="sheetwrap open"><div class="sheet-bg" data-a="clrx"></div><div class="sheet cfsheet" role="dialog" aria-label="${mv?`Move hole ${n}`:`Clear hole ${n}`}">
+ <div class="sheet-h"><h3>${mv?`Move hole ${n} to…`:'Entered on the wrong hole?'}</h3></div>
+ ${mv?`<p class="cfe">Only blank holes are shown.</p><div class="mvg">${F.map(i=>`<button data-a="clrto" data-v="${i}" aria-label="Move to hole ${holeNo(r,i)}, par ${r.holes[i].par}"><b>${holeNo(r,i)}</b><small>Par ${r.holes[i].par}</small></button>`).join('')}</div><div class="cfb"><button data-a="clrx">Cancel</button></div>`
+ :`<p class="cfe">Hole ${n} has ${what||'some details'} saved.${F.length?'':' There are no blank holes to move it to.'}</p><div class="cfb col">${F.length?`<button class="go" data-a="clrmv">Move it to another hole</button>`:''}<button class="rd" data-a="clrok">Clear hole ${n}</button><button data-a="clrx">Cancel</button></div>`}</div></div>`}
 function holeRuns(r,ix){const n=ix.map(i=>holeNo(r,i)).sort((a,b)=>a-b),R=[];for(const x of n){const l=R[R.length-1];if(l&&l[1]===x-1)l[1]=x;else R.push([x,x])}const t=R.map(([a,b])=>a===b?a:a+'–'+b);return t.length>1?t.slice(0,-1).join(', ')+' and '+t[t.length-1]:String(t[0])}
 function logged(h){return(h.par>3&&h.tee?.res?1:0)+reT(h).length+(h.lay||[]).length+(h.app?.res?1:0)+(h.sg||[]).length+(h.bk||[]).length+(h.putts||[]).length+(h.pen||0)}
 function curRound(){const r=S.map[S.cur];return r&&r.status==='active'?r:null}
@@ -1160,6 +1183,7 @@ function drafts(){return LS.get('gst-drafts')||{}}
 function draftPut(r){const d=drafts();d[r.id]=r;LS.set('gst-drafts',d)}
 const W={};
 function persist(r){
+ if(S.undo){S.undo=null;hideToast()}
  r.updatedAt=Date.now();draftPut(r);
  if(S.mode!=='db'){setSync(S.demo?'Demo data, separate from your rounds':S.mode==='local'?'Saved on this device':'Saved on phone');return}
  setSync('Saving…');const w=W[r.id]||(W[r.id]={});clearTimeout(w.t);w.t=setTimeout(()=>flush(r.id),700);
@@ -1665,7 +1689,7 @@ function vHole(r){
   <button class="hp" data-a="par" data-v="${h.par===5?3:h.par+1}" aria-label="Par ${h.par}. Tap to change"><small>Par</small><b>${h.par}</b></button>
   ${si?`<div class="hp" role="img" aria-label="Stroke index ${si}"><small>SI</small><b>${si}</b></div>`:''}
   <button class="csum dk" data-a="csheet" aria-haspopup="dialog" aria-label="Conditions: ${condLabel(r)}. Change">${condIcons2(CD.map(([k])=>[k,r[k]]),r.tc)}<span>Weather</span></button></div>
-  <p class="hcap">${esc(r.course)}${yd?' · '+yd+' yds':''}${rel2!=null?' · '+rel(rel2)+' thru '+tot.t:''}</p>
+  <div class="hcr"><p class="hcap">${esc(r.course)}${yd?' · '+yd+' yds':''}${rel2!=null?' · '+rel(rel2)+' thru '+tot.t:''}</p>${hasData(h)?`<button class="clrb" data-a="clr" aria-haspopup="dialog" aria-label="Clear or move hole ${hn}">Clear hole</button>`:''}</div>
   <div class="scs" role="group" aria-label="Score">${sc}</div>
   ${holeStrip(r)}
  </div></section>
@@ -1678,7 +1702,7 @@ function vHole(r){
  <nav class="nav" aria-label="Holes"><button class="nb" data-a="prev" ${S.hi===(t10(r)?9:0)?'disabled':''} aria-label="Previous hole">${ic('back')}</button>
  <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:`<span>${nlog===1?'shot':'shots'} logged</span>`}</div>
  ${S.hi===lastIdx(r)?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
- ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}${S.fin?finHtml(r):''}${S.penAsk?penSheet():''}${S.hf&&S.hf.ace?aceSheet():''}`;
+ ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}${S.fin?finHtml(r):''}${S.clr&&hasData(h)?clrHtml(r):''}${S.penAsk?penSheet():''}${S.hf&&S.hf.ace?aceSheet():''}`;
 }
 const OBN={ob:'Out of bounds or lost',pa:'Penalty area'};
 const TEEN={TL:'Trees left',L:'Missed left',F:'Fairway',R:'Missed right',TR:'Trees right',FB:'Fairway bunker',P:'Penalty or OB',T:'Topped or mishit'};
@@ -2569,14 +2593,14 @@ function render(){
 }
 function fitStart(){const f=$('#startf.one'),c=f&&f.querySelector('.cta');if(!f||!c)return;const mp=parseFloat(getComputedStyle($('#main')).paddingBottom)||0,res=Math.max(0,innerHeight-c.getBoundingClientRect().top+12-mp);f.style.paddingBottom=res+'px';f.style.minHeight='';const top=f.getBoundingClientRect().top+scrollY,after=$('#main').getBoundingClientRect().bottom-f.getBoundingClientRect().bottom;f.style.minHeight=Math.max(0,innerHeight-top-after)+'px'}
 addEventListener('resize',()=>fitStart());
-function go(view){S.view=view;S.cf=null;S.fin=S.finok=false;S.hf=null;S.honDel=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
+function go(view){S.view=view;S.clr=null;S.cf=null;S.fin=S.finok=false;S.hf=null;S.honDel=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function clearOB(h,pen){const t=h.tee;if(pen)h.pen=Math.max(0,(h.pen||0)-1-(t.rt||[]).filter(x=>x.res==='P').length);t.ob=null;t.rt=[]}
 function setPath(o,path,v){const ks=path.split('.');let t=o;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];const k=ks[ks.length-1];t[k]=t[k]===v?null:v;return t[k]}
 function hole(){const r=curRound();return r?r.holes[S.hi]:null}
 function act(el){
- const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;const r=curRound(),h=hole();if(a!=='nine')nineOff();
+ const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;const r=curRound(),h=hole();if(a!=='nine')nineOff();if(!a.startsWith('clr'))S.clr=null;
  switch(a){
  case'tab':S.confirm=null;return go(v);
  case'period':S.period=v;return render();
@@ -2593,6 +2617,11 @@ function act(el){
  case'csheet':S.sheet=!S.sheet;return render();
  case'pmode':S.settings.putt=v;saveSettings();return render();
  case'cfx':S.cf=null;return render();
+ case'clr':if(!r)return;S.clr='ask';return render();
+ case'clrmv':S.clr='move';return render();
+ case'clrx':S.clr=null;return render();
+ case'clrok':S.clr=null;if(r)clrHole(r);return;
+ case'clrto':S.clr=null;if(r&&r.holes[+v]&&!hasData(r.holes[+v]))clrHole(r,+v);return;
  case'finx':S.fin=false;return render();
  case'fingo':S.fin=false;S.hi=blankIdx(r)[0];LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
  case'finok':S.fin=false;S.finok=S.cfgo=true;return act({dataset:{a:'finish'}});
@@ -2629,7 +2658,7 @@ function act(el){
  case'delno':S.confirm=null;return render();
  case'delyes':S.confirm=null;delRound(v).then(render);return;
  case'cond':S.condOpen=!S.condOpen;return render();
- case'undo':{const u=S.undo;if(u&&S.map[u.id]){S.map[u.id].holes[u.hi]=u.h;persist(S.map[u.id])}S.undo=null;hideToast();return render()}
+ case'undo':{const u=S.undo;S.undo=null;const q=u&&S.map[u.id];if(q){for(const[i,x]of u.H)q.holes[i]=x;q.from=u.from;q.fa=u.fa;for(const[k2,x]of u.ex||[]){if(x)S.hon.ex[k2]=x;else delete S.hon.ex[k2]}if(u.ex)saveHon();S.hi=u.hi;LS.set('gst-hi',S.hi);persist(q)}hideToast();return render()}
  case'csv':return csv();
  case'export':return exportBackup();
  }
@@ -2679,7 +2708,7 @@ function act(el){
  case'finish':{if(!S.cfgo&&needCf(h)){S.cf='finish';return render()}S.cfgo=false;if(aceAsk(r,h,'finish'))return;if(!S.finok&&blankIdx(r).length){S.fin=true;return render()}S.finok=S.fin=false;r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
  }
  if(holedOut(h)&&!h.manual)h.score=logged(h);
- if(r.holes.length===18&&!r.from&&(h.score!=null||logged(h)>0)&&r.holes.every((x,i)=>i===S.hi||(x.score==null&&!logged(x))))r.from=S.hi===9?9:0;
+ if(r.holes.length===18&&!r.from&&(h.score!=null||logged(h)>0)&&r.holes.every((x,i)=>i===S.hi||(x.score==null&&!logged(x)))){r.from=S.hi===9?9:0;r.fa=r.from?1:0}
  persist(r);render();
  if(S.scr){const t=S.scr;S.scr=null;setTimeout(()=>doScr(t),260)}
 }
