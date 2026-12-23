@@ -730,8 +730,9 @@ button.hp:active{transform:scale(.94)}
 /* club silhouettes */
 .fh{fill:currentColor;fill-opacity:.22}
 .ic.w-calm .fh{fill:#97C459;fill-opacity:1;stroke:#639922}.ic.w-breezy .fh{fill:#FAC775;fill-opacity:1;stroke:#BA7517}.ic.w-windy .fh{fill:#F09595;fill-opacity:1;stroke:#E24B4A}
-.tk.cl .ic{width:36px;height:30px;transform:scale(1.25)}
-.tk.cl{gap:2px}
+.tk.cl{padding:4px 2px}.tk.cl svg{width:100%;max-width:60px;height:50px}
+.tk.cl path{fill:currentColor}.tk.cl .sh{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.tk.cl text{fill:var(--fill);font-family:var(--fontd);font-weight:900;letter-spacing:-.4px;text-anchor:middle}.tk.cl[aria-pressed=true] text{fill:var(--sel)}
 /* fairway and green scenes */
 .fw{background:#18482b}
 .fw::after{display:none}
@@ -1544,12 +1545,7 @@ const P={
  wind:'<path d="M3 9h11a2.5 2.5 0 10-2.5-2.5M3 14h15a2.5 2.5 0 11-2.5 2.5"/>',
  list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',note:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
  gauge:'<path d="M4.5 17a7.5 7.5 0 1115 0"/><path d="M12 17V9"/>',ball:'<circle cx="12" cy="12" r="8"/><path d="M9 9h.01M13 8h.01M15 12h.01M10 13h.01M12 16h.01"/>',
- wx:'<path d="M7.5 19a4 4 0 010-8 5 5 0 019.6-1.2A4.4 4.4 0 0117 19z"/><path d="M9 6.2A3.5 3.5 0 0115 5" opacity=".6"/>',
- clubD:'<path d="M4 21L12 11"/><path class="fh" d="M10.5 10c-.9-3.7 2.8-6.7 7.5-6.4 3 .2 4.9 1.7 4.3 4.1-.7 3.2-4.3 5.7-8.2 5.4-1.8-.1-3.1-1.2-3.6-3.1z"/><path d="M14.2 6.2c2 .3 3.6 1.4 4.5 3" opacity=".55"/>',
- club3W:'<path d="M4 21L12 11.5"/><path class="fh" d="M10.8 10.8c-.7-3 2.3-5.4 6.5-5.1 2.7.2 4.1 1.5 3.7 3.5-.6 2.7-3.7 4.6-7 4.4-1.7-.1-2.8-1-3.2-2.8z"/>',
- clubUW:'<path d="M4 21L12 11.5"/><path class="fh" d="M10.8 10.8c-.5-2.6 2.2-4.8 5.9-4.6 2.7.2 4.2 1.4 3.9 3.4-.5 2.5-3.4 4.3-6.6 4.1-1.6-.1-2.9-1-3.2-2.9z"/><path d="M13.2 9.4l4.8.5" opacity=".55"/>',
- clubH:'<path d="M4 21L12 11.5"/><path class="fh" d="M10.6 11.2c-.2-3 2.5-5.7 6.3-5.6 3 .1 4.5 1.4 4.1 3.7-.6 2.7-3.6 4.5-6.4 4.4-2.4-.1-3.9-.6-4-2.5z"/><path d="M15 10.8c1.3-.8 2.6-2 3.2-3.3" opacity=".55"/>',
- clubI:'<path d="M4 21L12 11.5"/><path class="fh" d="M11 10.4l8.4-4.7c1.3-.6 2.5.1 2.5 1.4l-.4 5c-.1 1.4-1 2.1-2.2 2.3l-6.4.9c-1.3.1-2.1-.6-2.1-1.8z"/><path d="M13.6 10.6l6.2-2.3M13.3 12.500l6.4-1.400" opacity=".55"/>'};
+ wx:'<path d="M7.5 19a4 4 0 010-8 5 5 0 019.6-1.2A4.4 4.4 0 0117 19z"/><path d="M9 6.2A3.5 3.5 0 0115 5" opacity=".6"/>'};
 const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" ${IB} aria-hidden="true">${P[n]||''}</svg>`;
 const CD=[['speed','Greens',['slow','normal','fast']],['ground','Ground',['dry','damp','wet']],['wind','Wind',['calm','breezy','windy']],['temp','Temp',['cold','mild','warm']]];
 const CI={speed:{slow:'<circle cx="15" cy="13" r="3.5"/><path d="M8 13h2.5" opacity=".7"/><path d="M3 20h18"/>',normal:'<circle cx="15" cy="13" r="3.5"/><path d="M6 11h4.5M7 15h3.5" opacity=".7"/><path d="M3 20h18"/>',fast:'<circle cx="16" cy="13" r="3.5"/><path d="M3 10h8.5M2 13h9.5M4 16h7.5" opacity=".7"/><path d="M3 20h18"/>'},
@@ -1736,6 +1732,9 @@ function teeZones(k,cur){
  const Z=[['TL','Trees left','tree',''],['L','Left','arr','rl'],['F','Fairway','arr',''],['R','Right','arr','rr'],['TR','Trees right','tree','']];
  return`<div class="fw" style="margin-top:12px">${FWSVG}${Z.map(([z,l,i,rot])=>`<button class="z z-${z}" data-a="set" data-k="${k}" data-v="${z}" aria-pressed="${cur===z}" aria-label="${l}">${ic(i,rot)}</button>`).join('')}<button class="fb" data-a="set" data-k="${k}" data-v="FB" aria-pressed="${cur==='FB'}" aria-label="Fairway bunker"></button></div>
  <div class="row">${tk(k,'FB','bunker','Bunker',cur,'','Fairway bunker')}${tk(k,'P','stake','OB',cur,'bad','Out of bounds or lost')}${tk(k,'T','bolt','Mishit',cur,'bad','Mishit: fat, thin or topped')}</div>`}
+/* tee clubs: the name sits on the club head */
+const CLUBH={'D':['M12.5 27.5C12.5 19 20 12.5 30 12.5C39.5 12.5 45.5 17.6 45.5 25C45.5 32.4 39.5 36.5 29.5 36.5C19 36.5 12.5 34.4 12.5 27.5Z',29,30.4,14.5],'3W':['M13.5 28.8C13.5 22.6 20 18.6 29 18.6C38 18.6 43.5 21.8 43.5 27.2C43.5 33 37.6 36.5 28.6 36.5C18.6 36.5 13.5 34.6 13.5 28.8Z',28.6,32.2,11.5],'UW':['M14.5 29.4C14.5 24.4 19.6 21 26.6 21C34.6 21 39.5 23.6 39.5 28.4C39.5 33.4 34.8 36.5 27 36.5C18.6 36.5 14.5 34.6 14.5 29.4Z',27,32.5,9.5],'H':['M14.5 30.4C14.5 27 17.6 24.8 22 23.4L33 19.9C37.4 18.6 40.4 20.8 40 25.6C39.5 32.4 35.4 36.5 27.4 36.5C18.4 36.5 14.5 34.6 14.5 30.4Z',27.6,32.9,11.5],'I':['M15.4 30.6L37.6 12.6C40.4 10.4 43.6 11.8 43.6 15.6L42.8 31.2C42.6 34.8 40.8 36.5 37.4 36.5L18.4 36.5C14.6 36.5 13 33 15.4 30.6Z',33,33.6,15]};
+const clubBtn=(k,l,cur)=>{const [d,x,y,f]=CLUBH[k];return`<button class="tk cl" data-a="set" data-k="tee.club" data-v="${k}" aria-pressed="${cur===k}" aria-label="${l}"><svg viewBox="4 1 43 37" aria-hidden="true"><path class="sh" d="M5.6 2.5L15.2 29.5"/><path d="${d}"/><text x="${x}" y="${y}" font-size="${f}">${k==='D'?'Dr':k}</text></svg></button>`};
 function secTee(h){const t=h.tee,rt=t.rt||[];
  const ob=t.res==='P'?`<div class="obq" id="s-ob"><div class="lab">What happened?</div><div class="row" style="margin-top:0">
   <button class="tk bad" data-a="teeob" data-v="ob" aria-pressed="${t.ob==='ob'}">${ic('stake')}<span>OB / lost · hitting 3</span></button>
@@ -1743,7 +1742,7 @@ function secTee(h){const t=h.tee,rt=t.rt||[];
   <button class="obfound" data-a="teefound">Found my 1st ball · undo</button></div>`:'';
  const re=t.res==='P'&&t.ob==='ob'?rt.map((x,i)=>`<div class="retee" id="s-rt${i}"><div class="lab">Re-tee · hitting ${3+2*i}${i?' · leave blank if you dropped':''}</div>${teeZones(`tee.rt.${i}.res`,x.res)}</div>`).join(''):'';
  return`<div class="sec"><div class="sech"><span class="ico">${ic('tee')}</span><h3>Tee</h3></div>
- <div class="tks g5">${CLUBS.map(([k,l])=>tk('tee.club',k,'club'+k,k==='D'?'Dr':k,t.club,'cl',l)).join('')}</div>
+ <div class="tks g5">${CLUBS.map(([k,l])=>clubBtn(k,l,t.club)).join('')}</div>
  ${teeZones('tee.res',t.res)}${ob}${re}</div>`}
 const LAYT=[['adv','arr','Advance'],['lay','fairway','Layup'],['med','undo','Take medicine']];
 const LAYN={adv:'Advance',lay:'Layup',med:'Take medicine'};
