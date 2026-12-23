@@ -178,9 +178,9 @@ textarea.in{min-height:96px;resize:vertical}
 .h9{display:flex;align-items:center;gap:4px;margin:8px -8px 0}
 .h9a{flex:none;width:30px;height:58px;display:grid;place-items:center;border-radius:15px;color:var(--on-deep);background:rgba(255,255,255,.08)}
 .h9a .ic{width:18px;height:18px}.h9a[disabled]{opacity:.25}
-.h9v{flex:1;min-width:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-.h9v::-webkit-scrollbar{display:none}
-.h9p{flex:0 0 100%;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;scroll-snap-align:start;padding:2px}
+.h9a.ask{width:52px;background:var(--volt);color:#0a2f22;font:800 .74rem/1.15 var(--fontd);text-align:center}
+.h9v{flex:1;min-width:0}
+.h9p{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;padding:2px}
 .hn{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:16px;color:var(--on-deep-mut);transition:transform .3s var(--spring)}
 .hn:active{transform:scale(.92)}
 .hn>b{font:800 .8rem/1 var(--fontd)}
@@ -892,6 +892,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .one .phs{display:none}
 .one .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .one .tee{min-height:40px;padding:0}.one .tee i{width:18px;height:18px}
+.pair.pth{grid-template-columns:minmax(0,.66fr) minmax(0,1fr)}.one .tks.h4{grid-auto-flow:row;grid-template-columns:1.6fr 1.6fr 1fr 1fr;gap:4px}.h4 .tk{gap:2px}.h4 small{font:700 .58rem/1 var(--font);letter-spacing:0;opacity:.8;white-space:nowrap}
 .one .tks.hs{gap:6px}.one .tks.hs .tk{min-height:40px;border-radius:14px;padding:0}.one .tks.hs .tk b{font:800 1rem var(--fontd)}
 .one .wrow{flex:1;align-items:stretch}.one .wrow .wxb{border-radius:16px;min-height:52px}
 .one .wrow .csum{flex:1;margin-left:0;justify-content:space-between;border-radius:16px;min-height:52px;padding:0 16px}
@@ -963,6 +964,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .cfb{display:flex;gap:8px;margin-top:14px}
 .cfb button{flex:1;min-height:52px;border-radius:26px;background:var(--fill);font:800 .95rem var(--fontd)}
 .cfb button.go{flex:2;background:var(--sel);color:var(--on-sel)}
+.cfb.eq button.go{flex:1.15}.cfb small{display:block;margin-top:2px;font:650 .74rem/1.2 var(--font);opacity:.85}
 .brand{min-width:0;flex:1}
 .brand .logo{display:block;width:100%;max-width:250px;height:auto}
 #splash{position:fixed;inset:0;z-index:100;width:100%;padding:0;border:0;display:grid;place-items:center;background:#002f20;transition:opacity .6s ease,visibility .6s;-webkit-tap-highlight-color:transparent}
@@ -1119,6 +1121,13 @@ const teeP=h=>(h.tee?.res==='P'?1:0)+reT(h).filter(x=>x.res==='P').length;
 const t10=r=>r.holes.length===18&&r.from===9;
 const playOrder=r=>t10(r)?[...r.holes.slice(9),...r.holes.slice(0,9)]:r.holes;
 const lastIdx=r=>t10(r)?8:r.holes.length-1;
+const orderIdx=r=>{const o=r.holes.map((_,i)=>i);return t10(r)?[...o.slice(9),...o.slice(0,9)]:o};
+const holeNo=(r,i)=>i+1+(r.start||0);
+const blankIdx=r=>orderIdx(r).filter(i=>r.holes[i].score==null);
+/* where to pick a round back up: the first blank hole after the last one scored, else any blank, else the start */
+function resumeHi(r){const o=orderIdx(r);let l=-1;o.forEach((i,j)=>{if(r.holes[i].score!=null||logged(r.holes[i]))l=j});if(l<0)return o[0];
+ const cur=r.holes[o[l]];if(cur.score==null)return o[l];const nx=o.slice(l+1).find(i=>r.holes[i].score==null);return nx??blankIdx(r)[0]??o[0]}
+function holeRuns(r,ix){const n=ix.map(i=>holeNo(r,i)).sort((a,b)=>a-b),R=[];for(const x of n){const l=R[R.length-1];if(l&&l[1]===x-1)l[1]=x;else R.push([x,x])}const t=R.map(([a,b])=>a===b?a:a+'–'+b);return t.length>1?t.slice(0,-1).join(', ')+' and '+t[t.length-1]:String(t[0])}
 function logged(h){return(h.par>3&&h.tee?.res?1:0)+reT(h).length+(h.lay||[]).length+(h.app?.res?1:0)+(h.sg||[]).length+(h.bk||[]).length+(h.putts||[]).length+(h.pen||0)}
 function curRound(){const r=S.map[S.cur];return r&&r.status==='active'?r:null}
 function rounds(){return Object.values(S.map).filter(r=>r&&r.holes).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0))}
@@ -1558,15 +1567,15 @@ function phText(P,n){if(P==null||P===''||!(+P>=0))return'Optional. Shows the hol
  const b=Math.floor(P/n),m=P%n;const hard=k=>n===18?`stroke index 1–${k}`:`the ${k} hardest hole${k===1?'':'s'} of the nine`;
  return b===0?`1 shot on ${hard(m)}.`:`${b===1?'1 shot':b+' shots'} on every hole${m?`, ${b+1} on ${hard(m)}`:''}.`}
 function shotsOn(r,i){if(r.ph==null||!r.si||r.si.length!==r.holes.length)return 0;const n=r.holes.length,P=r.ph;const rank=r.si.filter(x=>x<r.si[i]).length+1;return Math.floor(P/n)+(rank<=P%n?1:0)}
-function h9pg(r){const n=Math.ceil(r.holes.length/9);const pg=S.h9&&S.h9.hi===S.hi?S.h9.pg:Math.floor(S.hi/9);return Math.min(n-1,Math.max(0,pg))}
-function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=h9pg(r),dots=r.ph!=null&&!!r.si;
+function holeStrip(r){const n=Math.ceil(r.holes.length/9),pg=Math.min(n-1,Math.floor(S.hi/9)),dots=r.ph!=null&&!!r.si;
  const btn=(x,i)=>`<button class="hn" data-a="go" data-v="${i}" aria-current="${i===S.hi}" aria-label="Hole ${i+1+(r.start||0)}${dots&&shotsOn(r,i)?`, ${shotsOn(r,i)} shot${shotsOn(r,i)>1?'s':''} given`:''}${x.score!=null?', '+x.score:', not scored'}"><b>${i+1+(r.start||0)}</b>${dots?`<span class="hd">${'<i></i>'.repeat(shotsOn(r,i))}</span>`:''}${x.score!=null?shp(x.score,x.par):'<span class="sh hx"></span>'}</button>`;
- const pages=Array.from({length:n},(_,p)=>`<div class="h9p">${r.holes.slice(p*9,p*9+9).map((x,j)=>btn(x,p*9+j)).join('')}</div>`).join('');
- return n>1?`<div class="h9${dots?' dots':''}" role="group" aria-label="Holes"><button class="h9a" data-a="nine" data-v="-1" aria-label="Front 9"${pg===0?' disabled':''}>${ic('back')}</button><div class="h9v" id="h9v" data-pg="${pg}">${pages}</div><button class="h9a" data-a="nine" data-v="1" aria-label="Back 9"${pg===n-1?' disabled':''}>${ic('chev')}</button></div>`
-  :`<div class="h9 one${dots?' dots':''}" role="group" aria-label="Holes"><div class="h9v">${pages}</div></div>`}
-function h9arrows(v,pg){const n=v.children.length,w=v.parentNode;const [a,b]=w.querySelectorAll('.h9a');if(a)a.disabled=pg===0;if(b)b.disabled=pg===n-1}
-document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='h9v')h9s(t)},true);
-let h9t=0;function h9s(v){clearTimeout(h9t);h9t=setTimeout(()=>{const pg=Math.round(v.scrollLeft/Math.max(1,v.clientWidth));if(pg!==+v.dataset.pg){v.dataset.pg=pg;S.h9={hi:S.hi,pg};h9arrows(v,pg)}},120)}
+ const page=`<div class="h9v"><div class="h9p">${r.holes.slice(pg*9,pg*9+9).map((x,j)=>btn(x,pg*9+j)).join('')}</div></div>`;
+ const ar=(d,nm,i)=>pg===(d<0?0:n-1)?'':`<button class="h9a" data-a="nine" data-n="${nm}" aria-label="${nm}, press twice"><span aria-live="polite">${ic(i)}</span></button>`;
+ return n>1?`<div class="h9${dots?' dots':''}" role="group" aria-label="Holes">${ar(-1,'Front 9','back')}${page}${ar(1,'Back 9','chev')}</div>`
+  :`<div class="h9 one${dots?' dots':''}" role="group" aria-label="Holes">${page}</div>`}
+/* changing nine takes two presses: the first turns the arrow into a question for 3 seconds */
+let nineT=0;function nineOff(){clearTimeout(nineT);const b=document.querySelector('.h9a.ask');if(!b)return;b.classList.remove('ask');b.setAttribute('aria-label',b.dataset.n+', press twice');b.firstChild.innerHTML=ic(b.dataset.n==='Back 9'?'chev':'back')}
+function nineAsk(b){b.classList.add('ask');b.setAttribute('aria-label','Press again for the '+b.dataset.n.toLowerCase());b.firstChild.innerHTML=b.dataset.n.replace(' ','<br>')+'?';clearTimeout(nineT);nineT=setTimeout(nineOff,3000)}
 const shp=(s,p,z)=>`<span class="sh k-${sk(s,p)}${s!=null&&s-p>=3?' k-t':''}"${z?` style="--z:${z}px"`:''}>${s??''}</span>`;
 const tk=(k,v,i,l,cur,cls='',aria)=>`<button class="tk ${cls}" data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
 const tgl=(k,i,l,on,cls='',aria)=>`<button class="tk ${cls}" data-a="tog" data-k="${k}" aria-pressed="${!!on}"${aria?` aria-label="${aria}"`:''}>${ic(i)}<span>${l}</span></button>`;
@@ -1610,8 +1619,8 @@ function vStart(){
  <div class="tiles w">${fsel('f-where','home','tile',`${ic('flag')}<span><b>Crondon Park</b><small>Home</small></span>`,'home','Crondon Park, home')}${fsel('f-where','away','tile',`${ic('pin')}<span><b>Away</b><small>Other course</small></span>`,'home','Away course')}</div>
  <div class="field" id="f-cw" hidden style="margin-top:8px">${ic('pin')}<input id="f-course" aria-label="Course name" list="courselist" value="${esc(S.settings.lastCourse&&slug(S.settings.lastCourse)!==slug(HOME.name)?S.settings.lastCourse:'')}" placeholder="Course name" autocomplete="off"></div>
  <datalist id="courselist">${cs.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist></div>
- <div class="pair"><div id="f-tl"><span class="lbl">Tees</span><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i><span class="sr">${l}</span>`,lt,l+' tees')).join('')}</div></div>
- <div><span class="lbl">Holes</span><div class="tks g3 hs">${[['18','18'],['front','F9'],['back','B9']].map(([v,n])=>fsel('f-n',v,'tk',`<b>${n}</b>`,'18',v==='18'?'18 holes':v==='front'?'Front 9':'Back 9')).join('')}</div></div></div>
+ <div class="pair pth"><div id="f-tl"><span class="lbl">Tees</span><div class="tees">${TEE.map(([v,l,c])=>fsel('f-tee',v,'tee',`<i style="--c:${c};--ic:${v==='white'||v==='yellow'?'#0a2f22':'#fff'}">${ic('check')}</i><span class="sr">${l}</span>`,lt,l+' tees')).join('')}</div></div>
+ <div><span class="lbl">Holes</span><div class="tks hs h4">${[['18','18','from 1st','18 holes from the 1st'],['18b','18','from 10th','18 holes from the 10th'],['front','F9','','Front 9'],['back','B9','','Back 9']].map(([v,n,sm,l])=>fsel('f-n',v,'tk',`<b>${n}</b>${sm?`<small>${sm}</small>`:''}`,'18',l)).join('')}</div></div></div>
  <div class="ob grow"><span class="lbl">Weather · tap to change</span>
  <div class="wrow"><button type="button" id="wx" class="wxb" data-a="wx" data-s="${S.wx?S.wx.st:'idle'}" aria-label="Fill conditions from the weather">${ic('wx')}<span aria-live="polite">${S.wx?esc(S.wx.txt):'Auto'}</span></button><button type="button" id="csum" class="csum" data-a="csopen" aria-label="Adjust conditions">${condIcons2(CT.map(([k])=>[k,defs[k]]),wxTc(defs.temp))}<span>Adjust</span></button></div>
  </div>${sheetHtml('start',condRows('start'),false)}
@@ -1673,7 +1682,7 @@ function vHole(r){
  <nav class="nav" aria-label="Holes"><button class="nb" data-a="prev" ${S.hi===(t10(r)?9:0)?'disabled':''} aria-label="Previous hole">${ic('back')}</button>
  <div class="nm" role="status"><b class="${nlog&&h.score!=null&&nlog===h.score?'ok':nlog&&h.score!=null?'warn':''}">${nlog}${h.score!=null?'/'+h.score:''}</b>${nlog&&h.score!=null&&nlog!==h.score?`<button class="usec" data-a="usecount" aria-label="Set the score to ${nlog}, the shots logged">Use ${nlog}</button>`:`<span>${nlog===1?'shot':'shots'} logged</span>`}</div>
  ${S.hi===lastIdx(r)?`<button class="nb fin" data-a="finish" aria-label="Finish round">${ic('flag')}Finish</button>`:`<button class="nb go" data-a="next" aria-label="Next hole">Next${ic('chev')}</button>`}</nav>
- ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}${S.penAsk?penSheet():''}${S.hf&&S.hf.ace?aceSheet():''}`;
+ ${sheetHtml('hole',condRows('hole',r),S.sheet)}${S.cf?cfHtml(r,r.holes[S.hi]):''}${S.fin?finHtml(r):''}${S.penAsk?penSheet():''}${S.hf&&S.hf.ace?aceSheet():''}`;
 }
 const OBN={ob:'Out of bounds or lost',pa:'Penalty area'};
 const TEEN={TL:'Trees left',L:'Missed left',F:'Fairway',R:'Missed right',TR:'Trees right',FB:'Fairway bunker',P:'Penalty or OB',T:'Topped or mishit'};
@@ -1691,7 +1700,7 @@ function cfShots(h){const L=[],lab=(a,b)=>(b||[]).find(x=>x[0]===a)?.[1];
  {const A=autoPenL(h),R=h.penR||[];for(let i=0;i<(h.pen||0);i++)L.push(['Penalty',i<A.length?'1 stroke, from '+A[i].replace(/^your /,''):(penRN(R[i-A.length])||'1 stroke')])}
  return L}
 function cfHtml(r,h){
- const n=logged(h),v=h.score!=null?h.score:(n||null),num=S.hi+1+(r.start||0),last=S.hi===r.holes.length-1;
+ const n=logged(h),v=h.score!=null?h.score:(n||null),num=holeNo(r,S.hi),last=S.hi===lastIdx(r),O=orderIdx(r),nxt=last?0:holeNo(r,O[O.indexOf(S.hi)+1]);
  const W=[];
  if(v==null)W.push('No score yet. Use + to set one.');
  else if(n&&h.score!=null&&h.score!==n)W.push(`You scored ${h.score} but logged ${n} shot${n===1?'':'s'}. A shot or a penalty may be missing or extra.`);
@@ -1702,7 +1711,12 @@ function cfHtml(r,h){
  <div class="cfs"><button class="cfpm" data-a="cfs" data-v="-1" aria-label="One less">${ic('minus')}</button><div class="cfv"><b>${v??'–'}</b><span>${v===1?'Hole in one':v!=null?(NM[v-h.par]||(v-h.par>0?'+'+(v-h.par):v-h.par)):'No score'}</span></div><button class="cfpm" data-a="cfs" data-v="1" aria-label="One more">${ic('plus')}</button></div>
  ${L.length?`<ol class="cfl">${L.map(([a,b],i)=>`<li><span>${i+1} · ${a}</span><em>${esc(b)}</em></li>`).join('')}</ol>`:'<p class="cfe">No shots logged on this hole.</p>'}
  ${W.map(w=>`<p class="cfw" role="alert">${ic('bolt')}<span>${w}</span></p>`).join('')}
- <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm · ${last?'finish':'hole '+(num+1)}</button></div></div></div>`}
+ <div class="cfb"><button data-a="cfx">Fix hole</button><button class="go" data-a="cfy">Confirm hole ${num}<small>${last?'then finish the round':'then go to hole '+nxt}</small></button></div></div></div>`}
+function finHtml(r){const B=blankIdx(r),one=B.length===1;
+ return`<div class="sheetwrap open"><div class="sheet-bg" data-a="finx"></div><div class="sheet cfsheet" role="dialog" aria-label="Holes still blank">
+ <div class="sheet-h"><h3>Hole${one?'':'s'} ${holeRuns(r,B)} ${one?'is':'are'} blank</h3></div>
+ <p class="cfe">Carry on, or finish the round without ${one?'it':'them'}?</p>
+ <div class="cfb eq"><button data-a="finok">Finish anyway</button><button class="go" data-a="fingo">Go to hole ${holeNo(r,B[0])}</button></div></div></div>`}
 function autoScr(h,k,nv){
  if(k==='tee.res'&&nv==='P')return'#s-ob';
  if(/^tee\.rt\.\d+\.res$/.test(k))return nv==='P'?null:'#s-lay';
@@ -2553,18 +2567,17 @@ function render(){
  const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=(S.view==='play'&&!curRound()&&S.confirm!=='demo'?'':demoBanner())+h;
  if(S.view==='play'&&$('#startf')){wxAuto(false);fitStart()}
  cadWatch();
- {const v=$('#h9v');if(v&&v.children.length>1)v.scrollLeft=(+v.dataset.pg)*v.clientWidth}
 }
 function fitStart(){const f=$('#startf.one'),c=f&&f.querySelector('.cta');if(!f||!c)return;const mp=parseFloat(getComputedStyle($('#main')).paddingBottom)||0,res=Math.max(0,innerHeight-c.getBoundingClientRect().top+12-mp);f.style.paddingBottom=res+'px';f.style.minHeight='';const top=f.getBoundingClientRect().top+scrollY,after=$('#main').getBoundingClientRect().bottom-f.getBoundingClientRect().bottom;f.style.minHeight=Math.max(0,innerHeight-top-after)+'px'}
 addEventListener('resize',()=>fitStart());
-function go(view){S.view=view;S.cf=null;S.hf=null;S.honDel=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
+function go(view){S.view=view;S.cf=null;S.fin=S.finok=false;S.hf=null;S.honDel=null;S.tip=null;S.sheet=false;render();window.scrollTo(0,0)}
 
 /* ---------- actions ---------- */
 function clearOB(h,pen){const t=h.tee;if(pen)h.pen=Math.max(0,(h.pen||0)-1-(t.rt||[]).filter(x=>x.res==='P').length);t.ob=null;t.rt=[]}
 function setPath(o,path,v){const ks=path.split('.');let t=o;for(let i=0;i<ks.length-1;i++)t=t[ks[i]];const k=ks[ks.length-1];t[k]=t[k]===v?null:v;return t[k]}
 function hole(){const r=curRound();return r?r.holes[S.hi]:null}
 function act(el){
- const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;const r=curRound(),h=hole();
+ const a=el.dataset.a,v=el.dataset.v,k=el.dataset.k;const r=curRound(),h=hole();if(a!=='nine')nineOff();
  switch(a){
  case'tab':S.confirm=null;return go(v);
  case'period':S.period=v;return render();
@@ -2581,6 +2594,9 @@ function act(el){
  case'csheet':S.sheet=!S.sheet;return render();
  case'pmode':S.settings.putt=v;saveSettings();return render();
  case'cfx':S.cf=null;return render();
+ case'finx':S.fin=false;return render();
+ case'fingo':S.fin=false;S.hi=blankIdx(r)[0];LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
+ case'finok':S.fin=false;S.finok=S.cfgo=true;return act({dataset:{a:'finish'}});
  case'cfy':{const w=S.cf;if(h.score==null&&logged(h))h.score=logged(h);h.cfk=cfSig(h);persist(r);S.cf=null;S.cfgo=true;return act({dataset:{a:w}})}
  case'cfs':{const b=h.score!=null?h.score:(logged(h)||h.par);h.score=h.score==null&&!logged(h)?h.par:Math.max(1,b+ +v);h.manual=holedOut(h);break}
  case'csopen':{const w=$('#csheet');if(w)w.classList.toggle('open');return}
@@ -2608,7 +2624,7 @@ function act(el){
  case'demo':if(S.demo){S.confirm='demo';render();window.scrollTo(0,0);return}demoOn();return;
  case'demooff':demoOff();return;
  case'fsel':if(/^f-(speed|ground|wind|temp)$/.test(k))el.parentNode.dataset.u=1;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));if(/^f-(speed|ground|wind|temp)$/.test(k))condSum();if(k==='f-where'){const tl=$('#f-tl');if(tl)tl.hidden=v!=='home';const w=$('#f-cw');if(w){w.hidden=v==='home';if(v!=='home')$('#f-course').focus()}}return;
- case'open':{S.cur=v;LS.set('gst-cur',v);const ro=S.map[v];if(ro&&ro.status!=='active'){ro.status='active';persist(ro)}S.hi=0;return go('play')}
+ case'open':{const same=S.cur===v&&!!curRound();S.cur=v;LS.set('gst-cur',v);const ro=S.map[v];if(ro&&ro.status!=='active'){ro.status='active';persist(ro)}if(ro&&!same)S.hi=resumeHi(ro);LS.set('gst-hi',S.hi);return go('play')}
  case'sum':S.sumId=v;return go('summary');
  case'delask':S.confirm=v;return render();
  case'delno':S.confirm=null;return render();
@@ -2657,14 +2673,14 @@ function act(el){
   else{const same=!p.holed&&p.gx===x&&p.gy===y,first=p.gx==null&&!p.holed;p.holed=false;p.gx=same?null:x;p.gy=same?null:y;derive(p);if(first&&!same)S.scr='#pc-'+(i+1);
    if(!same&&i===h.putts.length-1)h.putts.push({d:leaveBand(p),sl:null,br:null,line:null,pace:null,holed:false,gx:null,gy:null})}
   break}
- case'nine':{const el=$('#h9v');if(!r||!el)return;const pg=Math.min(el.children.length-1,Math.max(0,(+el.dataset.pg)+ +v));el.dataset.pg=pg;S.h9={hi:S.hi,pg};el.scrollTo({left:pg*el.clientWidth,behavior:'smooth'});h9arrows(el,pg);return}
+ case'nine':{if(!r)return;if(!el.classList.contains('ask'))return nineAsk(el);nineOff();const f=S.hi<9?9:0,x=r.holes.slice(f,f+9).findIndex(q=>q.score==null);S.hi=f+Math.max(0,x);LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return}
  case'go':S.hi=+v;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0);return;
  case'prev':S.cf=null;if(t10(r)&&S.hi===0){S.hi=17;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}else if(S.hi>0&&!(t10(r)&&S.hi===9)){S.hi--;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
  case'next':if(!S.cfgo&&needCf(h)){S.cf='next';return render()}S.cfgo=false;if(aceAsk(r,h,'next'))return;if(t10(r)&&S.hi===17){S.hi=0;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}else if(S.hi<r.holes.length-1){S.hi++;LS.set('gst-hi',S.hi);render();window.scrollTo(0,0)}return;
- case'finish':{if(!S.cfgo&&needCf(h)){S.cf='finish';return render()}S.cfgo=false;if(aceAsk(r,h,'finish'))return;r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
+ case'finish':{if(!S.cfgo&&needCf(h)){S.cf='finish';return render()}S.cfgo=false;if(aceAsk(r,h,'finish'))return;if(!S.finok&&blankIdx(r).length){S.fin=true;return render()}S.finok=S.fin=false;r.status='done';persist(r);if(r.holes.length===18)saveCourse(r.course,r.holes.map(x=>x.par));S.sumId=r.id;S.cur=null;LS.set('gst-cur',null);return go('summary')}
  }
  if(holedOut(h)&&!h.manual)h.score=logged(h);
- if(r.holes.length===18&&r.from==null&&(h.score!=null||logged(h)>0)&&r.holes.every((x,i)=>i===S.hi||(x.score==null&&!logged(x))))r.from=S.hi===9?9:0;
+ if(r.holes.length===18&&!r.from&&(h.score!=null||logged(h)>0)&&r.holes.every((x,i)=>i===S.hi||(x.score==null&&!logged(x))))r.from=S.hi===9?9:0;
  persist(r);render();
  if(S.scr){const t=S.scr;S.scr=null;setTimeout(()=>doScr(t),260)}
 }
@@ -2675,14 +2691,14 @@ document.addEventListener('submit',e=>{if(e.target.id!=='hcpf')return;e.preventD
  if(idx==null){er.textContent='Use a number like 21.4';er.hidden=false;return}
  saveHcp(uid(),{date:$('#h-date').value||today(),idx,createdAt:Date.now()});$('#h-idx').value='';$('#h-idx').blur();S.hp=null;render();toast('Index added');
 });
-document.addEventListener('input',e=>{if(e.target.id==='f-ph'){const s=$('#f-phs'),n=document.querySelector('[data-k="f-n"][aria-pressed=true]');if(s)s.textContent=phText(e.target.value,n&&n.dataset.v!=='18'?9:18)}});
+document.addEventListener('input',e=>{if(e.target.id==='f-ph'){const s=$('#f-phs'),n=document.querySelector('[data-k="f-n"][aria-pressed=true]');if(s)s.textContent=phText(e.target.value,n&&!n.dataset.v.startsWith('18')?9:18)}});
 document.addEventListener('input',e=>{if(e.target.id==='h-idx'){const er=$('#h-err');if(er)er.hidden=true}});
 document.addEventListener('submit',e=>{if(e.target.id!=='startf')return;e.preventDefault();
  const sel=k=>document.querySelector(`[data-k="${k}"][aria-pressed=true]`)?.dataset.v;const home=sel('f-where')!=='away';
  const name=home?HOME.name:($('#f-course').value.trim()||'My course');
- const nv=sel('f-n')||'18',n=nv==='18'?18:9,off=nv==='back'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
- const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),ph:(v=>v===''||!(+v>=0)?null:Math.min(54,Math.round(+v)))($('#f-ph')?.value??''),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};
- S.map[r.id]=r;S.cur=r.id;S.hi=0;LS.set('gst-cur',r.id);LS.set('gst-hi',0);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);document.activeElement?.blur?.();render();window.scrollTo(0,0);cadShow(caddieNote(r));
+ const nv=sel('f-n')||'18',n=nv.startsWith('18')?18:9,off=nv==='back'?9:0,from=nv==='18b'?9:0;const c=S.courses[slug(name)];const pars=c&&c.pars&&c.pars.length>=off+n?c.pars.slice(off,off+n):home?HOME.pars.slice(off,off+n):Array(n).fill(4);
+ const r={id:uid(),date:$('#f-date').value||today(),course:name,home,start:off,si:home?HOME.si.slice(off,off+n):null,tee:home?(sel('f-tee')||'yellow'):null,yds:home?HOME.yards[sel('f-tee')||'yellow'].slice(off,off+n):null,speed:sel('f-speed')||'normal',ground:sel('f-ground')||'dry',wind:sel('f-wind')||'calm',temp:sel('f-temp')||'mild',tc:wxTc(sel('f-temp')||'mild'),ph:(v=>v===''||!(+v>=0)?null:Math.min(54,Math.round(+v)))($('#f-ph')?.value??''),status:'active',holes:pars.map(p=>blankHole(p)),createdAt:Date.now()};if(n===18)r.from=from;
+ S.map[r.id]=r;S.cur=r.id;S.hi=from;LS.set('gst-cur',r.id);LS.set('gst-hi',S.hi);S.settings.lastCourse=name;S.settings.lastPh=r.ph;if(home)S.settings.lastTee=sel('f-tee')||'yellow';saveSettings();persist(r);document.activeElement?.blur?.();render();window.scrollTo(0,0);cadShow(caddieNote(r));
 });
 let noteT;
 document.addEventListener('input',e=>{const t=e.target;
