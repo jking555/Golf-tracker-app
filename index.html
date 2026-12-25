@@ -45,7 +45,9 @@
 .gp>.gg[aria-pressed=true]{background:#2c6b40;box-shadow:inset 0 0 0 2.5px var(--volt)}
 
 .pl-svg{width:100%;height:auto;display:block}.pl-svg path{stroke-width:1.4}
-.pl-t{font:700 12px var(--font);fill:#eef3ec}.pl-r{font:600 9.5px var(--font);fill:#b9d3c1}
+.pfv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--fill);border-radius:22px;padding:4px;margin-bottom:8px}.pfv button{min-height:56px;min-width:0;padding:6px 2px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 .72rem var(--font);color:var(--ink)}.pfv .ic{width:18px;height:18px}.pfv button[aria-pressed=true]{background:var(--sel);color:var(--on-sel)}
+.pfc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center}.pfc div{background:var(--fill);border-radius:14px;padding:8px 2px}.pfc b{display:block;font:800 1.25rem var(--fontd)}.pfc span{font:700 .75rem var(--font);color:var(--mut)}
+.pl-ft{font:800 10.5px var(--font);fill:#fff;stroke:#1a4a2d;stroke-width:3px;paint-order:stroke}.pl-r{font:600 9.5px var(--font);fill:#b9d3c1}
 </style></head><body>
 <title>Up &amp; Down · Golf tracker</title>
 <meta name="claude:search" content="A phone-first golf round logger and stats app with big tap buttons. Record tee shot, approach and green misses including short left or long right, chips, pitches, bunker shots, round weather, and every putt on a 5 by 5 grid around the hole. Reports offer a full or quick view: practice priorities, putting tendencies, club up or down advice by conditions, scoring by par, scrambling, sand saves, a handicap index chart and a coach report.">
@@ -617,7 +619,7 @@ select.in{padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xml
 .hrow b{font:800 1rem var(--fontd);text-align:center}
 
 .demo{background:var(--volt);color:#04170f;display:flex;align-items:center;justify-content:space-between;gap:12px;font:800 .82rem var(--font);letter-spacing:.04em;text-transform:uppercase;padding-block:2px}
-.demo .ib{color:#04170f;width:44px;height:44px}.demo .dmb{display:flex;gap:6px}.demo .ib.fill{background:#04170f;color:var(--volt)}
+.demo .ib{color:#04170f;width:44px;height:44px}
 .dtg{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:3px 4px 3px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:none;color:var(--on-deep-mut);font:700 .66rem var(--font);letter-spacing:.12em;text-transform:uppercase;vertical-align:middle;cursor:pointer}
 .dtg i{position:relative;width:24px;height:14px;border-radius:999px;background:rgba(255,255,255,.22);transition:background .2s}.dtg i::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:transform .2s}
 .dtg[aria-pressed=true]{color:var(--volt);border-color:var(--volt)}.dtg[aria-pressed=true] i{background:var(--volt)}.dtg[aria-pressed=true] i::after{transform:translateX(10px);background:#04170f}
@@ -1639,23 +1641,20 @@ function demoHole(rnd,par,i,q,R){
 /* demo only: the hole pars and stroke indexes here are made up, the par, rating and slope are real */
 const DEMOC=[{...KNOWN[0],pars:[4,4,3,5,4,4,3,4,5,4,3,4,5,4,4,3,4,4],si:[7,3,15,9,1,11,17,5,13,6,16,2,12,8,4,18,10,14]},{...KNOWN[1],pars:[4,3,4,5,4,4,3,4,4,4,4,3,5,4,3,4,4,4],si:[5,17,1,11,7,3,15,9,13,4,10,18,12,2,16,6,8,14]}];
 function demoData(){
- let seed=20261;const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
- const T={score:[97,96,97,94,95,92,90],putts:[38,37,37,36,35,34,33],tp:[3,3,3,2,2,1,1],fw:[5,6,5,6,6,7,7],gir:[4,4,5,5,5,6,6],pen:[2,2,2,2,2,1,1],ud:[3,3,3,3,4,4,4],bb:[2,2,1,2,1,1,1]};
+ /* each demo round is grown from its own fixed seed, chosen in advance for a believable score, so switching demo on is instant.
+    Changing demoHole, or the order it draws random numbers, changes these rounds. */
+ const SEED=[1716759259,762177658,312673480,1648947917,219233243,1819156371,618302178,969719388,153031047,1642943522,929444162,851185020,1360786184,1641337597,682921544,854514388,2006016173,2000351971];
+ let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
+ const grow=(pars,q,R)=>{seed=SEED[rounds.length];return pars.map((par,j)=>demoHole(rnd,par,j,q,R))};
  const WX=[{speed:'normal',ground:'dry',wind:'breezy',temp:'mild',tc:17},{speed:'fast',ground:'dry',wind:'calm',temp:'warm',tc:20},{speed:'normal',ground:'damp',wind:'windy',temp:'mild',tc:14},{speed:'slow',ground:'wet',wind:'breezy',temp:'mild',tc:11},{speed:'slow',ground:'damp',wind:'calm',temp:'cold',tc:8},{speed:'slow',ground:'wet',wind:'windy',temp:'cold',tc:6},{speed:'normal',ground:'damp',wind:'breezy',temp:'cold',tc:5}];
  const HC=[19.8,19.6,19.5,19.6,19.0,18.6,18.3,17.8];
  const now=new Date(),day=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
  const rounds=[];
  for(let i=0;i<7;i++){
-  const q=i/6,R={...WX[i]},date=day((6-i)*14+2);let best=null,bd=1e9;
-  for(let tr=0;tr<20000;tr++){
-   const holes=HOME.pars.map((par,j)=>demoHole(rnd,par,j,q,R));
-   const sc=holes.reduce((a,h)=>a+h.score,0),pt=holes.reduce((a,h)=>a+h.putts.length,0),tp=holes.filter(h=>h.putts.length>=3).length,fw=holes.filter(h=>h.par>3&&h.tee.res==='F').length,ob=holes.filter(h=>h.tee.ob==='ob').length,gir=holes.filter(h=>h.app.res==='G').length,pen=holes.reduce((a,h)=>a+h.pen,0),ud=holes.filter(h=>h.app.res!=='G'&&h.score<=h.par).length,sgs=holes.flatMap(h=>h.sg.filter(x=>x.kind!=='pitch')),bb=sgs.filter(x=>x.lie==='tight'&&(x.res==='duff'||x.res==='thin')).length,ob2=sgs.filter(x=>x.lie!=='tight'&&(x.res==='duff'||x.res==='thin')).length;
-   const dd=Math.abs(sc-T.score[i])*3+Math.abs(pt-T.putts[i])*2+Math.abs(tp-T.tp[i])*3+Math.max(0,Math.abs(fw-T.fw[i])-1)*2+Math.max(0,Math.abs(ud-T.ud[i])-1)*2+(ob<1&&i!==4?3:0)+Math.max(0,Math.abs(gir-T.gir[i])-1)*2+Math.max(0,pen-T.pen[i])*4+Math.abs(T.bb[i]-bb)*3+Math.abs(ob2-(i%3===0?1:0))*2;
-   if(dd<bd){bd=dd;best=holes}if(dd===0)break}
+  const q=i/6,R={...WX[i]},date=day((6-i)*14+2),best=grow(HOME.pars,q,R);
   rounds.push({id:'demo-r'+i,date,course:HOME.name,home:true,start:0,si:HOME.si.slice(),tee:'yellow',yds:HOME.yards.yellow.slice(),...R,ph:Math.round(HC[i]*1.1),status:'done',holes:best,createdAt:now.getTime()-(6-i)*1e6,updatedAt:now.getTime()});
  }
- DEMOC.forEach((c,ci)=>[[[6,9,1],[3,9,1],[1,9,1],[6,5,3],[4,5,-1],[1,5,-2]],[[5,9,-1],[2,9,-1],[5,5,2],[3,5,-3],[2,5,0]]][ci].forEach(([i,off,ad])=>{const q=i/6,R={...WX[(i+off+1)%7]},tg=T.score[i]+ad;let best=null,bd=1e9;
-  for(let tr=0;tr<4000;tr++){const holes=c.pars.map((par,j)=>demoHole(rnd,par,j,q,R)),sc=holes.reduce((a,h)=>a+h.score,0),pt=holes.reduce((a,h)=>a+h.putts.length,0),pen=holes.reduce((a,h)=>a+h.pen,0),dd=Math.abs(sc-tg)*3+Math.abs(pt-T.putts[i])*2+Math.max(0,pen-T.pen[i])*4;if(dd<bd){bd=dd;best=holes}if(!dd)break}
+ DEMOC.forEach((c,ci)=>[[[6,9],[3,9],[1,9],[6,5],[4,5],[1,5]],[[5,9],[2,9],[5,5],[3,5],[2,5]]][ci].forEach(([i,off])=>{const q=i/6,R={...WX[(i+off+1)%7]},best=grow(c.pars,q,R);
   const t=c.tees[0];rounds.push({id:'demo-a'+ci+i+(off===9?'':'b'),date:day((6-i)*14+off),course:c.name,home:false,start:0,si:c.si.slice(),tee:t.n.toLowerCase(),yds:null,...R,ph:Math.round(HC[i]*t.s/113+t.r-c.par),status:'done',holes:best,createdAt:now.getTime()-(6-i)*1e6-5e5,updatedAt:now.getTime()});
   if(ci&&i===5&&off===9){const r=rounds[rounds.length-1],h=r.holes.reduce((a,x)=>x.score-x.par>a.score-a.par?x:a);h.putts=[];h.blob={s:null,m:false,x:null};h.manual=true;h.score=blobScore(r,r.holes.indexOf(h))}}));
  const hcp={};HC.forEach((v,i)=>{hcp['demo-h'+i]={date:i?day((6-(i-1))*14+1):day(6*14+16),idx:v,createdAt:now.getTime()-(8-i)*1e6}});
@@ -2026,7 +2025,7 @@ function periodChips(){
  return`<div class="fl" role="group" aria-label="Period">${opts.map(([v,l,a])=>`<button data-a="period" data-v="${v}" aria-pressed="${S.period===v}" aria-label="${a}">${l}</button>`).join('')}</div><div class="fl" role="group" aria-label="Course">${[['all','list','All','All courses'],['home','flag','Home','Home course'],['away','pin','Away','Away courses']].map(([v,i,l,a])=>`<button data-a="where" data-v="${v}" aria-pressed="${S.where===v}" aria-label="${a}">${ic(i)}${l}</button>`).join('')}</div>${crsPick('i-crs',S.where.startsWith('c:')?S.where.slice(2):'','Look up a course')}`;
 }
 const periodLabel=()=>({all:'All rounds',last:'Last round',l5:'Last 5 rounds',wk:'7 days','3m':'3 months'})[S.period]||monLab(S.period);
-function demoBanner(){return S.demo?(S.confirm==='demo'?`<div class="demo gut" role="alert"><span>Remove demo data?</span><span class="dmb"><button class="ib" data-a="delno" aria-label="Keep demo on">${ic('x')}</button><button class="ib fill" data-a="demooff" aria-label="Remove demo data">${ic('check')}</button></span></div>`:`<div class="demo gut"><span>Demo data</span><button class="ib" data-a="demo" aria-label="Turn off demo">${ic('x')}</button></div>`):''}
+function demoBanner(){return S.demo?`<div class="demo gut"><span>Demo data</span><button class="ib" data-a="demo" aria-label="Turn off demo">${ic('x')}</button></div>`:''}
 function emptyHero(which){return`<section class="hero gut" style="padding-bottom:40px"><div class="wrap"><div class="eyebrow">${which}</div><h1 class="h1">Play a<br><em>round</em></h1><div class="pill-row"><button class="pl" data-a="demo" aria-label="Preview with sample data">${ic('chart')}Preview</button>${S.owner?`<button class="pl" data-a="tab" data-v="play">${ic('flag')}Start</button>`:''}</div></div></section>`}
 const depthToggle=()=>`<div class="seg2" role="group" aria-label="Detail">${[['full','Full'],['quick','Quick']].map(([v,l])=>`<button data-a="depth" data-v="${v}" aria-pressed="${S.depth===v}">${l}</button>`).join('')}</div>`;
 
@@ -2058,11 +2057,11 @@ function blkDoubles(o){
 const DG={short:['0-2','3-5','6-9'],mid:['10-14'],lag:['15-20','21-30','31+']};
 function pfilter(P){const f=S.pf;return P.filter(p=>(f.sp==='all'||p.speed===f.sp)&&(f.dg==='all'||DG[f.dg].includes(p.d))&&(f.br==='all'?true:p.br===f.br))}
 function gridData(P){
- const st=S.pf.br==='S';const out={c:{},n:0,ex:0,vg:0,rh:0,rl:0,high:0,low:0,left:0,right:0,past:0,short:0,made:0,tot:0};
+ const st=S.pf.br==='S';const out={c:{},n:0,ex:0,vg:0,rh:0,rl:0,high:0,low:0,left:0,right:0,past:0,short:0,made:0,tot:0,pts:[],L:0,R:0};
  for(const p of pfilter(P)){
   if(!st&&S.pf.br==='all'&&!(p.br==='LR'||p.br==='RL'))continue;
   out.tot++;if(made(p)){out.made++;continue}
-  const g=gxy(p);if(!g)continue;let [x,y]=g;
+  const g=gxy(p);if(!g)continue;let [x,y]=g;out.pts.push([x,y,p.br]);if(x<0)out.L++;if(x>0)out.R++; /* pts, L and R are the real sides; x below is turned so high is always right */
   if(!st)x=p.br==='LR'?-x:x;
   out.n++;out.c[x+','+y]=(out.c[x+','+y]||0)+1;{const q=qual(x,y);if(q)out[q]++;if(Math.abs(x)>=2){if(x>0)out.rh++;else out.rl++}}
   if(x>0)st?out.right++:out.high++;if(x<0)st?out.left++:out.low++;if(y>0)out.past++;if(y<0)out.short++;
@@ -2070,27 +2069,26 @@ function gridData(P){
  return out;
 }
 function lagStat(P){const a=P.filter(p=>p.first&&DG.lag.includes(p.d)&&(made(p)||p.gx!=null));const ins=a.filter(p=>made(p)||rng(p.gx,p.gy)<=2).length;return{a:a.length,ins}}
+/* where misses finished, to scale: the rings are 1, 3 and 6 ft from the hole. A tap only gives the ring and direction, so the spot inside the ring is spread at random (same every time) */
+const PCOL={LR:'#7cc7ff',RL:'#ffc24b',S:'#fff'},PRING={1:[.4,.93],2:[1.18,2.82],3:[3.25,5.75],4:[6.45,7.3]};
 function puttLines(d){
- const st=S.pf.br==='S',U=20,HX=150,HY=112,SY=266;let seed=11;const rn=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
- const cells=Object.entries(d.c).map(([k,v])=>{const [x,y]=k.split(',').map(Number);return{x,y,v}});let L='',D='';
- for(const c of cells)for(let i=0;i<c.v;i++){
-  const fx=HX+c.x*U+(rn()-.5)*(c.x?14:8),fy=HY-c.y*U+(rn()-.5)*(c.y?14:8),sx=HX+(rn()-.5)*16;
-  const col=c.x>0?'var(--amber)':c.x<0?'var(--sky)':'var(--ink)';
-  const c1x=st?sx+(fx-HX)*.4:sx+55+rn()*35,c2x=st?fx:fx+28+rn()*16;
-  L+=`<path d="M${sx.toFixed(1)} ${SY}C${c1x.toFixed(1)} ${(205-rn()*25).toFixed(1)} ${c2x.toFixed(1)} ${(fy+55).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}" stroke="${col}"/>`;
-  D+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="2.4"/>`}
+ const br=S.pf.br,st=br==='S',HX=150,HY=140,FT=17.5,SY=316;let seed=11;const rn=()=>{seed=(seed*9301+49297)%233280;return seed/233280};let L='',D='';const many=d.n>60;
+ for(const [x,y,b] of d.pts){const k=PRING[Math.min(4,rng(x,y))],a=Math.atan2(y,x)+(rn()-.5)*.45,r=(k[0]+rn()*(k[1]-k[0]))*FT,fx=HX+Math.cos(a)*r,fy=HY-Math.sin(a)*r,q=b==='LR'?-1:b==='RL'?1:0,sx=HX+(rn()-.5)*14,w=34+rn()*22;
+  const c1x=q?sx+q*w:sx+(fx-HX)*.4,c2x=q?fx+q*(20+rn()*10):fx,col=PCOL[b]||'#fff';
+  L+=`<path d="M${sx.toFixed(1)} ${SY}C${c1x.toFixed(1)} ${(262-rn()*16).toFixed(1)} ${c2x.toFixed(1)} ${(fy+56).toFixed(1)} ${fx.toFixed(1)} ${fy.toFixed(1)}" stroke="${col}"/>`;
+  D+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${many?2.3:3}" fill="${col}"/>`}
  const sd=st?['Left','Right']:['Low','High'],sv=st?[d.left,d.right]:[d.low,d.high];
  const t=sv[0]+sv[1],pp=d.past+d.short;let a='',b='';
  if(t>=4){if(sv[1]/t>=.6)a=st?'misses mostly right':'too much break';else if(sv[0]/t>=.6)a=st?'misses mostly left':'not enough break'}
  if(pp>=4){if(d.short/pp>=.6)b='too often short of the hole';else if(d.past/pp>=.6)b='good pace, finishing past'}
  const say=a||b?'Your pattern: '+[a,b].filter(Boolean).join(', ')+'.':'No strong pattern yet.';
- const ring=(r,f,c)=>`<rect x="${HX-r}" y="${HY-r}" width="${2*r}" height="${2*r}" rx="${r*.35}" fill="${f}" stroke="${c}" stroke-width="1.5"/>`;
- return`<svg class="pl-svg" viewBox="0 0 300 280" role="img" aria-label="Where ${d.n} missed putts finished: ${sd[1]} ${sv[1]}, ${sd[0]} ${sv[0]}, past ${d.past}, short ${d.short}."><rect width="300" height="280" rx="18" fill="#1f5a36"/>${ring(90,'#6e4a3a','#e24b4a')}${ring(70,'#7d6a2f','#ef9f27')}${ring(50,'#7f8250','#fac775')}${ring(30,'#4f8a45','#97c459')}
- <g fill="none" stroke-width="1.4" stroke-linecap="round" opacity=".38">${L}</g><g fill="#fff">${D}</g>
- <ellipse cx="${HX}" cy="${HY}" rx="7" ry="4.5" fill="#08170f" stroke="#fff" stroke-width="1.2"/><line x1="${HX}" y1="${HY}" x2="${HX}" y2="${HY-30}" stroke="#fff" stroke-width="1.8"/><path d="M${HX} ${HY-30}l13 4.5-13 4.5z" fill="#ff5a4e"/>
- <text x="${HX}" y="16" class="pl-t" text-anchor="middle">Past ${d.past}</text><text x="14" y="${HY+92}" class="pl-t">Short ${d.short}</text>
- <text x="286" y="${HY+4}" class="pl-t" text-anchor="end" style="fill:${st?'#eef3ec':'#f0b13a'}">${sd[1]} ${sv[1]}</text><text x="14" y="${HY+4}" class="pl-t" style="fill:${st?'#eef3ec':'#9db8a8'}">${sd[0]} ${sv[0]}</text>
- <text x="${HX}" y="${SY+8}" class="pl-r" text-anchor="middle">You putt from here ↑</text></svg><div class="pgk" style="margin-top:8px"><span><i style="background:#97c459"></i>Inches</span><span><i style="background:#fac775"></i>1–3 ft</span><span><i style="background:#ef9f27"></i>3–6 ft</span><span><i style="background:#e24b4a"></i>6 ft+</span></div>${ixSay(say)}`}
+ const ring=(f,fill,c)=>`<circle cx="${HX}" cy="${HY}" r="${f*FT}" fill="${fill}" stroke="${c}" stroke-width="1.4"/>`;
+ const lab=f=>`<text x="${(HX+Math.cos(.95)*f*FT+4).toFixed(1)}" y="${(HY+Math.sin(.95)*f*FT+9).toFixed(1)}" class="pl-ft">${f} ft</text>`;
+ const side=br==='LR'?[['High side',d.high],['Low side',d.low]]:br==='RL'?[['Low side',d.low],['High side',d.high]]:[['Left',d.L],['Right',d.R]];
+ const cnt=[['Short',d.short],['Past',d.past],...side],nLR=d.pts.filter(p=>p[2]==='LR').length;
+ return`<svg class="pl-svg" viewBox="0 0 300 334" role="img" aria-label="Where ${d.n} missed putts finished, drawn to scale: ${cnt.map(([l,v])=>l.toLowerCase()+' '+v).join(', ')}."><rect width="300" height="334" rx="18" fill="#1f5a36"/>${ring(7.6,'#275f3c','#e24b4a')}${ring(6,'#2f6c43','#ef9f27')}${ring(3,'#3b7d4e','#fac775')}${ring(1,'#549a5c','#b8e07f')}
+ <g fill="none" stroke-linecap="round" opacity="${many?.24:.42}">${L}</g>${[1,3,6].map(lab).join('')}<g stroke="#0e2f1e" stroke-width=".8">${D}</g><circle cx="${HX}" cy="${HY}" r="${(.177*FT).toFixed(1)}" fill="#06120c" stroke="#fff"/>
+ <text x="${HX}" y="329" class="pl-r" text-anchor="middle">You putt from here</text></svg>${br==='all'?`<div class="pgk"><span><i style="background:#3b9be0;border-radius:50%"></i>Left to right ${nLR}</span><span><i style="background:#e0a020;border-radius:50%"></i>Right to left ${d.n-nLR}</span></div>`:''}<div class="pfc">${cnt.map(([l,v])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>${ixSay(say)}`}
 function heatGrid(d){
  const st=S.pf.br==='S';const mx=Math.max(1,...Object.values(d.c));let h='';
  for(const y of [...POS].reverse())for(const x of POS){
@@ -2099,10 +2097,10 @@ function heatGrid(d){
   h+=`<div style="background:color-mix(in srgb,var(--flag) ${Math.round(f*80)}%,var(--fill));color:${f>.5?'var(--on-flag)':'var(--ink)'}">${v||''}</div>`}
  return`<div class="pga">${ic('arr')}Long</div><div class="hm" role="img" aria-label="Where putts finished, ${d.n} misses">${h}</div><div class="pga pgb"><span>${st?'Left':'Low'}</span><span>Short</span><span>${st?'Right':'High'}</span></div>`;
 }
+const pfView=()=>`<div class="pfv" role="group" aria-label="Which putts to show">${[['LR',ic('bLR'),'Left to right'],['RL',ic('bRL'),'Right to left'],['all',ic('target'),'Combined'],['S',ic('bS'),'Straight']].map(([v,i,l])=>`<button data-a="pf" data-k="br" data-v="${v}" aria-pressed="${S.pf.br===v}">${i}<span>${l}</span></button>`).join('')}</div>`;
 function pfChips(){const f=S.pf;
  const row=(k,opts)=>`<div class="fl" role="group">${opts.map(([v,inner,a])=>`<button data-a="pf" data-k="${k}" data-v="${v}" aria-pressed="${f[k]===v}" aria-label="${a}">${inner}</button>`).join('')}</div>`;
- return row('br',[['all','All','All breaking putts'],['LR',ic('bLR')+'L-R','Left to right'],['RL',ic('bRL')+'R-L','Right to left'],['S',ic('bS')+'Straight','Straight']])
- +row('sp',[['all','Any','Any green speed'],['slow',cic('speed','slow')+'Slow','Slow greens'],['normal',cic('speed','normal')+'Normal','Normal greens'],['fast',cic('speed','fast')+'Fast','Fast greens']])
+ return row('sp',[['all','Any','Any green speed'],['slow',cic('speed','slow')+'Slow','Slow greens'],['normal',cic('speed','normal')+'Normal','Normal greens'],['fast',cic('speed','fast')+'Fast','Fast greens']])
  +row('dg',[['all','Any','Any length'],['short','&lt;10','Under 10 feet'],['mid','10–14','10 to 14 feet'],['lag','15+','15 feet and over']])}
 function heatPanel(o){
  const d=gridData(o.P);const st=S.pf.br==='S';const lg=lagStat(pfilter(o.P));
@@ -2118,7 +2116,7 @@ function blkGrid(o,withMonths,filters=true){
  if(withMonths){const base=rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
   const ms=Object.keys(by).sort().slice(-4).reverse();
   if(ms.length>1)months=`<div class="panel" style="margin-top:10px"><div class="mrow h"><span></span><span>${st?'Left':'High'}</span><span>Past</span><span>Good</span><span>Lag</span></div>${ms.map(m=>{const so=stats(by[m]),g=gridData(so.P),l=lagStat(pfilter(so.P));const mt=(a,b)=>`<div class="mm"><b>${pct(a,b)}</b><span class="t"><u style="--w:${pc(a,b).toFixed(2)}"></u></span></div>`;return`<div class="mrow"><span>${pdate(m+'-01').toLocaleDateString('en-GB',{month:'short'})}</span>${mt(st?g.left:g.high,st?g.left+g.right:g.high+g.low)}${mt(g.past,g.past+g.short)}${mt(g.ex+g.vg,g.n)}${mt(l.ins,l.a)}</div>`}).join('')}</div>`}
- return`${secH('target','Putt finish')}${filters?pfChips():''}${html}${months}`;
+ return`${secH('target','Putt finish')}${pfView()}${filters?pfChips():''}${html}${months}`;
 }
 function blkPutting(o){
  const B=BANDS.map(([b,l])=>{const a=o.P.filter(p=>p.d===b),f=a.filter(p=>p.first);return{l,n:a.length,m:a.filter(made).length,f:f.length,t:f.filter(p=>p.hp>=3).length}});
@@ -2788,7 +2786,7 @@ function render(){
  pending=false;tabs();let h='';
  if(S.view==='play'){const r=curRound();if(r){if(S.hi>=r.holes.length)S.hi=0;h=vHole(r)}else h=vStart()}
  else if(S.view==='insights')h=vInsights();else if(S.view==='coach')h=vCoach();else if(S.view==='summary')h=vSummary();else h=vRounds();
- const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=(S.view==='play'&&!curRound()&&S.confirm!=='demo'?'':demoBanner())+h;
+ const key=S.view+(S.view==='summary'?S.sumId:'')+(S.view==='play'?(curRound()?'h':'s'):'');const m=$('#main');m.toggleAttribute('data-enter',key!==S.rk);S.rk=key;m.innerHTML=(S.view==='play'&&!curRound()?'':demoBanner())+h;
  if(S.view==='play'&&$('#startf')){wxAuto(false);fitStart()}
  cadWatch();
 }
@@ -2853,8 +2851,7 @@ function act(el){
  case'wh':S.wh=!S.wh;return render();
  case'whopen':S.whOpen=S.whOpen===+v?null:+v;return render();
  case'story':{S.story=!S.story;LS.set('gst-story',S.story);const c=$('.scard');if(c){c.classList.toggle('story',S.story);const b=c.querySelector('[data-a=story]');b.setAttribute('aria-pressed',S.story);b.querySelector('span').textContent=S.story?'Hide the story':'Show the story'}return}
- case'demo':if(S.demo){S.confirm='demo';render();window.scrollTo(0,0);return}demoOn();return;
- case'demooff':demoOff();return;
+ case'demo':return S.demo?demoOff():demoOn();
  case'fsel':if(/^f-(speed|ground|wind|temp)$/.test(k))el.parentNode.dataset.u=1;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));if(/^f-(speed|ground|wind|temp)$/.test(k))condSum();if(k==='f-n'&&S.aw.on)awPh();return;
  case'awsel':case'awlist':case'awadd':case'awt':case'awte':case'awta':case'awtc':case'awtx':case'awfold':case'awmode':case'awh':case'awn':case'awsave':case'awrm':return awAct(a,el,v);
  case'siask':S.siAsk=true;return render();
