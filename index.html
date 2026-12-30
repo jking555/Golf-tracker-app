@@ -1509,10 +1509,10 @@ function findings(o){
  const hi=a=>a.filter(p=>p.line==='high').length;
  if(brk.length>=4){const h=hi(brk),q=h/brk.length;
   if(q>=.65)F.push({cat:'putt',key:'high',t:`${h} of ${brk.length} missed breaking putts finished high: you're playing too much break.`});
-  else if(q<=.35)F.push({cat:'putt',key:'low',t:`${brk.length-h} of ${brk.length} missed breaking putts finished low: you're not playing enough break.`});}
+  else if(q<=.35)F.push({cat:'putt',key:'low',t:`${brk.length-h} of ${brk.length} missed breaking putts finished low. That's fine on long putts, but short ones need a little more break to drop.`});}
  for(const sp of['slow','fast']){const a=brk.filter(p=>p.speed===sp);if(a.length>=4){const h=hi(a),q=h/a.length;
   if(q>=.7)F.push({cat:'putt',key:'high-'+sp,t:`On ${sp} greens, ${h} of ${a.length} breaking misses finished high.${sp==='slow'?' Slower greens break less, so play less break than you see.':''}`});
-  else if(q<=.3)F.push({cat:'putt',key:'low-'+sp,t:`On ${sp} greens, ${a.length-h} of ${a.length} breaking misses finished low.${sp==='fast'?' Faster greens break more, so play more break.':''}`});}}
+  else if(q<=.3)F.push({cat:'putt',key:'low-'+sp,t:`On ${sp} greens, ${a.length-h} of ${a.length} breaking misses finished low.${sp==='fast'?' Faster greens break more, so allow for it on short putts.':''}`});}}
  for(const b of['LR','RL']){const a=brk.filter(p=>p.br===b);if(a.length>=4){const h=hi(a),q=h/a.length;if(q>=.7||q<=.3)F.push({cat:'putt',key:q>=.7?'high':'low',t:`${b==='LR'?'Left-to-right':'Right-to-left'} putts: ${q>=.7?h:a.length-h} of ${a.length} misses finished ${q>=.7?'high':'low'}.`})}}
  const pm=M.filter(p=>p.pace==='short'||p.pace==='long');
  if(pm.length>=5){const s=pm.filter(p=>p.pace==='short').length;if(s/pm.length>=.65)F.push({cat:'putt',key:'short',t:`${s} of ${pm.length} misses with a pace reading came up short.`});else if(s/pm.length<=.35)F.push({cat:'putt',key:'long',t:`${pm.length-s} of ${pm.length} misses with a pace reading ran long.`})}
@@ -1553,10 +1553,10 @@ function clubFindings(o,F){
 const CONDS=[['cold','temp','cold weather'],['warm','temp','warm weather'],['breezy','wind','breezy conditions'],['windy','wind','windy conditions'],['wet','ground','wet conditions'],['damp','ground','damp conditions'],['dry','ground','dry conditions']];
 const DRILL={
  putt:{base:['Lag ladder','From 20, 30 and 40 ft, five balls each. Count how many finish inside a 3 ft circle and beat it next time.'],
-  high:['Play less break','On 8–15 ft breaking putts, aim one cup lower than your first read. Log high or low on every miss.'],
+  high:['Play less break','On short putts, take off a little break so the ball can drop; on long ones, finish just low to leave an uphill putt.'],
   'high-slow':['Slow-green read','Before a damp round, roll five 15 ft breakers on the practice green and watch how much less they turn. Take that read out with you.'],
-  low:['Play more break','On breaking putts, aim one cup higher than your first read and let misses finish on the high side.'],
-  'low-fast':['Fast-green read','On quick days, roll five breakers from 15 ft first and play more break than you see.'],
+  low:['Hole the short ones','On short putts, allow a little more break so the ball can drop; on long ones, finishing just low is good, as it leaves an uphill putt.'],
+  'low-fast':['Fast-green read','On quick days, roll five breakers from 15 ft first to see how much more they turn.'],
   short:['Past the hole','6–15 ft putts: any miss must finish 12–18 in past the cup. Ten balls, count the ones that do.'],
   long:['Stop it at the hole','Putt to a tee peg from 20 ft, aiming to stop within a putter length. Ten balls.'],
   lag:['Three-putt killer','From your worst distance band, putt to a 3 ft circle. Ten balls; aim for eight in the circle.']},
@@ -1976,7 +1976,7 @@ function blkQuick(o){
  const bar=(parts,n)=>`<div class="qbar">${parts.filter(x=>x[1]).map(([l,v,c])=>`<span style="width:${v/n*100}%;background:${c}">${v/n>=.18?`${l} ${pct0(v,n)}%`:''}</span>`).join('')}</div><div class="qkey">${parts.map(([l,v,c])=>`<span><i style="background:${c}"></i>${l} ${pct0(v,n)}%</span>`).join('')}</div>`;
  const R='#e24b4a',G='#97c459',Y='#fac775';
  const tipP=!pa.length?'':sh>lo&&sh/pa.length>=.4?'You leave most misses short. Get it past the hole.':lo>sh&&lo/pa.length>=.4?'You run most misses long. Soften the pace.':'Your pace is well balanced.';
- const tipR=!rd.length?'':lw>hi&&lw/rd.length>=.4?'You under-read the break and miss on the low side. Play more borrow.':hi>lw&&hi/rd.length>=.4?'You over-read the break and miss on the high side. Play less borrow.':'Your read is well balanced.';
+ const tipR=!rd.length?'':lw>hi&&lw/rd.length>=.4?'You often finish on the low side. That’s fine on long putts, but short ones need a little more borrow to drop.':hi>lw&&hi/rd.length>=.4?'You over-read the break and miss on the high side. Play less borrow.':'Your read is well balanced.';
  const sub=(a,f)=>{const n=a.length;return n?pct0(a.filter(f).length,n)+'%':'–'};
  const up=pa.filter(p=>p.sl==='up'),dn=pa.filter(p=>p.sl==='down'),lr=rd.filter(p=>p.br==='LR'),rl=rd.filter(p=>p.br==='RL');
  if(!P.length)return`${secH('cup','Your tendencies')}<div class="empty">${ic('cup')}Log some putts to see your tendencies.</div>`;
@@ -2080,7 +2080,7 @@ function puttLines(d){
   D+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${many?2.3:3}" fill="${col}"/>`}
  const sd=st?['Left','Right']:['Low','High'],sv=st?[d.left,d.right]:[d.low,d.high];
  const t=sv[0]+sv[1],pp=d.past+d.short;let a='',b='';
- if(t>=4){if(sv[1]/t>=.6)a=st?'misses mostly right':'too much break';else if(sv[0]/t>=.6)a=st?'misses mostly left':'not enough break'}
+ if(t>=4){if(sv[1]/t>=.6)a=st?'misses mostly right':'too much break';else if(sv[0]/t>=.6)a=st?'misses mostly left':'finishing on the low side'}
  if(pp>=4){if(d.short/pp>=.6)b='too often short of the hole';else if(d.past/pp>=.6)b='good pace, finishing past'}
  const say=a||b?'Your pattern: '+[a,b].filter(Boolean).join(', ')+'.':'No strong pattern yet.';
  const ring=(f,fill,c)=>`<circle cx="${HX}" cy="${HY}" r="${f*FT}" fill="${fill}" stroke="${c}" stroke-width="1.4"/>`;
@@ -2109,7 +2109,7 @@ function heatPanel(o){
  const past=duo('Short',d.short,'Past',d.past,'chevd','arr','var(--sky)','var(--amber)');
  return{d,st,html:`<div class="panel">${d.n?puttLines(d):`<div class="empty">${ic('target')}No misses yet</div>`}${lg.a?`<div class="chips" style="align-items:center;gap:12px;margin-top:16px">${ring(lg.ins/lg.a,{s:56,w:4,t:pct(lg.ins,lg.a)})}<span class="chp">${ic('target')}15+ ft finished close ${lg.ins}/${lg.a}</span></div>`:''}${d.n?goodRead(d,st):''}</div>`}}
 function goodRead(d,st){
- const t=d.rh+d.rl,v=st?'':t>=4&&d.rh/t>=.65?'Over-reading: play less break':t>=4&&d.rl/t>=.65?'Under-reading: play more break':'';
+ const t=d.rh+d.rl,v=st?'':t>=4&&d.rh/t>=.65?'Over-reading: play less break':t>=4&&d.rl/t>=.65?'Short putts need a little more break to drop':'';
  return`<div class="gr"><div class="gr-r">${ring((d.ex+d.vg)/d.n,{s:56,w:4,t:pct(d.ex+d.vg,d.n),c:'var(--acc)'})}<div><b>Good misses</b><span>${d.ex} putt${d.ex===1?'':'s'} missed by inches · ${d.vg} rolled just past the hole</span></div></div>
  ${t?`<div class="gr-r"><span class="gr-n">${t}</span><div><b>Read misses</b><span>${d.rh} ${st?'right':'high'} · ${d.rl} ${st?'left':'low'}, even with good pace${v?`. <em>${v}</em>`:''}</span></div></div>`:''}</div>`}
 function blkGrid(o,withMonths,filters=true){
@@ -2274,7 +2274,7 @@ function cadPutt(r,Rs){
  const pace=habit(p=>p.pace,'pace','short','long'),read=habit(p=>(p.br==='LR'||p.br==='RL')&&['high','low','on'].includes(p.line),'line','low','high');
  if(!pace&&!read)return null;
  const pt=pace&&{short:'leaving putts short',long:'running putts long'}[pace.v],rt=read&&{low:'under-reading the break',high:'over-reading the break'}[read.v];
- const pa=pace&&{short:'be a bit bolder with your pace',long:'take a little pace off'}[pace.v],ra=read&&{low:'allow a bit more break',high:'play a little less break'}[read.v];
+ const pa=pace&&{short:'be a bit bolder with your pace',long:'take a little pace off'}[pace.v],ra=read&&{low:'allow a bit more break on short putts',high:'play a little less break'}[read.v];
  const IN=' in these conditions',cond=!!(pace?.cond||read?.cond);let t;
  if(pt&&rt&&pace.cond!==read.cond)t=`You’ve generally been ${pace.cond?pt:rt}${IN}, and ${pace.cond?rt:pt} overall.`;
  else t=`You’ve ${cond?'generally ':''}been ${[pt,rt].filter(Boolean).join(' and ')}${cond?IN:' lately'}.`;
@@ -2562,7 +2562,7 @@ function recData(course){
 }
 const WTIP={tee:'Club down off this tee and find the fairway first.',app:'Aim for the fat part of the green, not the flag.',ch:'From tight lies, take a putter or hybrid/rescue and run it.',pi:'Pick a landing spot and commit to one pitch you trust.',bk:'Open the face and hit the sand behind the ball; just get out.',putt:'Lag the first putt to 3 ft and take your two-putt.',pen:'Play away from the trouble, even if it costs distance.'};
 function worstHoles(H,A,nR,ord,f1){
- const need=Math.max(2,Math.ceil(nR/2));
+ const need=nR<2?1:Math.max(2,Math.ceil(nR/2)); /* one round in view: go on that round alone */
  const W=H.map((h,i)=>({i,n:i+1,h,a:A[i]})).filter(x=>x.h.sc.length>=need&&x.a>0).sort((a,b)=>b.a-a.a).slice(0,3);
  if(!W.length)return`<div class="empty" style="margin-top:10px">${ic('check')}No hole is costing you shots regularly</div>`;
  return`<div class="wh-l">${W.map(x=>{const op=S.whOpen===x.n,hs=x.h.hs,N=hs.length,par=x.h.par;
