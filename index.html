@@ -1090,7 +1090,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 #s-act .sech h3 small{display:block;font:600 .8rem/1.3 var(--font);letter-spacing:0;color:var(--mut);margin-top:2px}
 #s-act.miss .sec{animation:sbfl .8s ease-in-out 2}@keyframes sbfl{50%{box-shadow:0 0 0 4px var(--volt)}}
 .lnk{font:700 .82rem var(--font);color:var(--acc);min-height:44px;padding:0 4px;text-align:right}.lnk.wide{display:block;width:100%;text-align:center;margin-top:6px}
-.cl5{grid-template-columns:repeat(5,minmax(0,1fr))}#s-act>.sec:not(#s-putt) .ruler button{background:var(--fill)}#s-act .rclub{margin-bottom:0}
+.cl5{grid-template-columns:repeat(5,minmax(0,1fr))}#s-act>.sec:not(#s-putt) .ruler button:not([aria-pressed=true]){background:var(--fill)}#s-act .rclub{margin-bottom:0}
 .tks.g2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.tks.tall .tk{min-height:84px;text-align:center;line-height:1.15}
 .tg2{display:flex;gap:6px;margin-bottom:10px}.tg2 .tk{flex:1;flex-direction:row;min-height:44px;gap:8px;font-size:.8rem}.tg2 .ic{width:20px;height:20px}
 .stack2{display:grid;gap:8px}.opt{display:block;width:100%;text-align:left;min-height:56px;padding:11px 16px;border-radius:18px;background:var(--fill)}.opt b{display:block;font:800 1rem/1.2 var(--fontd)}.opt small{display:block;font:600 .82rem/1.3 var(--font);color:var(--mut);margin-top:2px}.cfsheet .opt{margin-bottom:8px}
@@ -1106,6 +1106,7 @@ body[data-hole] .nav,.nav{bottom:calc(var(--lg-height) + var(--lg-inset) + var(-
 .pinb button{width:46px;height:46px;border-radius:15px;background:var(--fill);display:grid;place-items:center;color:var(--acc)}.pinb button .ic{width:22px;height:22px}.pinb button[aria-pressed=true]{background:var(--flag);color:var(--on-flag);animation:pul 1.2s ease-in-out infinite}
 .pinh{grid-column:1/-1;font:600 .82rem/1.35 var(--font);color:var(--mut);margin:2px 0 0}.pinh[hidden]{display:none}
 .sbk p,.sbn{font:600 .86rem/1.4 var(--font);color:var(--mut)}.sbn{text-align:center;margin-top:14px}.sbk button{width:100%;min-height:54px;margin-top:10px;border-radius:18px;background:var(--fill);font:800 .95rem var(--fontd)}.sbk small{display:block;font:600 .78rem var(--font);color:var(--mut);margin-top:2px}
+.cl7{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.cl7 button{padding:0;font-size:.84rem}
 .gxc{display:grid;grid-template-columns:46px minmax(0,1fr) 34px 58px;gap:8px;align-items:center;min-height:34px;font:700 .85rem var(--font)}.gxc b{text-align:right;font:800 1.05rem var(--fontd);font-variant-numeric:tabular-nums}.gxc em{white-space:nowrap;font:600 .74rem var(--font);color:var(--mut);text-align:right}
 .gxt{position:relative;height:24px;border-radius:8px;background:var(--fill)}.gxt i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--acc);opacity:.5}.gxt u{position:absolute;top:2px;bottom:2px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
 .gxc.ax{min-height:16px}.gxc.ax .gxt{background:none;height:16px}.gxt s{position:absolute;transform:translateX(-50%);text-decoration:none;font:600 .7rem var(--font);color:var(--mut)}
@@ -1712,7 +1713,7 @@ function demoGps(seed,pars,yds,R,ri){
     if(hyp(pos,G)<30&&rnd()<.2){s.res='GB';sand=true}lie=hyp(pos,G)>42&&rnd()<.4?'F':'R';continue}
    const lay=par===5&&L<330&&rnd()<.35,s=hit(lay?'lay':'adv',lay?club(L-90,['UW','4H','5i','6i','7i','8i','9i']):lie==='F'?pick(['3W','3W','UW']):lie==='B'||lie==='T'?pick(['6i','7i']):pick(['4H','4H','5i'])),x=Math.abs(pos.x);if(x>38)pos.x=Math.sign(pos.x)*36;lie=s.res=x<=15?'F':x<=31?(rnd()<.06?'B':'R'):'T'}
   let k=0;
-  while(!on&&k++<6){const r=hyp(pos,pin),s={k:sand?'bunker':r<=19?'chip':'pitch',spot:sp()};X.push(s);let lv;
+  while(!on&&k++<6){const r=hyp(pos,pin),s={k:sand?'bunker':r<=19?'chip':'pitch',spot:sp()},z=Math.floor(r*10)%10;if(!sand)s.club=r<=19?(z<4?'58':z<6?'PW':z<8?'9i':'7i'):r+z<30?'58':r+z<38?'54':r+z<45?'50':'PW';X.push(s);let lv;
    if(sand){s.slope=pick(['up','flat','flat','down']);s.sand=R.ground==='dry'?pick(['fluffy','firm']):pick(['wet','wet','firm']);const q=rnd();
     if(q<.12){s.res='stayed';continue}sand=false;if(q<.18){s.res='thin';pos={x:pin.x+g()*6,y:pin.y+18+rnd()*8};continue}lv=1.2+Math.abs(g())*5}
    else{s.lie=rnd()<.25?'fw':rnd()<.2?'tight':'rough';s.ground=grd;const q=rnd(),b=s.lie==='tight'?.26:.1;
@@ -2896,6 +2897,8 @@ const sbL={tee:1,adv:1,lay:1,med:1,app:1},sbGr={G:1,green:1,close:1},sbTree=['TL
 const sbKN={tee:'Tee shot',adv:'Advance',lay:'Layup',med:'Medicine',app:'Approach',chip:'Chip',pitch:'Pitch',bunker:'Bunker shot',putt:'Putt'};
 const sbWhy={pa:'Penalty area',ob:'Out of bounds or lost',unp:'Unplayable lie',oth:'Ball moved or other rule'};
 const sbRes={F:'Fairway',L:'Missed left',R:'Missed right',TL:'Trees left',TR:'Trees right',T:'Trees',FB:'Fairway bunker',B:'Bunker',GB:'Greenside bunker',G:'On the green',S:'Short',SL:'Short left',SR:'Short right',Lg:'Long',LgL:'Long left',LgR:'Long right',close:'Close',green:'On the green',missed:'Missed the green',duff:'Duffed',thin:'Thinned',stayed:'Stayed in'};
+/* chips can be played with anything in the bag, pitches with 9 iron up to the wedges. The club is optional and never counts towards full-shot distances */
+const SGC={chip:BAG,pitch:BAG.filter(([c])=>['9i','PW','50','54','58'].includes(c))};
 const sbCl=k=>k==='D'?'Dr':/^\d+$/.test(k)?k+'°':k;
 const sbPenN=s=>s.k==='pen'?1:s.res==='P'?(s.how==='drop2'?2:1):0;
 const sbN=X=>X.reduce((t,s)=>t+(s.k==='pen'?0:1)+sbPenN(s),0);
@@ -2948,7 +2951,7 @@ function sbTo(X){
    continue}
   if(s.k==='app'&&!app++){h.app={res:s.res||null,mis:!!s.mis,club:s.club||null};if(P)auto++;continue}
   if(sbL[s.k]){h.lay.push({t:s.k==='app'?'adv':s.k,res:s.res?NL[s.res]||'R':null,mis:!!s.mis,club:s.club||null});if(P)auto++;continue}
-  const r=s.holed?'close':P?'missed':s.res||null;if(P)man.push(s.why||'oth');
+  const r=s.holed?'close':P||s.res==='GB'?'missed':s.res||null;if(P)man.push(s.why||'oth');
   if(s.k==='bunker')h.bk.push({slope:s.slope||null,sand:s.sand||null,res:r});else h.sg.push({kind:s.k,lie:s.lie||null,ground:s.ground||null,res:r})}
  h.pen=auto+man.length;if(man.length)h.penR=man;return h}
 function sbSync(h){const X=h.shots||[],o=sbTo(X);Object.assign(h,o);if(!o.penR)delete h.penR;
@@ -2971,12 +2974,15 @@ function sbPar(h,p0){const X=h.shots||[];if(!X.length||(p0===3)===(h.par===3))re
 /* ---------- distances ---------- */
 const ydB=(p,q)=>{const k=Math.PI/180,R=6371008.8/.9144;return Math.hypot((q.lo-p.lo)*k*Math.cos((p.la+q.la)/2*k),(q.la-p.la)*k)*R};
 const okSp=s=>!!(s&&s.spot&&s.spot.la!=null&&s.spot.a<=15),anySp=s=>!!(s&&s.spot&&s.spot.la!=null);
+/* a chip or pitch: the pin distance if it finished by the pin, otherwise spot to spot */
+function sbSg(X,i){const s=X[i];if(!s.res||s.res==='P')return null;if(s.pin&&(s.holed||s.res==='close'))return{y:s.pin,rough:false};
+ const n=X.slice(i+1).find(x=>x.k!=='pen');if(s.holed||!anySp(s)||!anySp(n))return null;const y=Math.round(ydB(s.spot,n.spot));return y>150?null:{y,rough:!okSp(s)||!okSp(n)}}
 /* a shot is measured from its own spot to the next one */
-function sbD(X,i){const s=X[i];if(!sbL[s.k]||!anySp(s)||s.holed||s.res==='P')return null;
+function sbD(X,i){const s=X[i];if(s.k==='pitch')return sbSg(X,i);if(!sbL[s.k]||!anySp(s)||s.holed||s.res==='P')return null;
  const n=X.slice(i+1).find(x=>x.k!=='pen');if(!anySp(n))return null;const y=Math.round(ydB(s.spot,n.spot));return y>400?null:{y,rough:!okSp(s)||!okSp(n)}}
 /* only clean, full swings count towards a club's usual distance */
 function sbSkip(X,i,d){const s=X[i],p=sbReal(X.slice(0,i)).pop();
- return d.rough?'weak signal':s.mis?'mishit':s.part?'part swing':s.k==='lay'?'layup':s.k==='med'?'medicine':sbTree.includes(s.res)?'hit trees':X[i+1]&&X[i+1].k==='pen'?'took a drop':p&&sbTree.includes(p.res)&&X[i-1]===p?'from trees':d.y<20?'very short':''}
+ return d.rough?'weak signal':s.k==='pitch'?'':s.mis?'mishit':s.part?'part swing':s.k==='lay'?'layup':s.k==='med'?'medicine':sbTree.includes(s.res)?'hit trees':X[i+1]&&X[i+1].k==='pen'?'took a drop':p&&sbTree.includes(p.res)&&X[i-1]===p?'from trees':d.y<20?'very short':''}
 
 /* ---------- where the ball is ----------
    The phone's location is only watched while a live hole is on screen. It stops when the phone locks, when the hole is left, or after three quiet minutes */
@@ -3014,9 +3020,9 @@ function sbPaint(){const r=curRound(),h=r&&r.holes[S.hi];if(!h||S.view!=='play'|
  for(const b of document.querySelectorAll('#main .srow[data-i]'))put(b.querySelector('em'),sbRight(h,+b.dataset.i));put($('#sb-n'),sbMid(h))}
 
 /* ---------- distance to the pin, typed or spoken ---------- */
-const PINW={zero:0,oh:0,o:0,one:1,won:1,two:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
-/* "145", "1:45", "one four five", "one forty five", "a hundred and forty five" */
-function pinN(t){t=String(t||'').toLowerCase().replace(/[-,.:]/g,' ');let n=null;
+const PINW={zero:0,oh:0,o:0,one:1,won:1,two:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,to:2,too:2,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fourty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+/* "145", "1:45", "32m", "one four five", "one forty five", "a hundred and forty five", "thirty to" (a misheard 32), "45 to the pin" */
+function pinN(t){t=String(t||'').toLowerCase().replace(/\b(to|for) (the|go|a|my|pin|flag|hole|green)\b.*$/,'').replace(/(\d{2,})[.,]\d\b/g,'$1').replace(/[-,.:]/g,' ').replace(/(\d)[a-z]+/g,'$1 ');let n=null;
  const w=t.split(/\s+/).map(x=>/^\d+$/.test(x)?+x:x==='hundred'?'h':PINW[x]).filter(x=>x!==undefined),part=a=>{const o=[];for(const v of a){const l=o[o.length-1];if(v<10&&v>0&&l>=20&&l<100&&l%10===0)o[o.length-1]=l+v;else o.push(v)}return o};
  const i=w.indexOf('h');
  if(i>=0)n=(i?+part(w.slice(0,i)).join(''):1)*100+(+part(w.slice(i+1).filter(x=>x!=='h')).join('')||0);
@@ -3025,20 +3031,21 @@ function pinN(t){t=String(t||'').toLowerCase().replace(/[-,.:]/g,' ');let n=null
 const pinOf=()=>{const v=sbU().sheet;return v&&v.startsWith('pin:')?+v.slice(4):null};
 const pinAt=h=>{const j=pinOf();if(j!=null)return(h.shots||[])[j]||null;const q=sbAsk(h);return q.i!=null&&(q.a==='res'||q.a==='near')?h.shots[q.i]:null};
 function pinSave(r,h,n){const s=pinAt(h);if(!s){sbU().pin=n;return}if(n)s.pin=n;else delete s.pin;clearTimeout(noteT);noteT=setTimeout(()=>persist(r),500)}
-function sbPinRow(h,k,sh){if(S.settings.pin==='off'||k==='tee'||(!sh&&pinOf()!=null))return'';const s=pinAt(h),v=s?s.pin:sbU().pin;
- return`<div class="pinr"><label for="sb-pin">${ic('pin')}<span>To the pin<small>Optional</small></span></label><span class="pinb"><input id="sb-pin" data-in="pin" type="text" inputmode="${LS.get('gst-mic')==='kb'?'text':'numeric'}" enterkeyhint="done" autocomplete="off" autocorrect="off" value="${v||''}" placeholder="Yards" aria-label="Distance to the pin in yards"><button type="button" id="sb-mic" data-a="sb" data-d="mic" aria-pressed="false" aria-label="Say the distance">${ic('mic')}</button></span><p class="pinh" id="sb-ph" role="status" hidden></p></div>`}
+function sbPinRow(h,k,sh){if(S.settings.pin==='off'||k==='tee'||(!sh&&pinOf()!=null))return'';const s=pinAt(h),v=s?s.pin:sbU().pin,ear=!!MIC&&MIC.h===h;
+ return`<div class="pinr"><label for="sb-pin">${ic('pin')}<span>To the pin<small>Optional</small></span></label><span class="pinb"><input id="sb-pin" data-in="pin" type="text" inputmode="${LS.get('gst-mic')==='kb'?'text':'numeric'}" enterkeyhint="done" autocomplete="off" autocorrect="off" value="${v||''}" placeholder="Yards" aria-label="Distance to the pin in yards"><button type="button" id="sb-mic" data-a="sb" data-d="mic" aria-pressed="${ear}" aria-label="Say the distance">${ic('mic')}</button></span><p class="pinh" id="sb-ph" role="status"${ear&&MIC.on?'':' hidden'}>${ear&&MIC.on?MICT:''}</p></div>`}
 const pinSay=t=>{const e=$('#sb-ph');if(e){e.textContent=t;e.hidden=!t}};
-let MIC=null;
+let MIC=null;const MICT='Listening. Say the yards to the pin.';
 /* not every phone browser lets a page listen. When this one won't, the keyboard's own microphone does the job */
 function micKb(keep){const e=$('#sb-pin');if(keep)LS.set('gst-mic','kb');if(!e)return;e.blur();e.inputMode='text';e.focus();pinSay('Tap the box, then the microphone on your keyboard, and say the number.')}
-function micGo(r,h){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,b=$('#sb-mic');if(MIC){MIC.abort();return}if(!SR||LS.get('gst-mic')==='kb')return micKb(!SR);
- let m,on=false,done=false;const end=()=>{done=true;MIC=null;const e=$('#sb-mic');if(e)e.setAttribute('aria-pressed','false')};
- try{m=MIC=new SR();m.lang='en-GB';m.interimResults=false;m.maxAlternatives=5;
-  m.onstart=()=>{on=true;pinSay('Listening. Say the yards to the pin.')};
-  m.onresult=e=>{let n=null;for(const a of e.results[0])if((n=pinN(a.transcript)))break;const i=$('#sb-pin');if(n&&i){i.value=n;pinSave(r,h,n);pinSay(`Got ${n} yards.`)}else pinSay('Didn’t catch a number. Try again, or type it.')};
-  m.onerror=e=>{const x=e.error;end();if(x==='aborted')pinSay('');else if(x==='no-speech')pinSay('Didn’t hear anything. Try again, or type it.');else if(x==='network')pinSay('Listening needs signal. Type it instead.');else micKb(x!=='not-allowed')};
-  m.onend=()=>{if(!done)end()};b.setAttribute('aria-pressed','true');m.start();
-  setTimeout(()=>{if(!on&&!done&&MIC===m){try{m.abort()}catch(e){}end();micKb(false)}},6000)}
+function micGo(r,h){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(MIC){const o=MIC.h===h;MIC.abort();if(o)return}if(!SR||LS.get('gst-mic')==='kb')return micKb(!SR);
+ const here=()=>curRound()?.holes[S.hi]===h&&S.view==='play',miss='Didn’t hear anything. Try again, or type it.';
+ let m,on=false,done=false,got=false;const end=()=>{done=true;if(MIC===m)MIC=null;const e=$('#sb-mic');if(e&&here())e.setAttribute('aria-pressed','false')},stop=()=>{try{m.stop()}catch(e){}},tell=t=>{if(here())pinSay(t)};
+ try{m=MIC=new SR();m.h=h;m.lang='en-GB';m.interimResults=false;m.maxAlternatives=5;
+  m.onstart=()=>{on=m.on=true;tell(MICT);setTimeout(()=>{if(done)return;stop();setTimeout(()=>{if(!done){end();if(!got)tell(miss)}},1500)},12000)};
+  m.onresult=e=>{if(done)return;got=true;if(here()){let n=null;for(const a of Array.from(e.results[e.results.length-1]))if((n=pinN(a.transcript)))break;const i=$('#sb-pin');if(n&&i){i.value=n;pinSave(r,h,n);pinSay(`Got ${n} yards.`)}else pinSay('Didn’t catch a number. Try again, or type it.')}stop()};
+  m.onerror=e=>{const x=e.error;if(done)return;end();if(!here())return;if(x==='aborted')pinSay('');else if(x==='no-speech')pinSay(miss);else if(x==='network')pinSay('Listening needs signal. Type it instead.');else micKb(x!=='not-allowed')};
+  m.onend=()=>{if(done)return;end();if(!got)tell(miss)};const b=$('#sb-mic');if(b)b.setAttribute('aria-pressed','true');m.start();
+  setTimeout(()=>{if(!on&&!done&&MIC===m){try{m.abort()}catch(e){}end();if(here())micKb(false)}},6000)}
  catch(e){end();micKb(true)}}
 
 /* ---------- drawing ---------- */
@@ -3047,6 +3054,8 @@ const sbTI={tee:'tee',app:'flag',adv:'arr',lay:'fairway',med:'undo',chip:'chip',
 const sbHead=(i,t,sub,x='')=>`<div class="sech"><span class="ico">${ic(i)}</span><h3>${t}${sub?`<small>${sub}</small>`:''}</h3>${x}</div>`;
 const sbLnk=(d,v,t,c='')=>`<button class="lnk ${c}" data-a="sb" data-d="${d}" data-v="${v}">${t}</button>`;
 const sbNm=s=>sbL[s.k]?(s.club?BN[s.club]:sbKN[s.k]):sbKN[s.k];
+const sbNc=s=>sbNm(s)+(SGC[s.k]&&s.club?' · '+BN[s.club]:'');
+const sbSgc=(s,d,k)=>SGC[s.k]?`<div class="lab">Club</div><div class="ruler ${s.k==='chip'?'cl7':'cl5'}" role="group" aria-label="Club">${SGC[s.k].map(([c,t])=>`<button data-a="sb" data-d="${d}" data-k="${k}" data-v="${c}" aria-pressed="${s.club===c}" aria-label="${t}">${sbCl(c)}</button>`).join('')}</div>`:'';
 const sbFrom=l=>!l?'':l.res==='P'?'From the drop':{F:'From the fairway',L:'From the rough',R:l.k==='app'?'':'From the rough',TL:'From the trees',TR:'From the trees',T:'From the trees',FB:'From the bunker',B:'From the bunker'}[l.res]||'';
 function sbCard(r,h){const X=h.shots||[],u=sbU(),q=sbAsk(h),s=q.i!=null?X[q.i]:null,no=i=>sbN(X.slice(0,i))+1,n=sbN(X)+1,l=sbReal(X).pop(),cad=k=>k==='app'&&holeNote(r,S.hi)?cadBtn(h):'';
  if(q.a==='done')return sbDone(r,h);
@@ -3072,8 +3081,8 @@ function sbCard(r,h){const X=h.shots||[],u=sbU(),q=sbAsk(h),s=q.i!=null?X[q.i]:n
   :tee?`<div class="fw">${FWSVG}${Z.map(([z,t,i,o])=>`<button class="z z-${z}" data-a="sb" data-d="r" data-v="${z}" aria-pressed="false" aria-label="${t}">${ic(i,o)}</button>`).join('')}<button class="fb" data-a="sb" data-d="r" data-v="FB" aria-pressed="false" aria-label="Fairway bunker"></button></div><div class="row">${sbB('r','FB','bunker','Bunker',0,'','Fairway bunker')}${P}${h.par===4?sbB('r','G','ongreen','On the green'):''}</div>`
   :`<div class="tks g3">${sbB('r','F','fairway','Fairway')}${sbB('r','R','rough','Rough')}${sbB('r','T','tree','Trees')}${sbB('r','B','bunker','Bunker')}${P}${sbB('r','G','ongreen','On the green')}</div>`}</div>`}
  if(q.a==='near'){const o=(k,a)=>`<div class="tks g${a.length===2?'2':'3'}">${a.map(([v,i,t])=>`<button class="tk" data-a="sb" data-d="s" data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${ic(i)}<span>${t}</span></button>`).join('')}</div>`,b=s.k==='bunker';
-  const R=[['close','target','Close<small class="tksm">inside 6 ft</small>'],['green','ongreen','Green'],['missed','x','Miss'],b?['stayed','stuck','Stuck']:['duff','duff','Duff'],['thin','thin','Thin'],['H','cup','Holed'],['P','stake','Penalty']];
-  return`<div class="sec">${sbHead(sbTI[s.k],`Shot ${no(q.i)} · ${sbKN[s.k]}`,'')}${sbPinRow(h,s.k)}
+  const R=[['close','target','Close<small class="tksm">inside 6 ft</small>'],['green','ongreen','Green'],['missed','x','Miss'],['GB','bunker',b?'Bunker<small class="tksm">another one</small>':'Bunker'],b?['stayed','stuck','Stuck']:['duff','duff','Duff'],['thin','thin','Thin'],['H','cup','Holed'],['P','stake','Penalty']];
+  return`<div class="sec">${sbHead(sbTI[s.k],`Shot ${no(q.i)} · ${sbKN[s.k]}`,'')}${sbPinRow(h,s.k)}${sbSgc(s,'s','club')}
   ${b?`<div class="lab">Lie</div>${o('slope',[['up','up','Up'],['flat','flat','Flat'],['down','down','Down']])}<div class="lab">Sand</div>${o('sand',[['fluffy','fluffy','Fluffy'],['firm','compact','Firm'],['wet','drop','Wet']])}`:`<div class="lab">Lie</div>${o('lie',[['fw','fairway','Fringe'],['rough','rough','Rough'],['tight','tight','Tight']])}<div class="lab">Ground</div>${o('ground',[['firm','firm','Firm'],['soft','soft','Soft']])}`}
   <div class="lab">Result, this finishes the shot</div><div class="tks g4">${R.map(([v,i,t])=>`<button class="tk${['duff','thin','stayed','P'].includes(v)?' bad':''}" data-a="sb" data-d="s" data-k="res" data-v="${v}" aria-pressed="false">${ic(i)}<span>${t}</span></button>`).join('')}</div></div>`}
  const j=X.slice(0,q.i).filter(x=>x.k==='putt').length;
@@ -3089,8 +3098,9 @@ function sbSub(h,s){if(s.k==='putt')return s.holed?'Holed':s.gx!=null?readout(s)
  return[sbL[s.k]?(h.par===3&&s.k==='app'?'Tee to green':sbKN[s.k]):'',s.pin?s.pin+' to the pin':'',r,s.mis?'mishit':'',s.part?'part swing':''].filter(Boolean).join(' · ')}
 const sbFt=d=>(BANDS.find(b=>b[0]===d)||[])[1];
 /* the right-hand side of a row: how far it went, or what happened to its spot */
-function sbRight(h,i){const X=h.shots||[],s=X[i];if(!s||s.k==='putt'||(!sbL[s.k]&&s.res))return'';const d=sbD(X,i),p=s.spot,m=(t,c='')=>`<small class="${c}">${t}</small>`;
+function sbRight(h,i){const X=h.shots||[],s=X[i];if(!s||s.k==='putt'||(!sbL[s.k]&&s.k!=='pitch'&&s.res))return'';const d=sbD(X,i),p=s.spot,m=(t,c='')=>`<small class="${c}">${t}</small>`;
  if(d){const w=sbSkip(X,i,d);return`<b>${d.rough?'~':''}${d.y} yds</b>${w?m(w):''}`}
+ if(s.k==='pitch'&&s.res)return'';
  if(GPS.tgt&&GPS.tgt.s===s&&!p)return m('Finding your spot');
  if(p&&p.w)return m(s.res?'No distance':'Spot not saved yet',s.res?'':'wn');
  if(s.holed||s.res==='P')return'';
@@ -3100,10 +3110,10 @@ function sbRows(h){const X=h.shots||[],u=sbU();
  return X.map((s,i)=>{if(sbBlank(s))return'';
   if(s.k==='pen')return`<div class="srow pn" id="sh-${i}"><i>+1</i><span><b>Penalty</b><small>${sbWhy[s.why]}</small></span><button class="ib" data-a="sb" data-d="del" data-v="${i}" aria-label="Remove this penalty">${ic('x')}</button></div>`;
   const op=u.open===i;
-  return`<button class="srow${op?' on':''}" id="sh-${i}" data-i="${i}" data-a="sb" data-d="open" data-v="${i}" aria-expanded="${op}"><i>${sbN(X.slice(0,i))+1}</i><span><b>${s.k==='putt'?'Putt'+(s.d?` · ${sbFt(s.d)} ft`:''):sbNm(s)}</b><small>${sbSub(h,s)}</small></span><em>${sbRight(h,i)}</em></button>${op?sbTools(h,s,i):''}`}).join('')}
+  return`<button class="srow${op?' on':''}" id="sh-${i}" data-i="${i}" data-a="sb" data-d="open" data-v="${i}" aria-expanded="${op}"><i>${sbN(X.slice(0,i))+1}</i><span><b>${s.k==='putt'?'Putt'+(s.d?` · ${sbFt(s.d)} ft`:''):sbNc(s)}</b><small>${sbSub(h,s)}</small></span><em>${sbRight(h,i)}</em></button>${op?sbTools(h,s,i):''}`}).join('')}
 function sbTools(h,s,i){const b=(d,t,c='')=>`<button class="${c}" data-a="sb" data-d="${d}" data-v="${i}">${t}</button>`,L=sbL[s.k],pt=s.k==='putt',j=h.shots.slice(0,i).filter(x=>x.k==='putt').length,k=`putts.${j}.`,r=curRound();
  return`<div class="stl">${pt?`<div class="lab">Feet</div><div class="ruler">${BANDS.map(([v,l])=>`<button data-a="set" data-k="${k}d" data-v="${v}" aria-pressed="${s.d===v}">${l}</button>`).join('')}</div><div class="lab">Slope</div><div class="tks g3">${tk(k+'sl','up','arr','Up',s.sl,'','Uphill')}${tk(k+'sl','flat','minus','Flat',s.sl)}${tk(k+'sl','down','arrdn','Down',s.sl,'','Downhill')}</div><div class="lab">Break</div><div class="tks g3">${tk(k+'br','LR','bLR','',s.br,'o','Left to right')}${tk(k+'br','S','bS','',s.br,'o','Straight')}${tk(k+'br','RL','bRL','',s.br,'o','Right to left')}</div>`:''}
- <div class="stb">${L?b('eclub','Change club')+b('eres','Change where it finished')+b('emis',s.mis?'Not a mishit':'It was a mishit')+(s.k==='app'||s.k==='adv'?b('epart',s.part?'Full swing':'Part swing'):''):pt?b('eputt','Do this putt again'):b('eres','Change the result')}${!pt&&s.k!=='tee'&&S.settings.pin!=='off'?b('epin',s.pin?'Change pin distance':'Add pin distance'):''}${(L||s.spot)&&r&&r.date===today()&&!r.gpsx&&navigator.geolocation?b('sp','Fix spot: I’m there now'):''}${s.spot&&!s.spot.w?b('nosp','Forget this spot'):''}${s.res==='P'&&s.why==='ob'?b('found','Found this ball'):''}${b('ins','Add a shot after this')}${b('del',pt?'Delete putt':'Delete shot','rd')}</div></div>`}
+ ${sbSgc(s,'gc',i)}<div class="stb">${L?b('eclub','Change club')+b('eres','Change where it finished')+b('emis',s.mis?'Not a mishit':'It was a mishit')+(s.k==='app'||s.k==='adv'?b('epart',s.part?'Full swing':'Part swing'):''):pt?b('eputt','Do this putt again'):b('eres','Change the result')}${!pt&&s.k!=='tee'&&S.settings.pin!=='off'?b('epin',s.pin?'Change pin distance':'Add pin distance'):''}${(L||s.spot)&&r&&r.date===today()&&!r.gpsx&&navigator.geolocation?b('sp','Fix spot: I’m there now'):''}${s.spot&&!s.spot.w?b('nosp','Forget this spot'):''}${s.res==='P'&&s.why==='ob'?b('found','Found this ball'):''}${b('ins','Add a shot after this')}${b('del',pt?'Delete putt':'Delete shot','rd')}</div></div>`}
 /* the middle of the bottom bar: a pulsing reminder while a club or a spot is still needed, otherwise the count */
 function sbMid(h){const X=h.shots||[],u=sbU(),q=sbAsk(h),g=gpsOn()&&GPS.st!=='off',w=g&&X.some(s=>s.spot&&s.spot.w&&!s.res&&(s.k!=='putt'||sbBlank(s))),n=sbN(sbHit(X)),p=(d,t,s)=>`<button class="pul" data-a="sb" data-d="${d}">${t}<small>${s}</small></button>`;
  if(w)return p('here','I’m at my ball','You’ve not moved since your last shot');
@@ -3125,7 +3135,7 @@ const sbNote=h=>S.settings.hp==='old'?`<button class="lnk wide" data-a="hp" data
 const sbBack=h=>S.settings.hp!=='old'&&sbHas(h)?`<div class="sec sbk"><p>You changed this hole on the old page, so it stays here.</p><button data-a="sb" data-d="back">Go back to my shot list<small>Drops the changes made here</small></button></div>`:'';
 /* for the confirm box: the shots in the order they were hit, and what's missing */
 function sbCf(h){const L=[],X=h.shots||[];X.forEach((s,i)=>{if(sbBlank(s))return;if(s.k==='pen'){L.push(['Penalty',sbWhy[s.why]]);return}
-  const d=sbL[s.k]?sbD(X,i):null;L.push([s.k==='putt'?'Putt':sbNm(s),[s.k==='putt'?(s.d?sbFt(s.d)+' ft':''):'',s.k==='putt'?(s.holed?'holed':'missed'):s.holed?'Holed':s.res==='P'?sbWhy[s.why]||'Penalty':['adv','lay','med'].includes(s.k)&&s.res==='R'?'Rough':sbRes[s.res]||'No result',s.mis?'mishit':'',d?d.y+' yds':''].filter(Boolean).join(', ')]);
+  const d=sbL[s.k]?sbD(X,i):null;L.push([s.k==='putt'?'Putt':sbNc(s),[s.k==='putt'?(s.d?sbFt(s.d)+' ft':''):'',s.k==='putt'?(s.holed?'holed':'missed'):s.holed?'Holed':s.res==='P'?sbWhy[s.why]||'Penalty':['adv','lay','med'].includes(s.k)&&s.res==='R'?'Rough':sbRes[s.res]||'No result',s.mis?'mishit':'',d?d.y+' yds':''].filter(Boolean).join(', ')]);
   for(let j=0;j<sbPenN(s);j++)L.push(['Penalty','1 stroke'])});return L}
 function sbMiss(h){const X=h.shots||[],M=[];if(!X.length)return M;const l=sbReal(X).pop();let p=0;
  X.forEach((s,i)=>{if(s.k==='pen'||sbBlank(s))return;const n=sbNm(s);
@@ -3149,6 +3159,7 @@ const sbDo={
   const s=v==='putt'?sbPutt({from:'off'}):v==='bunker'?{k:v}:{k:v,ground:r.ground==='dry'?'firm':'soft'};if(u.pin&&v!=='putt')s.pin=u.pin;u.pin=null;u.nt=undefined;
   if(u.ins!=null){X.splice(u.ins,0,s);u.ins=null}else{sbLate(X);X.push(s);sbSpot(r,h,s)}},
  s(v,r,h,X,u,k){const s=X[sbAsk(h).i];if(k==='res'){s.res=v==='H'?'close':v;if(v==='H')s.holed=true}else if(s[k]===v)delete s[k];else s[k]=v},
+ gc(v,r,h,X,u,k){const s=X[+k];if(s.club===v)delete s.club;else s.club=v},
  pen(v,r,h,X){const l=X[X.length-1],e={k:'pen',why:v};if(sbBlank(l))X.splice(X.length-1,0,e);else X.push(e)},
  blob(v,r,h,X){if(h.blob){const b=h.blob;delete h.blob;h.score=b.s;h.manual=b.m;if(b.x&&!sbHold(X))X.push({k:'putt',...b.x})}else{h.blob={s:h.score,m:!!h.manual,x:null};h.score=blobScore(r,S.hi);h.manual=true}},
  typed(v,r,h){if(h.blob)delete h.blob;if(v){h.score=+v;h.manual=true}else{h.score=null;h.manual=false}},
@@ -3175,8 +3186,8 @@ function sbAct(r,h,el){const{d,v,k}=el.dataset,u=sbU(),ae=document.activeElement
  if(!sbDo[d])return;
  if(sbTyped(h)&&!h.manual&&d!=='typed')h.manual=true;
  const X=h.shots=h.shots||[];sbDo[d](v,r,h,X,u,k);
- if(!['s','emis','epart','sp','nosp','here'].includes(d))u.open=null;u.sheet=null;sbTap=Date.now();
- sbEnd(r,h,!['emis','epart','sp','nosp','here'].includes(d)&&!(d==='s'&&k!=='res'))}
+ if(!['s','gc','emis','epart','sp','nosp','here'].includes(d))u.open=null;u.sheet=null;sbTap=Date.now();
+ sbEnd(r,h,!['gc','emis','epart','sp','nosp','here'].includes(d)&&!(d==='s'&&k!=='res'));if(d==='s'&&k!=='res')sbScr(false,true)}
 function sbEnd(r,h,scr){sbFix(h);sbSync(h);fromSet(r,h);persist(r);render();if(scr)sbScr()}
 /* the putting grid is the old page's own, so its buttons arrive here. The first tap on the first putt saves where the ball is on the green */
 function sbTake(r,h,a,el){const{k,v,i,x,y}=el.dataset,X=h.shots||[],pt=n=>X.filter(s=>s.k==='putt')[+n];
@@ -3186,9 +3197,9 @@ function sbTake(r,h,a,el){const{k,v,i,x,y}=el.dataset,X=h.shots||[],pt=n=>X.filt
  if(a==='pg'){const p=pt(i);if(!p)return true;touch(p);p.gx=+x;p.gy=+y;p.gv=2;p.holed=!+x&&!+y;derive(p);sbEnd(r,h,true);return true}
  return false}
 /* bring the next thing to tap into view, with a little of the list above it. If it's all on screen already, stay put */
-function sbScr(flash){const c=$('#s-act');if(!c)return;const nv=$('#main .nav'),t=document.querySelector('.top'),off=(t&&getComputedStyle(t).position!=='static'?t.offsetHeight:0)+10,bot=nv?nv.getBoundingClientRect().top-8:innerHeight,R=c.getBoundingClientRect(),room=bot-off-R.height;
+function sbScr(flash,soft){const c=$('#s-act');if(!c)return;const nv=$('#main .nav'),t=document.querySelector('.top'),off=(t&&getComputedStyle(t).position!=='static'?t.offsetHeight:0)+10,bot=nv?nv.getBoundingClientRect().top-8:innerHeight,R=c.getBoundingClientRect(),room=bot-off-R.height;
  if(flash){c.classList.add('miss');setTimeout(()=>c.classList.remove('miss'),1600)}
- if(R.top>=off&&R.bottom<=bot)return;
+ if((R.top>=off&&R.bottom<=bot)||(soft&&room<0))return; /* soft: a tap part-way through a card only finishes a scroll that was cut short */
  window.scrollTo({top:Math.max(0,R.top+scrollY-off-Math.max(0,Math.min(130,room))),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 document.addEventListener('input',e=>{if(e.target.dataset.in!=='pin')return;const r=curRound(),h=r&&r.holes[S.hi];if(h)pinSave(r,h,pinN(e.target.value))});
 document.addEventListener('change',e=>{if(e.target.dataset.in!=='pin')return;const n=pinN(e.target.value);if(!n&&e.target.value.trim())pinSay('That isn’t a distance. Use a number of yards.');else pinSay('');e.target.value=n||''});
@@ -3206,7 +3217,7 @@ function gxGreens(){const C={};for(const r of rounds())r.holes.forEach((h,i)=>{i
 /* what a full shot was played from */
 function gxLie(X,j){const p=sbReal(X.slice(0,j)).pop();if(!p)return'Tee';if(p.res==='P'&&p.how==='replay')return gxLie(X,X.indexOf(p));if(X[j-1].k==='pen'||p.res==='P')return'Drop';
  return p.res==='F'?'Fairway':sbTree.includes(p.res)?'Trees':['FB','B','GB'].includes(p.res)?'Bunker':'Rough'}
-function gxIn(rs){const C=gxGreens(),o={n:0,home:0,club:{},miss:{},ap:[],sg:[],tee:{},left:{}},K=Math.PI/180,R=6371008.8/.9144;
+function gxIn(rs){const C=gxGreens(),o={n:0,home:0,club:{},miss:{},ap:[],sg:[],sc:{chip:{},pitch:{}},tee:{},left:{}},K=Math.PI/180,R=6371008.8/.9144;
  const xy=(a,b)=>[(b.lo-a.lo)*K*Math.cos(a.la*K)*R,(b.la-a.la)*K*R];
  for(const r of rs){let any=false;r.holes.forEach((h,i)=>{const X=h.shots;if(h.score==null||!sbHas(h))return;any=true;const ok=sbSame(h),g=C[gxKey(r,i)],n=i+(r.start||0),fp=X.findIndex(s=>s.k==='putt'),tot=ok&&!h.blob&&sbHold(X)?sbN(X):null;let app=0;
   X.forEach((s,j)=>{const nx=X.slice(j+1).find(x=>x.k!=='pen'),d=sbD(X,j);
@@ -3220,6 +3231,7 @@ function gxIn(rs){const C=gxGreens(),o={n:0,home:0,club:{},miss:{},ap:[],sg:[],t
      if(g&&g.n>=3&&toG>20){const u=xy(s.spot,g),ux=u[0]/toG,uy=u[1]/toG;a.al=v[0]*ux+v[1]*uy-(s.pin||toG);a.si=v[0]*uy-v[1]*ux}else if(s.pin)a.al=Math.hypot(v[0],v[1])-s.pin}
     a.clean=!s.mis&&!s.part&&lie!=='Trees'&&a.al!=null&&Math.abs(a.al)<90;o.ap.push(a);
     if(!app++&&!s.mis&&isHome(r)&&(j===0||(j===1&&X[0].k==='tee'))){const q=o.left[n]=o.left[n]||{l:[],c:[]};q.c.push(s.club);if(j===0)q.l.push(L)}}
+   if(SGC[s.k]&&s.club&&s.res){const q=o.sc[s.k][s.club]=o.sc[s.k][s.club]||{n:0,c:0,f:0,d:0,y:[]},z=sbSg(X,j);q.n++;if(s.res==='close')q.c++;if(tot!=null){q.f++;if(tot-bef()<=2)q.d++}if(z&&!z.rough&&s.res!=='duff'&&s.res!=='thin')q.y.push(z.y)}
    if((s.k==='chip'||s.k==='pitch')&&tot!=null){const y=s.pin||(okSp(s)&&okSp(X[fp])&&X[fp].from!=='off'?ydB(s.spot,X[fp].spot):null);if(y!=null&&y<100)o.sg.push({y,down:tot-bef()<=2})}})});
   if(any){o.n++;if(isHome(r))o.home++}}
  return o}
@@ -3260,6 +3272,13 @@ function gxTee(o){const T=BAG.filter(([k])=>o.tee[k]).map(([k,nm])=>({nm,...o.te
  ${say?ixSay(esc(say)):''}${gxFew('Par 4s and 5s. In play means the fairway or light rough: no mishit, trees, bunker or penalty.')}</div>`}
 function gxShort(o){const B=[[0,15,'Under 15 yds'],[15,30,'15–30 yds'],[30,100,'Over 30 yds']].map(([a,b,l])=>{const k=o.sg.filter(s=>s.y>=a&&s.y<b);return{l,n:k.length,d:k.filter(s=>s.down).length}}).filter(x=>x.n);if(!B.length)return'';
  return`${secH('chip','Chips and pitches by distance')}<div class="panel"><p class="ix-sub" style="margin:0 0 6px">Down in two from there, duffs and thins included</p>${B.map(x=>`<div class="ix-hr gxw"><span>${x.l}</span><span class="t"><u style="width:${Math.max(2,x.d/x.n*100).toFixed(1)}%"></u></span><b>${pct(x.d,x.n)}</b><em>${x.d}/${x.n}</em></div>`).join('')}${gxFew('Phone GPS can be 3 to 5 yds out, so treat the shortest ones as a rough guide.')}</div>`}
+/* chips and pitches by club, on their own scale. Full-shot averages never see these */
+function gxSgc(o,k){const T=SGC[k].filter(([c])=>o.sc[k][c]).map(([c,l])=>({...o.sc[k][c],c0:o.sc[k][c].c,c,l}));if(!T.length)return'';const w=k==='chip'?'chip':'pitch',R=T.filter(t=>t.f>=8&&t.y.length>=5),r=y=>{const p=Math.min(...y),q=Math.max(...y);return p===q?gxP(y.length,'shot'):`${p} to ${q}`};
+ /* only clubs used from about the same distance are compared: a longer pitch is harder whatever the club */
+ let say='',gap=.2;for(const a of R)for(const b of R){const g=a.d/a.f-b.d/b.f;if(g>=gap&&Math.abs(gxA(a.y)-gxA(b.y))<=5){gap=g+.001;say=`From about the same distance, you get down in two ${pct(a.d,a.f)} of the time with your ${a.l.toLowerCase()}, against ${pct(b.d,b.f)} with your ${b.l.toLowerCase()}.`}}
+ return`${secH(k,k==='chip'?'Chipping by club':'Pitching by club')}<div class="panel"><p class="ix-sub" style="margin:0 0 6px">${k==='chip'?'Every chip you picked a club for.':'Every pitch you picked a club for.'} These are kept apart from your full shots.</p><div class="gxb gxd"><span>Club</span><span>Yards</span><span>Inside 6 ft</span><span>Down in two</span></div>
+ ${T.map(t=>`<div class="gxb"><span><b>${t.c==='D'?'Driver':gxC(t.c)}</b><em>${gxP(t.n,w).replace('pitchs','pitches')}</em></span><span>${t.y.length?`<b>${Math.round(gxA(t.y))}</b><em>${r(t.y)}</em>`:'–'}</span><span><b>${pct(t.c0,t.n)}</b><em>${t.c0} of ${t.n}</em></span><span><b>${pct(t.d,t.f)}</b><em>${t.d} of ${t.f}</em></span></div>`).join('')}
+ ${say?ixSay(esc(say)):''}${gxFew(k==='chip'?'Yards leave out duffs and thins. Phone GPS can be 3 to 5 yds out, so chip distances are a rough guide.':'Yards are your average and your range, leaving out duffs and thins.')}</div>`}
 function gxHome(o){if(o.home<3)return'';const U=gxUse(o).filter(([k])=>k!=='D');if(U.length<5)return'';const rows=HOME.pars.map((p,i)=>({p,i,q:o.left[i]})).filter(x=>x.p<5&&x.q&&x.q.l.length>=3&&x.q.c.length>=3);if(!rows.length)return'';
  const top=a=>{const m={};a.forEach(c=>m[c]=(m[c]||0)+1);return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]};
  const R=rows.map(x=>{const L=gxA(x.q.l),n=U.reduce((a,b)=>Math.abs(b[1]-L)<Math.abs(a[1]-L)?b:a)[0],mm=top(x.q.c),m=mm[1]/x.q.c.length>=.4?mm[0]:null,F=o.ap.filter(a=>a.clean&&a.home&&a.hole===x.i+1);return{...x,L,n,m,f:F.length>=3?gxA(F.map(a=>a.al)):null}});
@@ -3268,12 +3287,12 @@ function gxHome(o){if(o.home<3)return'';const U=gxUse(o).filter(([k])=>k!=='D');
  ${R.map(x=>`<div class="gxb gx4"><span><b>${x.i+1}</b> <em style="display:inline">par ${x.p}</em></span><span>${Math.round(x.L)} yds</span><span><b>${gxC(x.n)}</b></span><span class="${un(x)?'un':''}"><b>${x.m?gxC(x.m):'Mixed'}</b>${x.f==null?'':`<em>${Math.abs(x.f)<3?'pin high':`${Math.abs(Math.round(x.f))} ${x.f<0?'short':'long'}`}</em>`}</span></div>`).join('')}
  ${s.length?ixSay(`You finish well short on ${s.length} of these ${gxP(R.length,'hole')}. The ${ord(s[0].i+1)} is the worst, at ${Math.abs(Math.round(s[0].f))} yds short.`):''}</div>`}
 /* nothing here shows until a round has been logged shot by shot */
-function gxBlock(rs){const o=gxIn(rs);if(!o.n)return'';const h=gxClubs(o)+gxFinish(o,gxIn(rounds()))+gxBands(o)+gxTee(o)+gxShort(o)+gxHome(o);return h?`<section class="gut"><div class="wrap">${h}<div class="old-h">The rest of your stats${ic('chevd')}</div></div></section>`:''}
+function gxBlock(rs){const o=gxIn(rs);if(!o.n)return'';const h=gxClubs(o)+gxFinish(o,gxIn(rounds()))+gxBands(o)+gxTee(o)+gxSgc(o,'pitch')+gxSgc(o,'chip')+gxShort(o)+gxHome(o);return h?`<section class="gut"><div class="wrap">${h}<div class="old-h">The rest of your stats${ic('chevd')}</div></div></section>`:''}
 function gxLine(rs){const b=gxBias(gxIn(rs));return!b||b.al>-3?'':` Your approaches finish ${Math.abs(Math.round(b.al))} yds short on average.`}
 function gxList(r){const L=r.holes.map((h,i)=>({h,i})).filter(x=>sbSame(x.h));if(!L.length)return'';
  return`<section class="gut"><div class="wrap">${secH('list','Shot by shot')}<div class="panel">${L.map(({h,i})=>{const X=h.shots,P=X.filter(s=>s.k==='putt'&&!sbBlank(s));
  return`<div class="sbh"><div class="sbl"><b>${holeNo(r,i)}</b>${h.score!=null?shh(h,30):''}</div><div class="sbs">${X.map((s,j)=>{if(s.k==='putt')return'';if(s.k==='pen')return`<span><b>Penalty</b><small>${sbWhy[s.why]}</small></span>`;const d=sbD(X,j);
-  return`<span><b>${sbNm(s)}${d?` ${d.rough?'~':''}${d.y} yds`:''}</b><small>${s.holed?'Holed':s.res==='P'?sbWhy[s.why]||'Penalty':['adv','lay','med'].includes(s.k)&&s.res==='R'?'Rough':sbRes[s.res]||''}${s.mis?', mishit':''}${s.pin?` · ${s.pin} to pin`:''}</small></span>`}).join('')}${P.length?`<span><b>${gxP(P.length,'putt')}</b><small>${P[0].d?`from ${sbFt(P[0].d)} ft`:''}</small></span>`:''}</div></div>`}).join('')}</div></div></section>`}
+  return`<span><b>${sbNc(s)}${d?` ${d.rough?'~':''}${d.y} yds`:''}</b><small>${s.holed?'Holed':s.res==='P'?sbWhy[s.why]||'Penalty':['adv','lay','med'].includes(s.k)&&s.res==='R'?'Rough':sbRes[s.res]||''}${s.mis?', mishit':''}${s.pin?` · ${s.pin} to pin`:''}</small></span>`}).join('')}${P.length?`<span><b>${gxP(P.length,'putt')}</b><small>${P[0].d?`from ${sbFt(P[0].d)} ft`:''}</small></span>`:''}</div></div>`}).join('')}</div></div></section>`}
 
 /* ---------- actions ---------- */
 function clearOB(h,pen){const t=h.tee;if(pen)h.pen=Math.max(0,(h.pen||0)-1-(t.rt||[]).filter(x=>x.res==='P').length);t.ob=null;t.rt=[]}
