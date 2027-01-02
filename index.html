@@ -401,6 +401,14 @@ textarea.in{min-height:96px;resize:vertical}
 .mg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .mg div{min-height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;font:800 1.15rem var(--fontd)}
 .mg .ic{width:16px;height:16px;opacity:.7}
+:root{--hg:light-dark(#74cf90,#2f8049);--hm:light-dark(#f3b04a,#a65f0a);--ht:light-dark(#0b1d15,#fff)}
+.tb3{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;text-align:center}.tb3 div{border-radius:18px;padding:12px 4px;background:var(--fill)}.tb3 .f{background:var(--hg);color:var(--ht)}
+.tb3 span{font:700 .88rem/20px var(--font);height:20px;display:flex;align-items:center;justify-content:center}.tb3 .ic{width:18px;height:18px}.tb3 b{display:block;font:800 1.8rem/1.1 var(--fontd);letter-spacing:-.04em;margin:3px 0}.tb3 em{display:block;font:600 .82rem/1.3 var(--font);font-style:normal}
+.tbn{margin:8px 0 0;font:500 .84rem/1.4 var(--font);color:var(--mut)}.tbn+.tbn{margin-top:3px}.tbn b{color:var(--ink);font-weight:700}
+.htb{width:calc(100% + 8px);margin:12px -4px 0;border-collapse:separate;border-spacing:4px;table-layout:fixed}.htb:first-child{margin-top:-4px}
+.htb th{padding:0;text-align:center;font:700 .76rem/1.3 var(--font);color:var(--mut)}.htb th:first-child{width:30%;text-align:left}.htb th[scope=row]{color:var(--ink);font-size:.86rem;line-height:1.2}.htb small{display:block;font:600 .75rem/1.3 var(--font);color:var(--mut)}
+.htb td{padding:0;height:42px;text-align:center}.htb td span{display:grid;place-items:center;height:42px;border-radius:11px;font:800 .88rem var(--fontd);letter-spacing:-.03em}.htb td i{font-style:normal;color:var(--mut)}
+@media(max-width:374px){.tb3 b{font-size:1.45rem}.htb{border-spacing:3px}.htb th:first-child{width:27%}.htb th{font-size:.64rem;letter-spacing:-.03em}.htb th[scope=row]{font-size:.8rem}.htb small{font-size:.7rem}.htb td span{font-size:.76rem}}
 .fl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px}
 .fl::-webkit-scrollbar{display:none}
 .fl button,.pl{flex:none;min-height:44px;min-width:44px;padding:0 14px;border-radius:22px;background:var(--fill);font:700 .86rem var(--font);display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .3s var(--spring),background-color .15s}
@@ -1522,7 +1530,7 @@ function readout(p){
 /* ---------- stats ---------- */
 const AXES={L:['L'],R:['R'],S:['S'],Lg:['Lg'],SL:['S','L'],SR:['S','R'],LgL:['Lg','L'],LgR:['Lg','R']};
 function stats(rs){
- const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},clubs:{},girN:0,gir:0,grN:0,gr:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,teeOB:0,penWhy:{},teePA:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0,pH:0,pN:0};
+ const o={n:rs.length,holes:0,strokes:0,par:0,dr:{tee:0,app:0,ch:0,pi:0,bk:0,putt:0,pen:0},lt:{adv:[0,0],lay:[0,0],med:[0,0]},dbl:0,causes:{},putts:0,fwN:0,fw:{L:0,F:0,R:0,X:0},tr:{},clubs:{},girN:0,gir:0,grN:0,gr:0,appMiss:{L:0,R:0,S:0,Lg:0,SL:0,SR:0,LgL:0,LgR:0,GB:0,P:0,X:0},ax:{L:0,R:0,S:0,Lg:0},AP:[],ac:{},scrN:0,scr:0,P:[],SG:[],BK:[],byPar:{3:{n:0,s:0},4:{n:0,s:0},5:{n:0,s:0}},bog:0,pob:0,bird:0,teeOB:0,penWhy:{},teePA:0,sandN:0,sand:0,threeP:0,oneP:0,gpN:0,gp:0,pH:0,pN:0};
  for(const r of rs)for(const h of r.holes){
   if(h.score==null)continue;
   o.holes++;o.strokes+=h.score;o.par+=h.par;const d=drops(h);for(const k in d)o.dr[k]+=d[k];for(const l of h.lay||[]){const x=o.lt[l.t||'lay'];if(x){x[0]++;if(l.res==='F')x[1]++}}
@@ -1534,8 +1542,8 @@ function stats(rs){
   if((h.bk||[]).length&&h.app?.res!=='G'){o.sandN++;if(h.score<=h.par)o.sand++}
   for(const x of (h.penR||[]).slice(0,Math.max(0,(h.pen||0)-autoPenL(h).length)))o.penWhy[x]=(o.penWhy[x]||0)+1;
   if(h.par>3&&h.tee?.res==='P'){if(h.tee.ob==='ob')o.teeOB+=1+reT(h).filter(x=>x.res==='P').length;else if(h.tee.ob==='pa')o.teePA++}
-  for(const x of reT(h)){o.fwN++;const t=x.res;o.fw[t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X']++}
-  if(h.par>3&&h.tee?.res){o.fwN++;const t=h.tee.res;const k=t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X';o.fw[k]++;
+  for(const x of reT(h)){o.fwN++;const t=x.res;o.tr[t]=(o.tr[t]||0)+1;o.fw[t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X']++}
+  if(h.par>3&&h.tee?.res){o.fwN++;const t=h.tee.res;o.tr[t]=(o.tr[t]||0)+1;const k=t==='F'?'F':(t==='L'||t==='TL')?'L':(t==='R'||t==='TR')?'R':'X';o.fw[k]++;
    if(h.tee.club){const c=o.clubs[h.tee.club]||(o.clubs[h.tee.club]={n:0,f:0,l:0,r:0});c.n++;if(k==='F')c.f++;if(k==='L')c.l++;if(k==='R')c.r++}}
   if(h.app?.res&&h.app.club&&ACN[h.app.club]){const c=o.ac[h.app.club]||(o.ac[h.app.club]={n:0,g:0,S:0,Lg:0,L:0,R:0});c.n++;if(h.app.res==='G')c.g++;for(const k of (AXES[h.app.res]||[]))c[k]++}
   {const g=girHit(h);if(g!=null){o.grN++;if(g)o.gr++}}
@@ -2263,16 +2271,24 @@ function blkAround(o){
  <div class="panel" style="margin-top:10px"><span class="lbl">Chipping</span>${chT||`<div class="empty">${ic('chip')}No chips yet</div>`}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Pitching</span>${piT||`<div class="empty">${ic('pitch')}No pitches yet</div>`}</div>
  <div class="panel" style="margin-top:10px"><span class="lbl">Bunkers</span>${bkD+bkT||`<div class="empty">${ic('bunker')}None yet</div>`}</div>`}
+/* green = good, orange = a miss, stronger = more often */
+const heat=(v,n,good,k=1)=>{const f=n?Math.min(1,v/n*k):0;return v?`background:color-mix(in srgb,var(--h${good?'g':'m'}) ${Math.round(good?45+55*f:18+82*f)}%,var(--fill));color:var(--ht)`:''};
+function hTab(cols,rows){return`<table class="htb" style="--k:${cols.length}"><thead><tr><th scope="col">Club</th>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,n,v,show])=>`<tr><th scope="row">${esc(l)}<small>${n} ${n===1?'shot':'shots'}</small></th>${v.map((x,i)=>`<td>${x?`<span style="${heat(x,n,cols[i]==='Fairway'||cols[i]==='Green')}">${show(x,n)}</span>`:'<i aria-label="none">–</i>'}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function blkLong(o){
- const fw=o.fw,t=o.fwN;const am=o.appMiss;
- const tot=o.girN;const cross=(k,i,rot)=>{const v=k==='G'?o.gir:am[k];const f=tot?v/tot:0;return`<div style="background:color-mix(in srgb,var(--acc) ${Math.round(Math.min(1,f*2.2)*85)}%,var(--fill));color:${f>.28?'var(--on-sel)':'var(--ink)'}" role="img" aria-label="${k} ${v}">${i?ic(i,rot):''}<span>${v}</span></div>`};
- const clubs=CLUBS.filter(([k])=>o.clubs[k]).map(([k,l])=>{const c=o.clubs[k];return split(l,[['Left',c.l,'#5b7566'],['Fwy',c.f,'#2a7f4f'],['Right',c.r,'#b3700a'],['Other',c.n-c.f-c.l-c.r,'#c0392b']],c.n)}).join('');
- return`${secH('tee','Tee')}<div class="panel"><div style="display:flex;gap:16px;align-items:center">${ring(pc(fw.F,t),{s:84,t:pct(fw.F,t),sub:'fairways'})}<div class="sp" style="flex:1">${split('All',[['Left',fw.L,'#5b7566'],['Fwy',fw.F,'#2a7f4f'],['Right',fw.R,'#b3700a'],['Other',fw.X,'#c0392b']],t)}</div></div>${clubs?`<div class="sp" style="margin-top:16px">${clubs}</div>`:''}</div>
+ const fw=o.fw,t=o.fwN,tr=k=>o.tr[k]||0;const am=o.appMiss;
+ const tot=o.girN;const cross=(k,i,rot)=>{const v=k==='G'?o.gir:am[k];return`<div style="${heat(v,tot,k==='G',2)||'background:var(--fill)'}" role="img" aria-label="${k} ${v}">${i?ic(i,rot):''}<span>${v}</span></div>`};
+ const clubs=CLUBS.filter(([k])=>o.clubs[k]).map(([k,l])=>{const c=o.clubs[k];return[l,c.n,[c.l,c.f,c.r,c.n-c.f-c.l-c.r],pct]});
+ const box=(k,h,v,s)=>`<div class="${k==='F'?'f':''}" style="${k==='F'?'':heat(v,t)}"><span>${h}</span><b>${pct(v,t)}</b><em>${s}</em></div>`;
+ const wood=[['TL','L','left'],['TR','R','right']].filter(([a])=>tr(a)).map(([a,k,w])=>`${tr(a)} of ${fw[k]} ${w}`).join(', ');
+ const oth=[['T',tr('T')===1?'mishit':'mishits'],['FB',tr('FB')===1?'fairway bunker':'fairway bunkers'],['P',tr('P')===1?'penalty or OB':'penalties or OB']].filter(([k])=>tr(k)).map(([k,w])=>`${tr(k)} ${w}`).join(', ');
+ return`${secH('tee','Tee')}<div class="panel">${t?`<div class="tb3" role="group" aria-label="Tee shots">${box('L',ic('arr','rl'),fw.L,`${fw.L} left`)}${box('F','Fairway',fw.F,`${fw.F} of ${t}`)}${box('R',ic('arr','rr'),fw.R,`${fw.R} right`)}</div>${wood?`<p class="tbn"><b>In the trees:</b> ${wood}</p>`:''}${fw.X?`<p class="tbn"><b>${pct(fw.X,t)} other:</b> ${oth}</p>`:''}${clubs.length?hTab(['Left','Fairway','Right','Other'],clubs):''}`:`<div class="empty">${ic('tee')}No tee shots yet</div>`}</div>
  ${secH('flag','Approach')}<div class="panel"><div class="mg" role="group" aria-label="Approach results">${cross('LgL','arr','rul')}${cross('Lg','arr','')}${cross('LgR','arr','rur')}${cross('L','arr','rl')}${cross('G','ongreen','')}${cross('R','arr','rr')}${cross('SL','arr','rdl')}${cross('S','arr','rd')}${cross('SR','arr','rdr')}</div>
  <div class="chips"><span class="chp">${ic('bunker')}${am.GB}</span><span class="chp">${ic('stake')}${am.P}</span><span class="chp">${ic('undo')}${am.X}</span></div></div>${clubTable(o)}`}
 function clubTable(o){
- const rows=ACLUBS.filter(([k])=>o.ac[k]).map(([k,l])=>{const c=o.ac[k];return split(`${l} · ${c.g}/${c.n} greens`,[['Short',c.S,'#b3700a'],['Long',c.Lg,'#a23d78'],['Left',c.L,'#5b7566'],['Right',c.R,'#2a7f4f']],`${c.n} shots`)}).join('');
- return rows?`${secH('flag','Approach by club')}<div class="panel"><div class="sp">${rows}</div></div>`:''}
+ const am=o.appMiss,rows=ACLUBS.filter(([k])=>o.ac[k]).map(([k,l])=>{const c=o.ac[k];return[l,c.n,[c.g,c.S,c.Lg,c.L,c.R],x=>x]});if(!rows.length)return'';
+ const no=[[am.GB,'bunkers'],[am.P,'penalties'],[am.X,'mishits']].filter(x=>x[0]).map(x=>x[1]),ls=no.length>1?no.slice(0,-1).join(', ')+' and '+no[no.length-1]:no[0];
+ const note=[am.SL+am.SR+am.LgL+am.LgR?'A corner miss, like short right, counts in both columns.':'',ls?`${cap(ls)} aren't in this table.`:''].filter(Boolean).join(' ');
+ return`${secH('flag','Approach by club')}<div class="panel">${hTab(['Green','Short','Long','Left','Right'],rows)}${note?`<p class="tbn">${note}</p>`:''}</div>`}
 function blkTrend(){
  const base=rounds();const by={};for(const r of base){const m=(r.date||'').slice(0,7);if(m)(by[m]=by[m]||[]).push(r)}
  const ms=Object.keys(by).sort().slice(-6);if(ms.length<1)return'';
